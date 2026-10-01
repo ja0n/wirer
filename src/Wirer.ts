@@ -7,7 +7,7 @@ import Render from './Render';
 import BaseWire from './BaseWire';
 import standardNodes from './nodes/standard';
 import prototypeNodes from './nodes/prototype';
-import nodeJsNodes from './nodes/nodejs';
+// import nodeJsNodes from './nodes/nodejs';
 import behaviorRunner from './behaviorRunner';
 import { toJSON } from './jsonLoader';
 
@@ -211,6 +211,6 @@ export default class Wirer {
 // TODO: load nodejs nodes dinamically
 Wirer._refNodes = {
    ...standardNodes,
-   ...nodeJsNodes,
+  //  ...nodeJsNodes,
    ...prototypeNodes,
 };

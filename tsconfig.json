@@ -1,20 +1,19 @@
 {
   "compilerOptions": {
-    "target": "es5",
-    "module": "commonjs",
     "jsx": "react",
-    "outDir": "./dist",
-    "declaration": true,
     "allowJs": true,
-    // Search under node_modules for non-relative imports.
-    "moduleResolution": "node",
-    // Don't emit; allow Babel to transform files.
-    // "noEmit": true,
-    // Disallow features that require cross-file information for emit.
-    "isolatedModules": true,
-    // Import non-ES modules as default imports.
+    "target": "ES2021",
+    "module": "ESNext",
+    "lib": ["dom"],
+    "skipLibCheck": true,
     "esModuleInterop": true,
-    "lib": ["es6", "dom", "es2017"],
+    // "noImplicitAny": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "outDir": "dist",
+    "declaration": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
   },
-  "include": ["./src/**/*"]
+  "include": ["src/**/*"]
 }

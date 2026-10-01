@@ -1,5 +1,5 @@
 var game = new DumbBox('canvas', { controls: false });
-var canvas = new Wirer.default('test');
+var canvas = new Wirer('test');
 var sum = [];
 var nodeConfig = {
   'PushUp': {
@@ -61,7 +61,7 @@ window.addEventListener('keyup', function (e) {
   var direction = translate[e.keyCode];
 
   if (direction) {
-    addNode(diretion);
+    addNode(direction);
   }
 });
 

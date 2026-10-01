@@ -4,18 +4,23 @@ const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 
 module.exports = {
   mode: 'development',
-  entry: './src/Wirer',
+  entry: './src/standaloneEntry',
   devtool: 'source-map',
   output: {
     path: __dirname + '/dist',
     filename: 'wirer.js',
-    library: 'Wirer',
-    libraryTarget: 'umd',
-    umdNamedDefine: true
+    library: {
+      name: 'Wirer',
+      type: 'umd',
+      export: 'default',
+      umdNamedDefine: true
+    },
   },
   devServer: {
-    contentBase: [path.join(__dirname, 'examples'), path.join(__dirname, 'dist')],
+    static: [path.join(__dirname, 'examples'), path.join(__dirname, 'dist')],
     compress: true,
+    hot: true,
+    // injectClient: false,
     port: 9000
   },
   module: {

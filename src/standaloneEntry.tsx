@@ -1,28 +1,20 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { createElement } from './utils/dom';
-import { NodeGraph } from './react/components';
-import { Config } from './Render';
+import { Container } from './react/components';
 import Wirer from './Wirer';
 
+type ContainerProps = React.ComponentProps<typeof Container>;
 
-function WirerStandalone (id: string, config: Config) {
-  // const { wrapper, Component } = this.config;
-  const manager = new Wirer(config);
-  const svg = createElement('svg', { class: 'svg-content', preserveAspectRatio: "xMidYMid meet" });
-  manager.render.loadContainer(svg);
-
-  const element = document.getElementById(id);
-  element.classList.add('wirer__canvas');
-  element.appendChild(svg);
+export default function WirerStandalone (id: string, config?: ContainerProps) {
+  let canvas: Wirer;
 
   ReactDOM.render(
-    <NodeGraph
-      ref={ref => { this.react = ref }}
-      getNodes={() => manager.nodes}
-      getOffset={() => manager.render.offset}
-      getZoom={() => manager.render.zoom}
-    />,
-    svg
+    <Container {...config} onLoad={ref => { canvas = ref; }} />,
+    document.getElementById(id)
   );
+
+  // Container only creates the canvas once its svg is mounted, so the first render is empty
+  canvas.render.forceUpdate();
+
+  return canvas;
 }

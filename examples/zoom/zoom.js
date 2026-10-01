@@ -1,4 +1,4 @@
-var canvas = new Wirer.default('test', { width: 200, height: 200 });
+var canvas = new Wirer('test', { width: 200, height: 200 });
 
 canvas.render.disableDragging = true;
 canvas.loadJSON(flowsJSON[0]);
@@ -14,7 +14,7 @@ for (let button of document.getElementsByClassName('zoom')) {
 
 function setCenter (event) {
   const { value } = event.target.dataset;
-  canvas.render.setCenterPoint(canvas.render._p.parse(value));
+  canvas.render.setCenterPoint(JSON.parse(value));
 };
 for (let button of document.getElementsByClassName('center')) {
   button.addEventListener('click', setCenter);

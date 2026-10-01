@@ -1,6 +1,6 @@
-var canvas = new Wirer.default('test', { width: 1200, height: 800 });
+var canvas = new Wirer('test', { width: 1200, height: 800 });
 
-const initialNodes = ['SourceNumber', 'SourceNumber', 'Alert', 'Sum', 'Operation', 'Operation', 'If', 'SourceString'];
+const initialNodes = ['SourceNumber', 'SourceNumber', 'Alert', 'Operation', 'Operation', 'If', 'SourceString'];
 
 const getRandom = (min, max) => min + (Math.random() * (max - min));
 

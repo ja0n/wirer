@@ -10,7 +10,6 @@ module.exports = api => {
       "@babel/preset-typescript"
     ],
     "plugins": [
-      "add-module-exports",
       ["@babel/plugin-proposal-class-properties"]
     ]
   };
