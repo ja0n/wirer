@@ -1,0 +1,34 @@
+export type Time = string | number;
+export type Seconds = number;
+
+declare abstract class Base {
+  volume: Param<"decibels">;
+  readonly name: string;
+  private _hidden: number;
+  protected internal(): void;
+  connect(target: Base, output?: number): this;
+}
+
+interface Param<T> {
+  value: T;
+  rampTo(value: number, time?: Time): this;
+}
+
+export declare class Synth extends Base {
+  constructor(options?: { volume: number });
+  static getDefaults(): object;
+  play(note: string): void;
+  play(note: string, time: Time): void;
+  play(note: number): void;
+}
+
+export declare class Loop extends Base {
+  constructor(callback: (time: Seconds) => void, interval?: Time);
+  get state(): string;
+  get interval(): Time;
+  set interval(value: Time);
+}
+
+export { Base };
+export declare function load(url: string): Promise<Synth>;
+export declare const shared: Synth;
