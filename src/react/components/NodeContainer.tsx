@@ -55,6 +55,8 @@ class NodeContainer extends React.Component<Props> {
     return (
       <SVGContainer
         wrapper={node}
+        gui={node.gui}
+        inputs={node.inputs}
         ports={node._ports}
         selected={this.context?.render.lastSelected === node}
         x={x}

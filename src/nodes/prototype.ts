@@ -110,10 +110,7 @@ const nodeMap: Record<string, NodeConfig> = {
         method: { label: 'method', type: 'select', options },
       }
 
-      if (this.inputs['method'] === undefined) {
-        this.inputs = options[0];
-      }
-      this.onInputChange(node, { id: 'method', value: this.inputs['method'] });
+      node.onChange({ id: 'method', value: node.inputs.method ?? options[0] });
     }
   },
 };

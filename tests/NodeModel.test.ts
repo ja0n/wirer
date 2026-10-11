@@ -55,13 +55,14 @@ describe('Wirer', () => {
       getInstance, actInstance, number1, number2
     ]);
 
+    // the method's ports depend on the type of the connected instance
+    canvas.render.sealOrDiscard(getInstance.getPort('out', 0), actInstance.getPort('in', 0));
     actInstance.onChange({ id: 'method', value: 'strokeRect' });
     const prototypeData = prototypeMap['CanvasRenderingContext2D'];
     let parametersCount = prototypeData.prototype['strokeRect'].parameters.length;
 
     // assert that number of port is matching, excluding the instance one
     expect(parametersCount).toBe(actInstance._ports.in.length - 1)
-    canvas.render.sealOrDiscard(getInstance.getPort('out', 0), actInstance.getPort('in', 0));
     canvas.render.sealOrDiscard(number1.getPort('out', 0), actInstance.getPort('in', 1));
     canvas.render.sealOrDiscard(number1.getPort('out', 0), actInstance.getPort('in', 2));
     canvas.render.sealOrDiscard(number2.getPort('out', 0), actInstance.getPort('in', 3));
@@ -86,14 +87,26 @@ describe('Wirer', () => {
     // assert connections were properly removed after changing port configuration
     expect(canvas.render.getConnections().length).toBe(1);
     expect(actInstance.wires.length).toBe(1);
-    expect(actInstance._ports.in[0].connections.length).toBe(0);
-    expect(actInstance._ports.in[1].connections.length).toBe(0);
-    expect(actInstance._ports.in[2].connections.length).toBe(0);
-    expect(actInstance._ports.in[3].connections.length).toBe(0);
-    expect(actInstance._ports.in[4].connections.length).toBe(0);
+    expect(actInstance._ports.in[0].connections.length).toBe(1);
     expect(number1.wires.length).toBe(0);
     expect(number2.wires.length).toBe(0);
     expect(number1._ports.out[0].connections.length).toBe(0);
     expect(number2._ports.out[0].connections.length).toBe(0);
   })
+
+  test('attaching an instance keeps the chosen method or defaults to the first one', () => {
+    const canvas = new Wirer();
+    const getInstance = canvas.createNode('getInstance');
+    const unset = canvas.createNode('actInstance');
+    const chosen = canvas.createNode('actInstance');
+    canvas.addNodes([getInstance, unset, chosen]);
+    chosen.onChange({ id: 'method', value: 'strokeRect' });
+
+    canvas.render.sealOrDiscard(getInstance.getPort('out', 0), unset.getPort('in', 0));
+    canvas.render.sealOrDiscard(getInstance.getPort('out', 0), chosen.getPort('in', 0));
+
+    expect(unset.inputs.method).toBe(unset.gui.method.options[0]);
+    expect(chosen.inputs.method).toBe('strokeRect');
+    expect(chosen.getPorts('in')).toHaveLength(5);
+  });
 });

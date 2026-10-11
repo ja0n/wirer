@@ -27,6 +27,10 @@ class SVGContainer extends React.Component {
       return true;
     }
 
+    if (this.props.inputs !== nextProps.inputs) {
+      return true;
+    }
+
     if (this.props.ports !== nextProps.ports) {
       return true;
     }

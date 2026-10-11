@@ -136,6 +136,7 @@ export default class Node {
     const { id, value } = change;
     this.cfg.onInputChange?.(this, change);
     this.inputs = { ...this.inputs, [id]: value };
+    this.wirer?.render.throttleUpdate();
   }
 
   onAttach (data: AttachData) {
