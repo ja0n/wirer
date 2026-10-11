@@ -185,6 +185,9 @@ export default class Wirer {
       this.loadPorts(instance, node.ports.out, ['out', 'in']);
       this.loadPorts(instance, node.ports.flow_out, ['flow_out', 'flow_in']);
     }
+
+    // wires need mounted ports, which React may only do after this returns
+    setTimeout(() => this.render.forceUpdate());
   }
 
   reload () {

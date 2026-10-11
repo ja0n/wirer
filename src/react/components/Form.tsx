@@ -27,7 +27,7 @@ export const Form = ({ gui, values, onChange }: Props) => (
       };
       const inputTypes = {
         'number': (props) => <Input {...props} onChange={createHandler(Number)} />,
-        'text': (props) => <Input {...props} onChange={createHandler(Number)} />,
+        'text': (props) => <Input {...props} onChange={createHandler()} />,
         'select': (props) => <Select {...props} onChange={createHandler()} />,
       };
 

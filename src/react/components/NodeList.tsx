@@ -19,7 +19,7 @@ export const NodeList = ({ renderNode, ...props }: Props) => {
   return (
     <React.Fragment>
       {nodes.map(node => (
-        <NodeContainer key={node._id} node={node} offset={offset} zoom={zoom}>
+        <NodeContainer key={node.key} node={node} offset={offset} zoom={zoom}>
           <NodeComponent {...deriveProps(node)} />
         </NodeContainer>
       ))}

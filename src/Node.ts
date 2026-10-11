@@ -3,6 +3,7 @@ import set from 'lodash/set';
 import forEach from 'lodash/forEach';
 import _findIndex from 'lodash/findIndex';
 import _times from 'lodash/times';
+import _uniqueId from 'lodash/uniqueId';
 import Port from './Port'
 import { DataPort, FlowPort } from './ports';
 import BaseWire from './BaseWire';
@@ -68,6 +69,8 @@ const defaultConfig = {
 
 export default class Node {
   wirer: Wirer;
+  // unlike _id, never repeats between flows
+  key = _uniqueId('node');
   _id?: string;
   _ports: PortMap;
   // TODO: split dynamic ports

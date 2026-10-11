@@ -37,4 +37,27 @@ describe('WirerStandalone', () => {
     expect([method.value, actInstance.inputs.method]).toEqual(['globalAlpha', 'globalAlpha']);
     expect([op.value, operation.inputs.op]).toEqual(['*', '*']);
   });
+
+  test('text inputs keep what was typed', () => {
+    document.body.innerHTML = '<div id="test"></div>';
+    const canvas = WirerStandalone('test');
+    const source = canvas.createNode('SourceString');
+    canvas.addNode(source);
+
+    const input = document.querySelector('input');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'C4');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(source.inputs.text).toBe('C4');
+  });
+
+  test('loading another flow replaces the text of nodes with the same id', () => {
+    document.body.innerHTML = '<div id="test"></div>';
+    const canvas = WirerStandalone('test');
+    const flow = (text: string) => [{
+      refNode: 'SourceString', id: '1', x: 0, y: 0, inputs: { text }, ports: { out: [[]], flow_out: [] },
+    }];
+    canvas.loadJSON(flow('C4'));
+    canvas.loadJSON(flow('4n'));
+    expect(document.querySelector('input').value).toBe('4n');
+  });
 });
