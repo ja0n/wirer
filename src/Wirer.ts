@@ -6,16 +6,21 @@ import Node, { NodeConfig } from './Node';
 import Render from './Render';
 import BaseWire from './BaseWire';
 import standardNodes from './nodes/standard';
-import prototypeNodes from './nodes/prototype';
+import libraryNodes, { Catalog, Library } from './nodes/library';
+import domCatalog from './nodes/catalogs/dom.json';
 // import nodeJsNodes from './nodes/nodejs';
-import behaviorRunner from './behaviorRunner';
+import behaviorRunner, { runFrom } from './behaviorRunner';
+import Scope from './Scope';
 import { toJSON } from './jsonLoader';
 
 type NodeRefs = Record<string, NodeConfig>;
 
 export default class Wirer {
   static _refNodes: NodeRefs;
+  static _libraries: Record<string, Library> = { dom: { catalog: domCatalog } };
   nodeRefs: NodeRefs;
+  libraries: Record<string, Library> = {};
+  scope?: Scope;
   _uid: number;
   _objects: Node[];
   _wires: BaseWire[];
@@ -45,6 +50,7 @@ export default class Wirer {
       // this._objects = [...this._objects, node];
       node.wirer = this;
       this._objects.push(node);
+      node.setup();
     }
 
     if (this.render.react)
@@ -110,6 +116,21 @@ export default class Wirer {
     this._refNodes[name] = this._formatNodeRef(name, cfg);
   }
 
+  /**
+   * `root` is the imported module. Register before loading flows that use it.
+   */
+  registerLibrary (name: string, catalog: Catalog, root?: any) {
+    this.libraries[name] = { catalog, root };
+  }
+
+  static registerLibrary (name: string, catalog: Catalog, root?: any) {
+    this._libraries[name] = { catalog, root };
+  }
+
+  getLibraries (): Record<string, Library> {
+    return { ...Wirer._libraries, ...this.libraries };
+  }
+
   getNodeRef (name) {
     return this.nodeRefs[name] || Wirer._refNodes[name];
   }
@@ -146,16 +167,16 @@ export default class Wirer {
     ports.forEach((port, index) => {
       for (let conn of port) {
         // TODO: Fix 'node' and 'nodeId' difference
-        const nodey2 = this.getNode(conn.node || conn.nodeId);
-        const cps = [
-          nodey._ports[from][index],
-          nodey2._ports[to][conn.id],
-        ];
         // TODO: sealOrDiscard should be defined here
         try {
-          this.render.sealOrDiscard(...cps);
-        } catch {
-          console.debug('Failed to load connection', nodey, conn);
+          const nodey2 = this.getNode(conn.node || conn.nodeId);
+          const cps = [
+            nodey._ports[from][index],
+            nodey2._ports[to][conn.id],
+          ];
+          if (!this.render.sealOrDiscard(...cps)) throw new Error('Ports are not compatible');
+        } catch (error) {
+          console.warn(`Failed to load connection from ${nodey} to node ${conn.nodeId}`, error);
         }
       }
     });
@@ -195,8 +216,20 @@ export default class Wirer {
     this.loadJSON(flow);
   }
 
+  /** Stops the current run, callbacks included, and disposes the objects it created */
+  reset () {
+    this.scope?.cancel();
+    this.scope = null;
+  }
+
+  runFrom (node: Node, context: Record<any, any> & { scope: Scope }) {
+    return runFrom(this, node, context);
+  }
+
   async run (context?) {
-    const runner = behaviorRunner(this, context)
+    this.reset();
+    this.scope = new Scope();
+    const runner = behaviorRunner(this, context, this.scope)
     let result = await runner.next();
 
     while (!result.done) {
@@ -215,5 +248,5 @@ export default class Wirer {
 Wirer._refNodes = {
    ...standardNodes,
   //  ...nodeJsNodes,
-   ...prototypeNodes,
+   ...libraryNodes,
 };

@@ -19,6 +19,8 @@ export default class Port {
   maxConnections: number = 1;
   node: Node;
   color?: string;
+  label?: string;
+  dataType?: string;
 
   constructor ({ id, type, direction, node, ref }) {
     if (!directionTypes.includes(direction))

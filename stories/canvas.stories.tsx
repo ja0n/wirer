@@ -13,7 +13,7 @@ storiesOf('Examples', module)
         <Container
           onLoad={canvas => {
             const initialNodes = [
-              'getInstance', 'actInstance', 'actInstance',
+              'contextValue', 'call', 'call', 'get', 'set',
               'SourceNumber', 'SourceNumber', 'SourceNumber', 'SourceNumber',
               'Operation', 'Operation',
               'SourceString',
@@ -21,19 +21,14 @@ storiesOf('Examples', module)
             ];
             globalThis.canvas = canvas;
 
-            document.getElementById('run').onclick = function() {
-              canvas.run();
-            };
-
             document.getElementById('clipboard').onclick = function() {
               const json = canvas.toJSON();
               navigator.clipboard.writeText(JSON.stringify(json, null, 2));
             };
 
-            const canvasElement = document.querySelector('#myCanvas');
+            const canvasElement = document.querySelector<HTMLCanvasElement>('#myCanvas');
             document.getElementById('run').onclick = function() {
-              canvas.run({ canvasElement });
-              canvas.toJSON();
+              canvas.run({ ctx: canvasElement.getContext('2d') });
             };
 
             document.getElementById('random').onclick = function() {

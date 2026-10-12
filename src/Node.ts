@@ -30,9 +30,13 @@ export type NodeConfig = {
   behavior?: (this: Node, findById: Wirer['getNode'], context: Record<any, any>) => any;
   onAttach?: (node: Node, data: AttachData) => any;
   onInputChange?: (node: Node, change: { id, value }) => any;
+  /** Derives gui and dynamic ports from node.inputs. */
+  onSetup?: (node: Node) => any;
 };
 
 export type AttachData = { from: Port, to: Port };
+
+export type PortMeta = { label?: string, dataType?: string };
 
 export type PortCount = {
   flow_in: number;
@@ -85,7 +89,6 @@ export default class Node {
   cfg: NodeConfig; // config
   gui: GuiConfig; // inputsConfig
   inputs: Record<string, any>;
-  instance?: any;
 
   constructor (custom: NodeConfig = {}) {
     const cfg = { ...defaultConfig, ...custom };
@@ -139,7 +142,23 @@ export default class Node {
     const { id, value } = change;
     this.cfg.onInputChange?.(this, change);
     this.inputs = { ...this.inputs, [id]: value };
+    this.setup();
     this.wirer?.render.throttleUpdate();
+  }
+
+  setup () {
+    if (!this.cfg.onSetup || !this.wirer) return;
+
+    const previousTypes = this._ports.out.map(port => port.dataType);
+    this.cfg.onSetup(this);
+
+    this._ports.out.forEach((from, index) => {
+      if (from.dataType === previousTypes[index]) return;
+      for (const { nodeId, id } of [...from.connections]) {
+        const node = this.wirer.getNode(nodeId);
+        node.onAttach({ from, to: node.getPort('in', id) });
+      }
+    });
   }
 
   onAttach (data: AttachData) {
@@ -161,18 +180,6 @@ export default class Node {
     return this._ports[type];
   }
 
-  getPortValueSync (type = 'in', index = 0, connection = 0, context = {}) {
-    const portConn = this.getPort(type, index).connections[connection];
-    const portNode = portConn && this.wirer.getNode(portConn.nodeId);
-    const getNode = this.wirer.getNode.bind(this.wirer)
-
-    if (portNode) {
-      return portNode.behavior(getNode, context)[portConn.id];
-    }
-
-    return null;
-  }
-
   async getPortValue (type = 'in', index = 0, connection = 0, context = {}) {
     const portConn = this.getPort(type, index).connections[connection];
     const portNode = portConn && this.wirer.getNode(portConn.nodeId);
@@ -186,6 +193,11 @@ export default class Node {
   }
 
   getValue (getNode, context, id?) {
+    // reading the result of a flow step must not run it again
+    if (!_isNil(id) && context?.scope && (this._ports.flow_in.length || context.scope.has(this, id))) {
+      return Promise.resolve(context.scope.get(this, id));
+    }
+
     const promise = Promise.resolve(this.behavior(getNode, context))
 
     if (_isNil(id)) {
@@ -207,7 +219,7 @@ export default class Node {
     }
   }
 
-  setupPorts ({ type, direction, length }: { type: string, direction: string, length: number }, offset = 0) {
+  setupPorts ({ type, direction, length }: { type: string, direction: string, length: number }, offset = 0, meta: PortMeta[] = []) {
     const { key } = getPortMeta(type, direction);
     // discard surplus ports on port configuration change
     this.removePorts(this._ports[key].slice(length + offset));
@@ -215,6 +227,9 @@ export default class Node {
 
     _times(length, (index) => {
       this.setupPort({ type, direction, id: index + offset });
+    });
+    meta.forEach(({ label, dataType }, index) => {
+      Object.assign(this._ports[key][index + offset], { label, dataType });
     });
     this._ports = { ...this._ports };
   }

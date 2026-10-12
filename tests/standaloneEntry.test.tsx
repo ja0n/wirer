@@ -17,24 +17,24 @@ describe('WirerStandalone', () => {
     document.body.innerHTML = '<div id="test"></div>';
     const canvas = WirerStandalone('test');
     canvas.clearCanvas(false);
-    const getInstance = canvas.createNode('getInstance');
-    const actInstance = canvas.createNode('actInstance');
+    const source = canvas.createNode('contextValue');
+    const call = canvas.createNode('call');
     const operation = canvas.createNode('Operation', { inputs: { op: '+' } });
-    canvas.addNodes([getInstance, actInstance, operation]);
-    canvas.render.sealOrDiscard(getInstance.getPort('out', 0), actInstance.getPort('in', 0));
+    canvas.addNodes([source, call, operation]);
+    canvas.render.sealOrDiscard(source.getPort('out', 0), call.getPort('in', 0));
 
     const [, method, op] = Array.from(document.querySelectorAll('select'));
-    expect(method.value).toBe(actInstance.gui.method.options[0]);
+    expect(method.value).toBe(call.gui.member.options[0]);
 
     const pick = async (select: HTMLSelectElement, value: string) => {
       select.value = value;
       select.dispatchEvent(new Event('change', { bubbles: true }));
       await new Promise(resolve => setTimeout(resolve, 20)); // updates are throttled
     };
-    await pick(method, 'globalAlpha');
+    await pick(method, 'closePath()');
     await pick(op, '*');
 
-    expect([method.value, actInstance.inputs.method]).toEqual(['globalAlpha', 'globalAlpha']);
+    expect([method.value, call.inputs.member]).toEqual(['closePath()', 'closePath()']);
     expect([op.value, operation.inputs.op]).toEqual(['*', '*']);
   });
 

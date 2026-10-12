@@ -22,8 +22,12 @@ const Port = ({ port }: { port: PortModel }) => {
   const themeStyles = wirer.render.themeStyles;
   const circleStyles = {...themeStyles.nodePortCircle, r: 8, fill: port.color };
 
+  const description = [port.label, port.dataType].filter(Boolean).join(': ');
+
   return (
     <svg style={themeStyles.nodePortContainer}>
+      {/* shortcut: names only show on hover, until the node layout has room for labels */}
+      {description && <title>{description}</title>}
       <circle style={circleStyles} ref={ ref => port.setupInstance(ref) } />
     </svg>
   );

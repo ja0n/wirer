@@ -4,7 +4,7 @@
     "allowJs": true,
     "target": "ES2021",
     "module": "ESNext",
-    "lib": ["dom"],
+    "lib": ["es2021", "dom"],
     "skipLibCheck": true,
     "esModuleInterop": true,
     // "noImplicitAny": true,
