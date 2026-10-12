@@ -1,6 +1,5 @@
 const webpack = require('webpack');
 const path = require('path');
-const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 
 module.exports = {
   mode: 'development',
@@ -33,25 +32,10 @@ module.exports = {
       { test: /\.tsx?$/, exclude: /(node_modules)/, loader: "ts-loader" },
       { test: /\.js?$/, exclude: /(node_modules)/, loader: 'babel-loader' },
       { test: /\.js?$/, exclude: /(node_modules)/, loader: 'source-map-loader', enforce: 'pre' },
-      // { test: /\.css$/, loader: "style-loader!css" },
-      {
-        test: /\.(scss|css)$/,
-        use: [
-          // fallback to style-loader in development
-          process.env.NODE_ENV !== 'production' ? 'style-loader' : MiniCssExtractPlugin.loader,
-          "css-loader",
-          "sass-loader"
-        ]
-      },
+      { test: /\.css$/, use: ['style-loader', 'css-loader'] },
     ]
   },
   resolve: {
     extensions: ['.tsx', '.ts', '.js'],
   },
-  plugins: [
-    new MiniCssExtractPlugin({
-      filename: "[name].css",
-      chunkFilename: "[id].css"
-    })
-  ]
 };

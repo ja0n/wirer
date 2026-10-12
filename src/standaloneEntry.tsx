@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import { Container } from './react/components';
 import Wirer from './Wirer';
+import './wirer.css';
 
 type ContainerProps = React.ComponentProps<typeof Container>;
 

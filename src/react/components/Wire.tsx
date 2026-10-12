@@ -34,8 +34,10 @@ export default class Wire extends React.Component<Props> {
       }
     }
     return (
-      <g ref={ref => this.setupInstance(ref)}>
-        {styles.map(style => <path key={style.stroke} d={d} type="wire" {...style} ref={setupRef} />)}
+      <g className="wirer-wire" ref={ref => this.setupInstance(ref)}>
+        {['wirer-wire-cable', 'wirer-wire-stripe'].map(name => (
+          <path key={name} className={name} d={d} type="wire" ref={setupRef} />
+        ))}
       </g>
     );
   }
@@ -47,22 +49,3 @@ const describeJoint = (x1: any, y1: any, x2: number, y2: any, offset: number) =>
   ].join(" ");
 
 const dt2p = (x1: number, y1: number, x2: number, y2: number) => Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
-
-const styles: React.SVGProps<SVGPathElement>[] = [
-  {
-    'stroke': '#505050',
-    'strokeWidth': 6,
-    'strokeLinejoin': 'round',
-    'strokeLinecap': 'round',
-    'fill': 'none',
-    'opacity': 1
-  },
-  {
-    'stroke': '#F3F375',
-    'strokeWidth': 2,
-    'strokeLinecap': 'round',
-    'strokeDasharray': 6,
-    'fill': 'none',
-    'opacity': 0.8
-  },
-];

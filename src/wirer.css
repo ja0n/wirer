@@ -1,0 +1,165 @@
+/* A layer, so any unlayered host rule and Tailwind's utilities can override it */
+@layer wirer {
+  .wirer {
+    --wirer-ink: #000;
+    --wirer-bench: #CCCCCC75;
+    --wirer-grid: grey;
+    --wirer-header: #333;
+    --wirer-flow: #2549e4;
+    --wirer-data: #B8D430;
+    --wirer-cable: #505050;
+    --wirer-cable-stripe: #F3F375;
+    --wirer-font: 'Work Sans', sans-serif;
+
+    display: inline-block;
+    border: 1px solid var(--wirer-ink);
+    font-family: var(--wirer-font);
+    font-size: 14px;
+    user-select: none;
+    cursor: default;
+  }
+
+  .wirer-canvas {
+    background-color: var(--wirer-bench);
+  }
+
+  .wirer-node-html {
+    min-width: 60px;
+    overflow: visible;
+  }
+
+  .wirer-node {
+    box-sizing: border-box;
+    min-width: 100%;
+    min-height: 100%;
+    margin: 0;
+    overflow: visible;
+    background-color: var(--wirer-node-color, red);
+    border: 2px solid var(--wirer-ink);
+    border-radius: 16px;
+  }
+
+  .wirer-node-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    padding: 0.2em 0.6em;
+    background: var(--wirer-header) linear-gradient(130deg, transparent 0%, transparent 40%, #fff 50%, transparent 60%, transparent 100%) 0 0 / 100px no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    border-bottom: 2px solid var(--wirer-ink);
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 1em;
+    font-weight: bold;
+    text-align: center;
+    text-shadow: 0 0 0 rgba(255, 255, 255, 0.5);
+    animation: wirer-shine 10s infinite;
+  }
+
+  .wirer-node.is-selected .wirer-node-header {
+    background-color: #808080;
+    color: aliceblue;
+  }
+
+  .wirer-node-title {
+    margin: 0 auto;
+  }
+
+  .wirer-node-section {
+    display: flex;
+    margin: 0;
+  }
+
+  .wirer-node-content {
+    flex: 1;
+    padding: 0.4em 0.2em;
+  }
+
+  .wirer-ports {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 14px;
+    min-height: 40px;
+    margin: 10px 0;
+  }
+
+  .wirer-ports-in {
+    right: 7px;
+  }
+
+  .wirer-ports-out {
+    left: 7px;
+  }
+
+  .wirer-port {
+    width: 14px;
+    height: 14px;
+    overflow: visible;
+  }
+
+  .wirer-port circle {
+    r: 8px;
+    fill: var(--wirer-port-color, white);
+    stroke: var(--wirer-ink);
+    stroke-width: 2.5;
+    transform: translate(7px, 7px);
+  }
+
+  .wirer-port-flow {
+    --wirer-port-color: var(--wirer-flow);
+  }
+
+  .wirer-port-data {
+    --wirer-port-color: var(--wirer-data);
+  }
+
+  .wirer-field {
+    display: inline-block;
+    padding-top: 0.4em;
+    padding-bottom: 0.2em;
+    font-size: 0.9em;
+  }
+
+  .wirer-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 20px;
+    font-size: 1em;
+  }
+
+  input.wirer-input {
+    padding: 0.6em 0.2em;
+  }
+
+  .wirer-wire path {
+    fill: none;
+    stroke: var(--wirer-cable);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .wirer-wire .wirer-wire-stripe {
+    stroke: var(--wirer-cable-stripe);
+    stroke-width: 2;
+    stroke-dasharray: 6;
+    opacity: 0.8;
+  }
+
+  @keyframes wirer-shine {
+    0% { background-position: -100px; }
+    100% { background-position: 520px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wirer-node-header {
+      animation: none;
+    }
+  }
+}

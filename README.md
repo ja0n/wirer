@@ -21,6 +21,18 @@ Build the flow to guide a box to the target in a minigame
 
 [See live](http://ja0n.github.io/wirer/?path=/story/examples--dumb-box)
 
+## Styling
+Import the stylesheet once (the browser bundle already includes it):
+```js
+import 'wirer/dist/wirer.css';
+```
+
+Colours and fonts are CSS variables on `.wirer`, such as `--wirer-bench`, `--wirer-ink`, `--wirer-flow` and `--wirer-font`. The parts have stable class names: `wirer-canvas`, `wirer-node`, `wirer-node-header`, `wirer-port`, `wirer-input` and `wirer-wire`.
+```css
+.wirer { --wirer-bench: #fff; }
+.wirer-node { border-radius: 4px; }
+```
+
 ## Node Runner
 You can execute the flow `.json` file with the script below:
 ```

@@ -7,7 +7,7 @@ import Wire from './Wire';
 import { registerEvents } from './eventHandlers'
 import { _p } from './utils/points';
 import { Offset, Position, TargetElement, TargetWrappers, Zoom } from './types';
-import { themeStyles } from './react/themeStyles';
+import type { ThemeStyles } from './react/themeStyles';
 
 const defaultConfig = { width: 800, height: 600 };
 export type Config = typeof defaultConfig & { wrapper: Wirer };
@@ -26,8 +26,8 @@ export default class Render {
   disableDragging = false;
   internalRender = true;
   gridSize = 20;
-  gridColor = 'grey';
-  backgroundColor = '#CCCCCC75';
+  gridColor?: string;
+  backgroundColor?: string;
   config: Config;
   lastSelected?: TargetWrappers;
   dragging?: TargetElement;
@@ -35,7 +35,7 @@ export default class Render {
   _wires: BaseWire[];
   _aux: TemporaryContext;
   react?: React.Component;
-  themeStyles: Record<keyof typeof themeStyles, React.CSSProperties>;
+  themeStyles: ThemeStyles = {};
 
   constructor (config: Config) {
     this.config = { ...defaultConfig, ...config };
@@ -153,7 +153,7 @@ export default class Render {
   }
 
   getGridStyle () {
-    const { offset, zoom, gridSize, gridColor, backgroundColor } = this;
+    const { offset, zoom, gridSize, gridColor = 'var(--wirer-grid)', backgroundColor } = this;
     const zOffset = _p.multiply(offset, zoom);
     const zGridSize = gridSize * zoom;
     const lineWidth = `${parseInt(_p.clamp(1, 1 * zoom, 10).toString())}px`;

@@ -39,3 +39,5 @@ export function safeSplice (arr, index) {
 
   return false;
 }
+
+export const classNames = (...names) => names.filter(Boolean).join(' ');

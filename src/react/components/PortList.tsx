@@ -20,15 +20,15 @@ const PortList = ({ node, type, direction }: Props) => {
 const Port = ({ port }: { port: PortModel }) => {
   const wirer = React.useContext(WirerContext);
   const themeStyles = wirer.render.themeStyles;
-  const circleStyles = {...themeStyles.nodePortCircle, r: 8, fill: port.color };
+  const portStyle = { ...(port.color && { '--wirer-port-color': port.color }), ...themeStyles.nodePortContainer };
 
   const description = [port.label, port.dataType].filter(Boolean).join(': ');
 
   return (
-    <svg style={themeStyles.nodePortContainer}>
+    <svg className={`wirer-port wirer-port-${port.type}`} style={portStyle}>
       {/* shortcut: names only show on hover, until the node layout has room for labels */}
       {description && <title>{description}</title>}
-      <circle style={circleStyles} ref={ ref => port.setupInstance(ref) } />
+      <circle style={themeStyles.nodePortCircle} ref={ ref => port.setupInstance(ref) } />
     </svg>
   );
 };

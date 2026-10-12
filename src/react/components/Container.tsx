@@ -1,8 +1,7 @@
 import React from 'react';
 import Wirer from '../../Wirer';
-import { ChromeStyle } from '../../themes/chrome';
 import { NodeList, Connections } from './index'
-import { themeStyles } from '../themeStyles';
+import { classNames } from '../../utils/dom';
 
 export const WirerContext = React.createContext<Wirer>(null);
 
@@ -12,6 +11,7 @@ interface Props {
   gridSize?: number;
   gridColor?: string;
   backgroundColor?: string;
+  className?: string;
   onLoad?: (canvas?: Wirer) => void;
   renderNode?: () => JSX.Element;
 }
@@ -22,8 +22,6 @@ export default class Container extends React.Component<Props> {
   static defaultProps = {
     width: 800,
     height: 600,
-    backgroundColor: '#CCCCCC75',
-    gridColor: 'grey',
     gridSize: '20',
     onLoad: null,
   }
@@ -42,7 +40,6 @@ export default class Container extends React.Component<Props> {
     canvas.render.gridColor = gridColor;
     canvas.render.backgroundColor = backgroundColor;
     canvas.render.gridSize = gridSize;
-    canvas.render.themeStyles = themeStyles;
     ref.wrapper = canvas;
     this.canvas = canvas;
 
@@ -64,9 +61,9 @@ export default class Container extends React.Component<Props> {
     return (
       <WirerContext.Provider value={this.canvas}>
         <div>
-          <ChromeStyle />
-          <div style={themeStyles?.wirerCanvas}>
+          <div className={classNames('wirer', props.className)} style={themeStyles?.wirerCanvas}>
             <svg
+              className="wirer-canvas"
               style={{ ...themeStyles?.svgContent, ...canvas?.render.getGridStyle() }}
               preserveAspectRatio="xMidYMid meet"
               ref={ref => this.buildUp(ref)}

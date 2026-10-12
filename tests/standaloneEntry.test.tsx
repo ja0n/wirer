@@ -60,4 +60,19 @@ describe('WirerStandalone', () => {
     canvas.loadJSON(flow('4n'));
     expect(document.querySelector('input').value).toBe('4n');
   });
+
+  test('styles can be overridden from the host', () => {
+    document.body.innerHTML = '<div id="test"></div>';
+    const canvas = WirerStandalone('test', { className: 'mine' });
+    canvas.render.themeStyles = { nodeContainer: { borderRadius: 3 } };
+    const node = canvas.createNode('Alert', { fill: 'teal' });
+    node.getPort('in', 0).color = 'pink';
+    canvas.addNode(node);
+
+    const article = node._el.querySelector<HTMLElement>('.wirer-node');
+    expect(document.querySelector('.wirer').className).toBe('wirer mine');
+    expect(article.style.borderRadius).toBe('3px');
+    expect(article.style.getPropertyValue('--wirer-node-color')).toBe('teal');
+    expect(node._el.querySelector<SVGElement>('.wirer-port-data').style.getPropertyValue('--wirer-port-color')).toBe('pink');
+  });
 });

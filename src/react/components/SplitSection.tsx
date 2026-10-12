@@ -9,13 +9,13 @@ const SplitSection = ({ children, node }: { children: React.ReactChild; node: No
   const themeStyles = wirer.render.themeStyles;
   return (
     <section className="wirer-node-section" style={themeStyles.nodeSection}>
-      <aside className="left" style={{ ...themeStyles.nodeSectionAside, ...themeStyles.nodeSectionAsideLeft}}>
+      <aside className="wirer-ports wirer-ports-in" style={{ ...themeStyles.nodeSectionAside, ...themeStyles.nodeSectionAsideLeft}}>
         {inputPorts}
       </aside>
-      <article style={themeStyles.nodeSectionContent}>
+      <article className="wirer-node-content" style={themeStyles.nodeSectionContent}>
         {children}
       </article>
-      <aside className="right" style={{ ...themeStyles.nodeSectionAside, ...themeStyles.nodeSectionAsideRight}}>
+      <aside className="wirer-ports wirer-ports-out" style={{ ...themeStyles.nodeSectionAside, ...themeStyles.nodeSectionAsideRight}}>
         {outputPorts}
       </aside>
     </section>

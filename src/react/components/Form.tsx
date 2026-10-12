@@ -2,7 +2,6 @@ import React from 'react';
 import invoke from 'lodash/invoke';
 import { GuiConfig } from '../../Node'
 import { WirerContext } from './Container';
-import { themeStyles } from '../themeStyles';
 
 type Props = {
   gui: GuiConfig;
@@ -41,9 +40,10 @@ const Input = ({ label, type, value, onChange }) => {
   const themeStyles = wirer.render.themeStyles;
 
   return (
-    <label style={themeStyles.nodeInputLabel}>
+    <label className="wirer-field" style={themeStyles.nodeInputLabel}>
       <span>{label}</span>
       <input
+        className="wirer-input"
         type={type}
         defaultValue={value}
         onChange={onChange}
@@ -55,11 +55,12 @@ const Input = ({ label, type, value, onChange }) => {
 
 const Select = ({ label, options, value, onChange }) => {
   const wirer = React.useContext(WirerContext);
+  const themeStyles = wirer.render.themeStyles;
 
   return (
-    <label style={themeStyles.nodeInputLabel}>
+    <label className="wirer-field" style={themeStyles.nodeInputLabel}>
       <span>{label}</span>
-      <select value={value} onChange={onChange} style={themeStyles.nodeInput}>
+      <select className="wirer-input" value={value} onChange={onChange} style={themeStyles.nodeInput}>
         {options.map(option => (
           <option key={option} value={option}>{option.toString()}</option>
         ))}

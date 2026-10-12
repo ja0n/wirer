@@ -4,6 +4,7 @@ import SplitSection from './SplitSection';
 import Form from './Form';
 import NodeModel, { GuiConfig, PortCount } from '../../Node'
 import { WirerContext } from './Container';
+import { classNames } from '../../utils/dom';
 
 type Props = {
   wrapper: NodeModel;
@@ -23,16 +24,15 @@ const Node = (props: Props) => {
   } = props;
   const wirer = React.useContext(WirerContext);
   const themeStyles = wirer.render.themeStyles;
-  let headerStyle = themeStyles.nodeHeader;
-  if (wirer.render.lastSelected === wrapper) {
-    headerStyle = { ...headerStyle, ...themeStyles.nodeHeaderSelected };
-  }
+  const isSelected = wirer.render.lastSelected === wrapper;
+  const headerStyle = { ...themeStyles.nodeHeader, ...(isSelected && themeStyles.nodeHeaderSelected) };
+  const nodeStyle = { '--wirer-node-color': bgColor, ...themeStyles.nodeContainer } as React.CSSProperties;
 
   return (
-    <article style={{ ...themeStyles.nodeContainer, backgroundColor: bgColor }} className={className}>
-      <header style={headerStyle} className="node__header chrome">
-        <span style={themeStyles.nodeHeaderName}>{title}</span>
-        <a style={themeStyles.nodeHeaderDelete} onClick={() => wirer.removeNode(wrapper, true)}>{'X'}</a>
+    <article style={nodeStyle} className={classNames('wirer-node', isSelected && 'is-selected', className)}>
+      <header style={headerStyle} className="wirer-node-header">
+        <span className="wirer-node-title" style={themeStyles.nodeHeaderName}>{title}</span>
+        <a className="wirer-node-delete" style={themeStyles.nodeHeaderDelete} onClick={() => wirer.removeNode(wrapper, true)}>{'X'}</a>
       </header>
       <SplitSection node={wrapper}>
         <Form

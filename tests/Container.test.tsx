@@ -58,11 +58,12 @@ describe('Container Component', () => {
     // IMPROVE: assert against element style
 		// style = wrapper.find('.svg-content').get(0).props.style;
 		style = canvas.render.getGridStyle();
-		expect(style).toHaveProperty('backgroundColor', Container.defaultProps.backgroundColor)
+    // unset, so the stylesheet decides
+		expect(style.backgroundColor).toBeUndefined();
 		expect(style).toHaveProperty('backgroundPositionX', '0px');
 		expect(style).toHaveProperty('backgroundPositionY', '0px');
 		expect(style).toHaveProperty('backgroundSize', '20px 20px');
-    expect(style).toHaveProperty('backgroundImage', `linear-gradient(to right, grey 1px, transparent 1px), linear-gradient(to bottom, grey 1px, transparent 1px)`);
+    expect(style).toHaveProperty('backgroundImage', `linear-gradient(to right, var(--wirer-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--wirer-grid) 1px, transparent 1px)`);
 
 		canvas.render.offset = { x: 100, y: 100 };
 		canvas.render.backgroundColor = 'blue';
