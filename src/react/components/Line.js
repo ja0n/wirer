@@ -59,7 +59,6 @@ export default class Line extends React.Component {
   initLine ({ start, end, options }) {
     const startPoint = shimPointAnchor(start);
     const endPoint = shimPointAnchor(end);
-    debugger;
 
     this.line = new LeaderLine({
       path: 'fluid',
