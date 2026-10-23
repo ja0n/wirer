@@ -49,7 +49,8 @@ export default class Wirer {
   addNodes(nodes: Node[]) {
     for (let node of nodes) {
       // TODO: use uuid4
-      if (node._id == null)
+      // loaded nodes bring their own ids
+      while (node._id == null || (this.getNode(node._id) && this.getNode(node._id) !== node))
         node._id = (this._uid++).toString();
       // this._objects = [...this._objects, node];
       node.wirer = this;

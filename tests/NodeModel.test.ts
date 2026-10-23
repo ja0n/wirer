@@ -102,4 +102,12 @@ describe('Wirer', () => {
     expect(chosen.inputs.member).toBe('strokeRect(x, y, w, h)');
     expect(chosen.getPorts('in')).toHaveLength(5);
   });
+
+  test('nodes added after a flow was loaded get an id of their own', () => {
+    const canvas = new Wirer();
+    const node = id => ({ refNode: 'SourceNumber', inputs: {}, id, x: 0, y: 0, ports: { out: [], flow_out: [] } });
+    canvas.loadJSON(['1', '2', '3'].map(node));
+    canvas.addNodes([canvas.createNode('SourceNumber'), canvas.createNode('SourceNumber')]);
+    expect(new Set(canvas.nodes.map(({ _id }) => _id)).size).toBe(5);
+  });
 });
