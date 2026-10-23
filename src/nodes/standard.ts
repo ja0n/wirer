@@ -1,12 +1,12 @@
 import { NodeConfig } from '../Node'
+
+const COMPARISONS = ['==', '!=', '===', '!==', '>', '>=', '<', '<='];
+
 const nodes: Record<string, NodeConfig> = {
   'start': {
     id: 'start',
-    width: 35,
-    height: 60,
-    rx: 10,
-    ry: 10,
-    fill: '#AF2B37',
+    fill: 'var(--wirer-event)',
+    color: '#fff',
     ports: { data_in: 0, data_out: 0, flow_in: 1, flow_out: 1 },
     title: 'Start',
     icon: 'img/icon.png',
@@ -14,21 +14,26 @@ const nodes: Record<string, NodeConfig> = {
   },
   'delay': {
     id: 'delay',
-    fill: '#FF8D4F',
+    fill: 'var(--wirer-statement)',
     title: 'delay',
-    ports: { data_in: 0, data_out: 0, flow_in: 1, flow_out: 1 },
-    gui: {
-      value: { label: 'value (ms)', type: 'number' },
+    ports: { data_in: 1, data_out: 0, flow_in: 1, flow_out: 1 },
+    portMeta: { in: [{ label: 'milliseconds', name: 'ms', types: ['number'] }] },
+    onSetup (node) {
+      // flows saved before values could be typed on ports
+      const { value, ...inputs } = node.inputs;
+      if (value !== undefined) node.inputs = { ...inputs, args: { ms: value, ...inputs.args } };
     },
-    async behavior () {
-      return new Promise(resolve => setTimeout(() => resolve(0), this.inputs.value))
+    async behavior (findById, context) {
+      const ms = await this.getInput(0, context);
+      return new Promise(resolve => setTimeout(() => resolve(0), ms))
     }
   },
   'SourceNumber': {
     id: 'SourceNumber',
-    fill: '#cfec2f',
+    fill: 'var(--wirer-expression)',
     ports: { data_in: 0, data_out: 1, flow_in: 0, flow_out: 0 },
     title: 'Number',
+    portMeta: { out: [{ types: ['number'] }] },
     gui: {
       number: { label: 'Number', type: 'number' }
     },
@@ -38,9 +43,10 @@ const nodes: Record<string, NodeConfig> = {
   },
   'SourceString': {
     id: 'SourceString',
-    fill: '#cfec2f',
+    fill: 'var(--wirer-expression)',
     ports: { data_in: 0, data_out: 1, flow_in: 0, flow_out: 0 },
     title: 'String',
+    portMeta: { out: [{ types: ['text'] }] },
     gui: {
       text: { label: 'Text', type: 'text' }
     },
@@ -50,32 +56,35 @@ const nodes: Record<string, NodeConfig> = {
   },
   'Operation': {
     id: 'Operation',
-    fill: '#cfec2f',
+    fill: 'var(--wirer-expression)',
     ports: { data_in: 2, data_out: 1, flow_in: 0, flow_out: 0 },
     title: 'Operation',
-    gui: {
-      op: { label: 'Operation', type: 'select', options: ['==', '!=', '===', '!==', '>', '>=', '<', '<=', '+', '-', '*', '/'] },
+    portMeta: {
+      in: [{ label: 'a', name: 'a', types: ['unknown'] }, { label: 'b', name: 'b', types: ['unknown'] }],
+    },
+    onSetup (node) {
+      const { op = '==' } = node.inputs;
+      const options = [...COMPARISONS, '+', '-', '*', '/'];
+      node.inputs = { ...node.inputs, op };
+      node.gui = { op: { label: 'operation', type: 'select', options, header: `a ${op} b` } };
+      const types = COMPARISONS.includes(op) ? ['boolean'] : op === '+' ? ['unknown'] : ['number'];
+      Object.assign(node.getPort('out', 0), { label: 'result', types });
     },
     behavior: async function (findById, context) {
-      const conn1 = (this._ports['in'][0].connections[0]);
-      const conn2 = (this._ports['in'][1].connections[0]);
-      const node1 = findById(conn1.nodeId);
-      const node2 = findById(conn2.nodeId);
-      const val1 = await node1.getValue(findById, context, conn1.id);
-      const val2 = await node2.getValue(findById, context, conn2.id);
+      const val1 = await this.getInput(0, context);
+      const val2 = await this.getInput(1, context);
 
       return [eval(`${JSON.stringify(val1)} ${this.inputs.op} ${JSON.stringify(val2)}`)];
     }
   },
   'Alert': {
     id: 'Alert',
-    fill: '#EC962F',
+    fill: 'var(--wirer-statement)',
     ports: { data_in: 1, data_out: 0, flow_in: 1, flow_out: 1 },
     title: 'Alert',
+    portMeta: { in: [{ label: 'message', name: 'message', types: ['unknown'] }] },
     behavior: async function (findById, context) {
-      const conn = this._ports['in'][0].connections[0];
-      const node = findById(conn.nodeId);
-      const value = await node.getValue(findById, context, conn.id)
+      const value = await this.getInput(0, context);
 
       alert(value);
 
@@ -84,13 +93,15 @@ const nodes: Record<string, NodeConfig> = {
   },
   'If': {
     id: 'If',
-    fill: '#EC962F',
+    fill: 'var(--wirer-statement)',
     ports: { data_in: 1, data_out: 0, flow_in: 1, flow_out: 2 },
     title: 'If',
+    portMeta: {
+      in: [{ label: 'condition', name: 'condition', types: ['unknown'] }],
+      flow_out: [{ label: 'true' }, { label: 'false' }],
+    },
     behavior: async function (findById, context) {
-      const conn = this._ports['in'][0].connections[0];
-      const node = findById(conn.nodeId);
-      const value = await node.getValue(findById, context, conn.id)
+      const value = await this.getInput(0, context);
 
       return value ? 0 : 1;
     }

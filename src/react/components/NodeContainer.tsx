@@ -32,6 +32,7 @@ class NodeContainer extends React.Component<Props> {
       return null;
 
     const { node, zoom } = this.props;
+    const previousWidth = node.cfg.width;
     const childList = Array.from(this.ref.childNodes);
     node.cfg.width = childList.reduce(reduceMax('offsetWidth'), 0);
     node.cfg.height = childList.reduce(reduceMax('offsetHeight'), 0);
@@ -40,6 +41,9 @@ class NodeContainer extends React.Component<Props> {
     this.ref.style.transform = `scale(${zoom})`;
     this.ref.setAttribute('width', node.cfg.width.toString());
     this.ref.setAttribute('height', node.cfg.height.toString());
+
+    // the ports on the right moved, so their wires have to follow
+    if (node.cfg.width !== previousWidth) this.context?.render.throttleUpdate();
   }
 
   render () {

@@ -21,6 +21,10 @@ export default class Port {
   color?: string;
   label?: string;
   dataType?: string;
+  name?: string;
+  types?: string[];
+  options?: string[];
+  optional?: boolean;
 
   constructor ({ id, type, direction, node, ref }) {
     if (!directionTypes.includes(direction))
@@ -116,10 +120,16 @@ export default class Port {
       to.pushConnection(this)
       this.node.onAttach({ from: this, to });
       to.node.onAttach({ from: this, to });
+      this.refresh(to);
       console.debug('Port attaching', { from: this, 'to': to });
       return true;
     }
     return false;
+  }
+
+  /** Nodes redraw when their ports object changes. */
+  refresh (other: Port) {
+    for (const { node } of [this, other]) node._ports = { ...node._ports };
   }
 
   dettach (from: Port) {
@@ -131,6 +141,7 @@ export default class Port {
     const fromIndex = from.connections.findIndex(makeFinder(this.node._id, this.id));
     safeSplice(this.connections, index)
     safeSplice(from.connections, fromIndex)
+    this.refresh(from);
     // console.debug('Port detaching', { port: this, to });
     return index !== -1 || fromIndex !== -1;
   }

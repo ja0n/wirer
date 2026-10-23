@@ -2,19 +2,36 @@
 @layer wirer {
   .wirer {
     --wirer-ink: #000;
-    --wirer-bench: #CCCCCC75;
-    --wirer-grid: grey;
-    --wirer-header: #333;
-    --wirer-flow: #2549e4;
-    --wirer-data: #B8D430;
+    --wirer-muted: #5B5F6A;
+    --wirer-bench: #E6E7EA;
+    --wirer-grid: #C9CBD1;
+    --wirer-body: #fff;
+
+    --wirer-event: #AF2B37;
+    --wirer-statement: #FF8D4F;
+    --wirer-expression: #CFEC2F;
+    --wirer-create: #B7A3E3;
+    --wirer-variable: #19B5A5;
+
+    --wirer-flow: #2549E4;
+    --wirer-number: #B8D430;
+    --wirer-text: #F2A33A;
+    --wirer-boolean: #E4572E;
+    --wirer-object: #8E6FD8;
+    --wirer-list: #3AB7C9;
+    --wirer-unknown: #9AA0A6;
+
     --wirer-cable: #505050;
-    --wirer-cable-stripe: #F3F375;
-    --wirer-font: 'Work Sans', sans-serif;
+    --wirer-font: 'Recursive', 'Work Sans', sans-serif;
+    --wirer-font-code: 'Recursive', ui-monospace, monospace;
 
     display: inline-block;
     border: 1px solid var(--wirer-ink);
+    color: var(--wirer-ink);
     font-family: var(--wirer-font);
     font-size: 14px;
+    font-variation-settings: 'MONO' 0, 'CASL' 1;
+    line-height: 20px;
     user-select: none;
     cursor: default;
   }
@@ -30,44 +47,175 @@
 
   .wirer-node {
     box-sizing: border-box;
-    min-width: 100%;
-    min-height: 100%;
+    width: max-content;
+    min-width: 120px;
     margin: 0;
-    overflow: visible;
-    background-color: var(--wirer-node-color, red);
+    background-color: var(--wirer-body);
     border: 2px solid var(--wirer-ink);
-    border-radius: 16px;
+    border-radius: 14px;
+  }
+
+  /* shadows instead of outlines, which would be drawn over the ports */
+  .wirer-node.is-selected {
+    box-shadow: 0 0 0 3px var(--wirer-body), 0 0 0 5px var(--wirer-ink);
   }
 
   .wirer-node-header {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto;
-    padding: 0.2em 0.6em;
-    background: var(--wirer-header) linear-gradient(130deg, transparent 0%, transparent 40%, #fff 50%, transparent 60%, transparent 100%) 0 0 / 100px no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 8px 4px 14px;
+    background: var(--wirer-node-color);
     border-bottom: 2px solid var(--wirer-ink);
-    border-top-left-radius: 14px;
-    border-top-right-radius: 14px;
-    color: rgba(255, 255, 255, 0.3);
-    font-size: 1em;
-    font-weight: bold;
-    text-align: center;
-    text-shadow: 0 0 0 rgba(255, 255, 255, 0.5);
-    animation: wirer-shine 10s infinite;
-  }
-
-  .wirer-node.is-selected .wirer-node-header {
-    background-color: #808080;
-    color: aliceblue;
+    border-radius: 12px 12px 0 0;
   }
 
   .wirer-node-title {
-    margin: 0 auto;
+    font-weight: 800;
   }
 
+  .wirer-node-delete {
+    margin: 0 0 0 auto;
+    padding: 0 6px;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .wirer-member,
+  .wirer-input-code {
+    font-family: var(--wirer-font-code);
+    font-variation-settings: 'MONO' 1, 'CASL' 0;
+  }
+
+  .wirer-member {
+    position: relative;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+
+  /* the select keeps its keyboard and menu, only its look is replaced */
+  .wirer-member select,
+  .wirer-type-picker select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .wirer-rows {
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+  }
+
+  .wirer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 28px;
+  }
+
+  .wirer-cell-in,
+  .wirer-cell-out {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .wirer-cell-in {
+    flex: 1;
+  }
+
+  .wirer-cell-in > .wirer-port {
+    margin-left: -10px;
+  }
+
+  .wirer-cell-out > .wirer-port {
+    margin-right: -10px;
+  }
+
+  .wirer-cell-in > .wirer-input:first-child {
+    margin-left: 12px;
+  }
+
+  .wirer-label {
+    flex: 1;
+  }
+
+  .wirer-label.is-optional {
+    color: var(--wirer-muted);
+  }
+
+  .wirer-arg {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .wirer-input {
+    box-sizing: border-box;
+    width: 96px;
+    height: 22px;
+    margin: 0;
+    padding: 0 6px;
+    background: var(--wirer-body);
+    border: 1px solid #7B7F8A;
+    border-radius: 4px;
+    color: inherit;
+    font-size: 12px;
+  }
+
+  .wirer-input::placeholder {
+    color: var(--wirer-muted);
+    opacity: 1;
+  }
+
+  .wirer-type-picker {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 12px 0 3px;
+    border: 1px solid #7B7F8A;
+    border-radius: 4px;
+  }
+
+  .wirer-type-picker::after {
+    position: absolute;
+    right: 3px;
+    border: 3px solid transparent;
+    border-top: 4px solid currentColor;
+    border-bottom: 0;
+    content: '';
+  }
+
+  .wirer-type-picker svg {
+    width: 12px;
+    height: 12px;
+    overflow: visible;
+  }
+
+  .wirer-input:focus-visible,
+  .wirer-node-delete:focus-visible,
+  .wirer-member:focus-within,
+  .wirer-type-picker:focus-within {
+    outline: 2px solid var(--wirer-flow);
+    outline-offset: 1px;
+  }
+
+  .wirer-field {
+    display: block;
+    padding: 2px 0;
+  }
+
+  /* layout for custom nodes built with SplitSection */
   .wirer-node-section {
     display: flex;
     margin: 0;
@@ -84,82 +232,81 @@
     flex-direction: column;
     justify-content: space-between;
     gap: 10px;
-    min-width: 14px;
+    min-width: 18px;
     min-height: 40px;
     margin: 10px 0;
   }
 
   .wirer-ports-in {
-    right: 7px;
+    right: 9px;
   }
 
   .wirer-ports-out {
-    left: 7px;
+    left: 9px;
   }
 
   .wirer-port {
-    width: 14px;
-    height: 14px;
+    flex: none;
+    display: block;
+    width: 18px;
+    height: 18px;
     overflow: visible;
   }
 
-  .wirer-port circle {
-    r: 8px;
-    fill: var(--wirer-port-color, white);
+  .wirer-port,
+  .wirer-type-picker svg {
+    fill: var(--wirer-port-color, var(--wirer-type));
     stroke: var(--wirer-ink);
+    stroke-linejoin: round;
     stroke-width: 2.5;
-    transform: translate(7px, 7px);
   }
 
-  .wirer-port-flow {
-    --wirer-port-color: var(--wirer-flow);
+  .wirer-port-dot {
+    fill: var(--wirer-ink);
+    stroke: none;
+    pointer-events: none;
   }
 
-  .wirer-port-data {
-    --wirer-port-color: var(--wirer-data);
+  .wirer-type-flow { --wirer-type: var(--wirer-flow); }
+  .wirer-type-number { --wirer-type: var(--wirer-number); }
+  .wirer-type-text { --wirer-type: var(--wirer-text); }
+  .wirer-type-boolean { --wirer-type: var(--wirer-boolean); }
+  .wirer-type-object { --wirer-type: var(--wirer-object); }
+  .wirer-type-list { --wirer-type: var(--wirer-list); }
+
+  .wirer-type-unknown {
+    --wirer-type: var(--wirer-body);
+    stroke: var(--wirer-unknown);
   }
 
-  .wirer-field {
-    display: inline-block;
-    padding-top: 0.4em;
-    padding-bottom: 0.2em;
-    font-size: 0.9em;
-  }
-
-  .wirer-input {
-    box-sizing: border-box;
-    width: 100%;
-    height: 20px;
-    font-size: 1em;
-  }
-
-  input.wirer-input {
-    padding: 0.6em 0.2em;
-  }
+  .wirer-wire { --wirer-stripe: #fff; }
+  .wirer-wire-number { --wirer-stripe: var(--wirer-number); }
+  .wirer-wire-text { --wirer-stripe: var(--wirer-text); }
+  .wirer-wire-boolean { --wirer-stripe: #FF9F80; }
+  .wirer-wire-object { --wirer-stripe: #CDBDF6; }
+  .wirer-wire-list { --wirer-stripe: var(--wirer-list); }
 
   .wirer-wire path {
     fill: none;
     stroke: var(--wirer-cable);
     stroke-width: 6;
     stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   .wirer-wire .wirer-wire-stripe {
-    stroke: var(--wirer-cable-stripe);
-    stroke-width: 2;
-    stroke-dasharray: 6;
-    opacity: 0.8;
+    stroke: var(--wirer-stripe);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 7;
   }
 
-  @keyframes wirer-shine {
-    0% { background-position: -100px; }
-    100% { background-position: 520px; }
+  .wirer-wire-flow .wirer-wire-cable {
+    stroke: var(--wirer-ink);
+    stroke-width: 8;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .wirer-node-header {
-      animation: none;
-    }
+  .wirer-wire-flow .wirer-wire-stripe {
+    stroke: var(--wirer-flow);
+    stroke-width: 4;
+    stroke-dasharray: none;
   }
 }

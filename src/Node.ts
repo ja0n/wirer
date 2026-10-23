@@ -11,6 +11,7 @@ import BaseWire from './BaseWire';
 import { SVGContainer } from './blockBuilder';
 import { getParentSvg } from './utils/dom';
 import Wirer from './Wirer';
+import type { ValueType } from './values';
 
 export type NodeConfig = {
   id?: string;
@@ -22,11 +23,14 @@ export type NodeConfig = {
   height?: number;
   title?: string;
   fill?: string;
+  /** Colour of the title, for dark fills. */
+  color?: string;
   stroke?: string;
   gui?: GuiConfig;
   icon?: string;
   inputs?: Record<string, any>
   ports?: PortCount;
+  portMeta?: Partial<Record<keyof PortMap, PortMeta[]>>;
   behavior?: (this: Node, findById: Wirer['getNode'], context: Record<any, any>) => any;
   onAttach?: (node: Node, data: AttachData) => any;
   onInputChange?: (node: Node, change: { id, value }) => any;
@@ -36,7 +40,16 @@ export type NodeConfig = {
 
 export type AttachData = { from: Port, to: Port };
 
-export type PortMeta = { label?: string, dataType?: string };
+export type PortMeta = {
+  label?: string;
+  dataType?: string;
+  /** Key of the typed value in `inputs.args`. */
+  name?: string;
+  /** Accepted `ValueType`s, plain strings because catalogs are JSON. */
+  types?: string[];
+  options?: string[];
+  optional?: boolean;
+};
 
 export type PortCount = {
   flow_in: number;
@@ -53,7 +66,13 @@ export type PortMap = {
 }
 
 export type GuiConfig = {
-  [key: string]: { label: string, type: string, options?: (string|boolean|number)[]}
+  [key: string]: {
+    label: string;
+    type: string;
+    options?: (string|boolean|number)[];
+    /** Shows a select in the header, with this text in place of the chosen option. */
+    header?: string;
+  }
 }
 
 const defaultConfig = {
@@ -87,6 +106,7 @@ export default class Node {
   wires: BaseWire[];
   behavior: Function; // run
   cfg: NodeConfig; // config
+  minWidth?: number;
   gui: GuiConfig; // inputsConfig
   inputs: Record<string, any>;
 
@@ -98,6 +118,7 @@ export default class Node {
     // this._container = null;
     this.behavior = behavior;
     this.cfg = cfg;
+    this.minWidth = custom.width;
     this.gui = Object.assign({}, gui); // inputs
     // this.values = inputs || {};
     this.inputs = inputs || {}; // inputValues
@@ -116,6 +137,10 @@ export default class Node {
     this.setupPorts({ type: "data", direction: "out", length: ports.data_out })
     this.setupPorts({ type: "flow", direction: "in", length: ports.flow_in })
     this.setupPorts({ type: "flow", direction: "out", length: ports.flow_out })
+
+    forEach(cfg.portMeta, (metas, key) => {
+      metas.forEach((meta, index) => Object.assign(this._ports[key][index], meta));
+    });
 
     // TODO(ja0n): Refactor the gui|inputs|values mess
     // should value be a key inside gui objects?
@@ -192,6 +217,29 @@ export default class Node {
     return null;
   }
 
+  getArg (index: number) {
+    return this.inputs.args?.[this.getPort('in', index).name];
+  }
+
+  hasValue (index: number) {
+    return this.getPort('in', index).connections.length > 0 || this.getArg(index) !== undefined;
+  }
+
+  /** The connected value, or else the one typed on the port. */
+  async getInput (index: number, context = {}) {
+    return this.getPort('in', index).connections.length
+      ? this.getPortValue('in', index, 0, context)
+      : this.getArg(index);
+  }
+
+  setArg (name: string, value: any) {
+    this.onChange({ id: 'args', value: { ...this.inputs.args, [name]: value } });
+  }
+
+  setArgType (name: string, type?: ValueType) {
+    this.onChange({ id: 'argTypes', value: { ...this.inputs.argTypes, [name]: type } });
+  }
+
   getValue (getNode, context, id?) {
     // reading the result of a flow step must not run it again
     if (!_isNil(id) && context?.scope && (this._ports.flow_in.length || context.scope.has(this, id))) {
@@ -228,8 +276,8 @@ export default class Node {
     _times(length, (index) => {
       this.setupPort({ type, direction, id: index + offset });
     });
-    meta.forEach(({ label, dataType }, index) => {
-      Object.assign(this._ports[key][index + offset], { label, dataType });
+    meta.forEach(({ label, dataType, name, types, options, optional }, index) => {
+      Object.assign(this._ports[key][index + offset], { label, dataType, name, types, options, optional });
     });
     this._ports = { ...this._ports };
   }

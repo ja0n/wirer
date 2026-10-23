@@ -58,7 +58,7 @@ describe('Wirer', () => {
     canvas.render.sealOrDiscard(source.getPort('out', 0), call.getPort('in', 0));
     call.onChange({ id: 'member', value: 'strokeRect(x, y, w, h)' });
 
-    expect(call._ports.in.map(port => port.label)).toEqual([undefined, 'x', 'y', 'w', 'h']);
+    expect(call._ports.in.map(port => port.label)).toEqual(['CanvasRenderingContext2D', 'x', 'y', 'w', 'h']);
     canvas.render.sealOrDiscard(number1.getPort('out', 0), call.getPort('in', 1));
     canvas.render.sealOrDiscard(number1.getPort('out', 0), call.getPort('in', 2));
     canvas.render.sealOrDiscard(number2.getPort('out', 0), call.getPort('in', 3));

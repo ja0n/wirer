@@ -1,9 +1,10 @@
 import React from 'react';
 import NodeModel from '../../Node';
 import PortModel from '../../Port';
+import { getShownType } from '../../values';
 import { WirerContext } from './Container';
+import PortShape from './PortShape';
 
-import { _p } from '../../utils/points';
 type Props = { node: NodeModel, type: string, direction: string };
 
 const PortList = ({ node, type, direction }: Props) => {
@@ -17,18 +18,17 @@ const PortList = ({ node, type, direction }: Props) => {
   );
 };
 
-const Port = ({ port }: { port: PortModel }) => {
-  const wirer = React.useContext(WirerContext);
-  const themeStyles = wirer.render.themeStyles;
-  const portStyle = { ...(port.color && { '--wirer-port-color': port.color }), ...themeStyles.nodePortContainer };
-
+export const Port = ({ port }: { port: PortModel }) => {
+  const { themeStyles } = React.useContext(WirerContext).render;
+  const style = { ...(port.color && { '--wirer-port-color': port.color }), ...themeStyles.nodePortContainer };
   const description = [port.label, port.dataType].filter(Boolean).join(': ');
+  const shown = getShownType(port);
 
   return (
-    <svg className={`wirer-port wirer-port-${port.type}`} style={portStyle}>
-      {/* shortcut: names only show on hover, until the node layout has room for labels */}
+    <svg className={`wirer-port wirer-port-${port.type} wirer-type-${shown}`} style={style} viewBox="0 0 18 18">
       {description && <title>{description}</title>}
-      <circle style={themeStyles.nodePortCircle} ref={ ref => port.setupInstance(ref) } />
+      {/* the element changes with the type, and the port has to follow it */}
+      <PortShape key={shown} type={shown} style={themeStyles.nodePortCircle} ref={ref => ref && port.setupInstance(ref)} />
     </svg>
   );
 };

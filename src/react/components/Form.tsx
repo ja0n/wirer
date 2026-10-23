@@ -1,5 +1,4 @@
 import React from 'react';
-import invoke from 'lodash/invoke';
 import { GuiConfig } from '../../Node'
 import { WirerContext } from './Container';
 
@@ -9,64 +8,57 @@ type Props = {
   onChange?: Function;
 }
 
-export const Form = ({ gui, values, onChange }: Props) => (
-  <form>
-    {Object.entries(gui).map(( [id, input] ) => {
-      const { label, type, options } = input;
-      const createHandler = (f = v => v)  => event => {
-        const value  = f(event.target.value);
-        onChange?.({ event, id, value });
-      };
-      const props = {
-        key: id,
-        label,
-        type,
-        options,
-        value: values[id],
-      };
-      const inputTypes = {
-        'number': (props) => <Input {...props} onChange={createHandler(Number)} />,
-        'text': (props) => <Input {...props} onChange={createHandler()} />,
-        'select': (props) => <Select {...props} onChange={createHandler()} />,
-      };
+type FieldProps = {
+  id: string;
+  config: GuiConfig[string];
+  value: any;
+  onChange?: Function;
+}
 
-      return invoke(inputTypes, [type], props);
-    })}
-  </form>
-);
+const parsers = { number: Number, text: String, select: String };
 
-const Input = ({ label, type, value, onChange }) => {
-  const wirer = React.useContext(WirerContext);
-  const themeStyles = wirer.render.themeStyles;
+export const isField = ({ type }: GuiConfig[string]) => type in parsers;
 
-  return (
-    <label className="wirer-field" style={themeStyles.nodeInputLabel}>
-      <span>{label}</span>
-      <input
-        className="wirer-input"
-        type={type}
-        defaultValue={value}
-        onChange={onChange}
-        style={{ ...themeStyles.nodeInput, ...themeStyles.nodeInputPadding }}
-      />
-    </label>
-  )
-};
+export const Field = ({ id, config, value, onChange }: FieldProps) => {
+  const { themeStyles } = React.useContext(WirerContext).render;
+  const { label, type, options } = config;
+  const handleChange = event => onChange?.({ event, id, value: parsers[type](event.target.value) });
 
-const Select = ({ label, options, value, onChange }) => {
-  const wirer = React.useContext(WirerContext);
-  const themeStyles = wirer.render.themeStyles;
-
-  return (
-    <label className="wirer-field" style={themeStyles.nodeInputLabel}>
-      <span>{label}</span>
-      <select className="wirer-input" value={value} onChange={onChange} style={themeStyles.nodeInput}>
+  if (type === 'select') {
+    return (
+      <select className="wirer-input" aria-label={label} value={value} onChange={handleChange} style={themeStyles.nodeInput}>
         {options.map(option => (
-          <option key={option} value={option}>{option.toString()}</option>
+          <option key={String(option)} value={String(option)}>{String(option)}</option>
         ))}
       </select>
-    </label>
-  )
+    );
+  }
+
+  return (
+    <input
+      className="wirer-input"
+      aria-label={label}
+      type={type}
+      defaultValue={value}
+      onChange={handleChange}
+      style={{ ...themeStyles.nodeInput, ...themeStyles.nodeInputPadding }}
+    />
+  );
+};
+
+export const Form = ({ gui, values, onChange }: Props) => {
+  const { themeStyles } = React.useContext(WirerContext).render;
+
+  return (
+    <form>
+      {Object.entries(gui).filter(([, config]) => isField(config)).map(([id, config]) => (
+        <label key={id} className="wirer-field" style={themeStyles.nodeInputLabel}>
+          <span>{config.label}</span>
+          <Field id={id} config={config} value={values[id]} onChange={onChange} />
+        </label>
+      ))}
+    </form>
+  );
 };
 
 export default Form;

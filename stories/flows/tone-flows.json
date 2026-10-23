@@ -155,11 +155,15 @@
       "refNode": "call",
       "inputs": {
         "type": "Tone.Synth",
-        "member": "triggerAttackRelease(note, duration, time, velocity)"
+        "member": "triggerAttackRelease(note, duration, time, velocity)",
+        "args": {
+          "note": "C4",
+          "duration": "8n"
+        }
       },
       "id": "6",
-      "x": 700,
-      "y": 160,
+      "x": 740,
+      "y": 240,
       "ports": {
         "in": [
           [
@@ -168,18 +172,8 @@
               "id": 0
             }
           ],
-          [
-            {
-              "nodeId": "7",
-              "id": 0
-            }
-          ],
-          [
-            {
-              "nodeId": "8",
-              "id": 0
-            }
-          ],
+          [],
+          [],
           [],
           []
         ],
@@ -197,50 +191,6 @@
         "flow_out": [
           []
         ]
-      }
-    },
-    {
-      "refNode": "SourceString",
-      "inputs": {
-        "text": "C4"
-      },
-      "id": "7",
-      "x": 300,
-      "y": 300,
-      "ports": {
-        "in": [],
-        "out": [
-          [
-            {
-              "nodeId": "6",
-              "id": 1
-            }
-          ]
-        ],
-        "flow_in": [],
-        "flow_out": []
-      }
-    },
-    {
-      "refNode": "SourceString",
-      "inputs": {
-        "text": "8n"
-      },
-      "id": "8",
-      "x": 300,
-      "y": 400,
-      "ports": {
-        "in": [],
-        "out": [
-          [
-            {
-              "nodeId": "6",
-              "id": 2
-            }
-          ]
-        ],
-        "flow_in": [],
-        "flow_out": []
       }
     }
   ],
@@ -300,7 +250,7 @@
         "member": "start()"
       },
       "id": "3",
-      "x": 180,
+      "x": 200,
       "y": 20,
       "ports": {
         "in": [
@@ -339,7 +289,7 @@
       },
       "id": "4",
       "x": 20,
-      "y": 500,
+      "y": 480,
       "ports": {
         "in": [
           []
@@ -402,19 +352,17 @@
     {
       "refNode": "new",
       "inputs": {
-        "member": "Tone.Loop(callback, interval)"
+        "member": "Tone.Loop(callback, interval)",
+        "args": {
+          "interval": "4n"
+        }
       },
       "id": "6",
-      "x": 180,
-      "y": 300,
+      "x": 140,
+      "y": 320,
       "ports": {
         "in": [
-          [
-            {
-              "nodeId": "7",
-              "id": 0
-            }
-          ]
+          []
         ],
         "out": [
           [
@@ -442,35 +390,16 @@
       }
     },
     {
-      "refNode": "SourceString",
-      "inputs": {
-        "text": "4n"
-      },
-      "id": "7",
-      "x": 20,
-      "y": 300,
-      "ports": {
-        "in": [],
-        "out": [
-          [
-            {
-              "nodeId": "6",
-              "id": 0
-            }
-          ]
-        ],
-        "flow_in": [],
-        "flow_out": []
-      }
-    },
-    {
       "refNode": "call",
       "inputs": {
         "type": "Tone.Loop",
-        "member": "start(time)"
+        "member": "start(time)",
+        "args": {
+          "time": 0
+        }
       },
       "id": "8",
-      "x": 700,
+      "x": 740,
       "y": 20,
       "ports": {
         "in": [
@@ -480,12 +409,7 @@
               "id": 0
             }
           ],
-          [
-            {
-              "nodeId": "9",
-              "id": 0
-            }
-          ]
+          []
         ],
         "out": [
           []
@@ -509,36 +433,14 @@
       }
     },
     {
-      "refNode": "SourceNumber",
-      "inputs": {
-        "number": 0
-      },
-      "id": "9",
-      "x": 560,
-      "y": 160,
-      "ports": {
-        "in": [],
-        "out": [
-          [
-            {
-              "nodeId": "8",
-              "id": 1
-            }
-          ]
-        ],
-        "flow_in": [],
-        "flow_out": []
-      }
-    },
-    {
       "refNode": "call",
       "inputs": {
         "type": "Tone.*",
         "member": "getTransport()"
       },
       "id": "10",
-      "x": 180,
-      "y": 170,
+      "x": 440,
+      "y": 180,
       "ports": {
         "in": [
           [
@@ -581,8 +483,8 @@
         "member": "start(time, offset)"
       },
       "id": "11",
-      "x": 700,
-      "y": 200,
+      "x": 740,
+      "y": 190,
       "ports": {
         "in": [
           [
@@ -614,11 +516,15 @@
       "refNode": "call",
       "inputs": {
         "type": "Tone.Synth",
-        "member": "triggerAttackRelease(note, duration, time, velocity)"
+        "member": "triggerAttackRelease(note, duration, time, velocity)",
+        "args": {
+          "note": "C4",
+          "duration": "8n"
+        }
       },
       "id": "12",
-      "x": 700,
-      "y": 400,
+      "x": 640,
+      "y": 370,
       "ports": {
         "in": [
           [
@@ -627,18 +533,8 @@
               "id": 0
             }
           ],
-          [
-            {
-              "nodeId": "13",
-              "id": 0
-            }
-          ],
-          [
-            {
-              "nodeId": "14",
-              "id": 0
-            }
-          ],
+          [],
+          [],
           [
             {
               "nodeId": "6",
@@ -661,50 +557,6 @@
         "flow_out": [
           []
         ]
-      }
-    },
-    {
-      "refNode": "SourceString",
-      "inputs": {
-        "text": "C4"
-      },
-      "id": "13",
-      "x": 480,
-      "y": 410,
-      "ports": {
-        "in": [],
-        "out": [
-          [
-            {
-              "nodeId": "12",
-              "id": 1
-            }
-          ]
-        ],
-        "flow_in": [],
-        "flow_out": []
-      }
-    },
-    {
-      "refNode": "SourceString",
-      "inputs": {
-        "text": "8n"
-      },
-      "id": "14",
-      "x": 480,
-      "y": 500,
-      "ports": {
-        "in": [],
-        "out": [
-          [
-            {
-              "nodeId": "12",
-              "id": 2
-            }
-          ]
-        ],
-        "flow_in": [],
-        "flow_out": []
       }
     }
   ]
