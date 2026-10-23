@@ -12,6 +12,10 @@ import domCatalog from './nodes/catalogs/dom.json';
 import behaviorRunner, { runFrom } from './behaviorRunner';
 import Scope from './Scope';
 import { toJSON } from './jsonLoader';
+import { Addable, findPort, listAddable } from './addable';
+import type Port from './Port';
+import { Position } from './types';
+import { _p } from './utils/points';
 
 type NodeRefs = Record<string, NodeConfig>;
 
@@ -131,6 +135,10 @@ export default class Wirer {
     return { ...Wirer._libraries, ...this.libraries };
   }
 
+  getNodeRefs (): NodeRefs {
+    return { ...Wirer._refNodes, ...this.nodeRefs };
+  }
+
   getNodeRef (name) {
     return this.nodeRefs[name] || Wirer._refNodes[name];
   }
@@ -146,6 +154,47 @@ export default class Wirer {
       ...data,
       inputs: Object.assign({}, nodeRef.inputs, data?.inputs)
     });
+  }
+
+  listAddable (from?: Port) {
+    return listAddable(this, from);
+  }
+
+  /** Adds an item of `listAddable`. With `from`, it arrives connected and its port lands on the point. */
+  add ({ refNode, inputs }: Pick<Addable, 'refNode' | 'inputs'>, { x, y }: Position, from?: Port) {
+    const node = this.createNode(refNode, { x, y, inputs });
+    this.addNode(node);
+    const port = from && findPort(this, from, node._ports);
+    if (port) this.render.sealOrDiscard(...(from.direction === 'out' ? [from, port] : [port, from]));
+
+    // ports can only be measured once React has mounted them
+    setTimeout(() => {
+      if (port?._el) Object.assign(node, _p.subtract(node, _p.divide(port, this.render.zoom)));
+      this.render.forceUpdate();
+    });
+    return node;
+  }
+
+  /** The place closest to the centre of the view where a new node covers no other. */
+  getFreeSpot (): Position {
+    const size = { x: 200, y: 120 };
+    const step = 40;
+    const center = _p.subtract(this.render.getCenterPoint(), _p.divide(size, 2));
+    const isFree = ({ x, y }) => this.nodes.every(({ x: left, y: top, cfg }) =>
+      x + size.x < left || left + cfg.width < x || y + size.y < top || top + cfg.height < y);
+
+    const view = _p.divide(this.render.getCanvasSize(), 2 * this.render.zoom);
+    const columns = Math.floor((view.x - size.x / 2) / step);
+    const rows = Math.floor((view.y - size.y / 2) / step);
+    const spots: Position[] = [];
+    for (let column = -columns; column <= columns; column++) {
+      for (let row = -rows; row <= rows; row++) spots.push({ x: column * step, y: row * step });
+    }
+    const spot = spots
+      .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))
+      .map(offset => _p.add(center, offset))
+      .find(isFree);
+    return spot ?? center;
   }
 
   static createNode(name, data = {}) {

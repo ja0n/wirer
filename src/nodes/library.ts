@@ -12,7 +12,7 @@ type Param = {
   types?: string[];
   options?: string[];
 };
-type Signature = { label: string, params: Param[], returns: string, returnTypes?: string[] };
+export type Signature = { label: string, params: Param[], returns: string, returnTypes?: string[] };
 type Member = { signatures?: Signature[], type?: string, types?: string[], options?: string[], readonly?: boolean };
 type Class = { extends: string[], constructors?: Signature[], members: Record<string, Member> };
 
@@ -21,7 +21,7 @@ export type Catalog = { name: string, classes: Record<string, Class> };
 export type Library = { catalog: Catalog, root?: any };
 type Context = Record<any, any> & { scope: Scope };
 
-const ROOT = '*';
+export const ROOT = '*';
 
 // data types are written as `<library>.<class>`
 function parseType (wirer: Wirer, dataType = '') {
@@ -30,13 +30,22 @@ function parseType (wirer: Wirer, dataType = '') {
   return { name, className, catalog, known: !!catalog?.classes[className] };
 }
 
-function getMembers (catalog: Catalog, className: string): Record<string, Member> {
+function getMembers (catalog: Catalog, className: string, inherited = true): Record<string, Member> {
   const type = catalog?.classes[className];
   if (!type) return {};
-  return Object.assign({}, ...type.extends.map(base => getMembers(catalog, base)), type.members);
+  if (!inherited) return type.members;
+  const bases = type.extends.map(base => getMembers(catalog, base));
+  // first to be listed before the inherited ones, last to override them
+  return Object.assign({}, type.members, ...bases, type.members);
 }
 
-function qualify (wirer: Wirer, library: string, type: string) {
+export function isAssignable (wirer: Wirer, type: string, target: string): boolean {
+  const { name, className, catalog, known } = parseType(wirer, type);
+  return known && (type === target
+    || catalog.classes[className].extends.some(base => isAssignable(wirer, `${name}.${base}`, target)));
+}
+
+export function qualify (wirer: Wirer, library: string, type: string) {
   const dataType = `${library}.${type}`;
   return parseType(wirer, dataType).known ? dataType : type;
 }
@@ -55,12 +64,12 @@ const listChoices: Record<string, (members: Record<string, Member>) => Record<st
     .map(([member, data]) => [member, { member, ...data }])),
 };
 
-function getChoices (node: Node, dataType: string) {
-  const { catalog, className } = parseType(node.wirer, dataType);
-  return listChoices[node._refNode](getMembers(catalog, className));
+export function getChoices (wirer: Wirer, verb: string, dataType: string, inherited?: boolean) {
+  const { catalog, className } = parseType(wirer, dataType);
+  return listChoices[verb](getMembers(catalog, className, inherited));
 }
 
-function listConstructors (wirer: Wirer): Record<string, Signature & { library: string }> {
+export function listConstructors (wirer: Wirer): Record<string, Signature & { library: string }> {
   return Object.fromEntries(Object.entries(wirer.getLibraries())
     .filter(([, { root }]) => root)
     .flatMap(([library, { catalog }]) => Object.values(catalog.classes)
@@ -71,7 +80,7 @@ function listConstructors (wirer: Wirer): Record<string, Signature & { library: 
 const select = (label: string, options: string[], header?: string) => ({ label, type: 'select', options, header });
 
 // `Tone.*` is the module itself, so its members read as `Tone.start`
-const shortName = (dataType: string) => {
+export const shortName = (dataType: string) => {
   const [library, className] = dataType.split('.');
   return className === ROOT ? library : className;
 };
@@ -101,7 +110,7 @@ function setupSignature (node: Node, library: string, signature: Signature | und
   node.setupPorts({ type: 'data', direction: 'in', length: values.length }, data_in, values.map(param => ({
     label: param.name,
     name: param.name,
-    dataType: param.type,
+    dataType: qualify(node.wirer, library, param.type),
     types: param.types,
     options: param.options,
     optional: param.optional,
@@ -150,7 +159,13 @@ function createCallback (node: Node, port: Port, output: number, length: number,
   };
 }
 
+const isModule = (type = '') => type.endsWith(`.${ROOT}`);
+
 async function getReceiver (node: Node, context: Context) {
+  if (isModule(node.inputs.type) && !node.hasValue(0)) {
+    const { root } = node.wirer.getLibraries()[parseType(node.wirer, node.inputs.type).name];
+    if (root) return root;
+  }
   const receiver = await node.getPortValue('in', 0, 0, context);
   if (receiver == null) {
     throw new Error(`${node}: no object reached the first input for "${node.inputs.member}"`);
@@ -159,7 +174,7 @@ async function getReceiver (node: Node, context: Context) {
 }
 
 function getChoice (node: Node): Choice {
-  const choice = getChoices(node, node.inputs.type)[node.inputs.member];
+  const choice = getChoices(node.wirer, node._refNode, node.inputs.type)[node.inputs.member];
   if (!choice) {
     throw new Error(`${node}: "${node.inputs.member}" not found in "${node.inputs.type}"`);
   }
@@ -172,18 +187,20 @@ function adoptType (node: Node, { from, to }: AttachData) {
   if (other.dataType === node.inputs.type || !parseType(node.wirer, other.dataType).known) return;
 
   const { member } = node.inputs;
-  const isKept = member in getChoices(node, other.dataType);
+  const isKept = member in getChoices(node.wirer, node._refNode, other.dataType);
   node.inputs = { ...node.inputs, member: isKept ? member : undefined };
   node.onChange({ id: 'type', value: other.dataType });
 }
 
 function setupMember (node: Node) {
   const { type } = node.inputs;
-  const choices = getChoices(node, type);
+  const choices = getChoices(node.wirer, node._refNode, type);
   const options = Object.keys(choices);
   Object.assign(node.getPort('in', 0), {
     label: type ? shortName(type) : 'connect an object',
     types: ['object'],
+    dataType: type,
+    optional: isModule(type),
   });
   if (!type) {
     node.gui = {};
@@ -218,6 +235,8 @@ const nodeMap: Record<string, NodeConfig> = {
     fill: 'var(--wirer-expression)',
     ports: { data_in: 0, data_out: 1, flow_in: 0, flow_out: 0 },
     title: 'context value',
+    group: 'Values',
+    portMeta: { out: [{ types: ['object'] }] },
     inputs: { key: 'ctx', type: 'dom.CanvasRenderingContext2D' },
     onSetup (node) {
       const types = Object.entries(node.wirer.getLibraries()).flatMap(

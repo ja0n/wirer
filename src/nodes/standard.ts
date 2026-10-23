@@ -9,6 +9,7 @@ const nodes: Record<string, NodeConfig> = {
     color: '#fff',
     ports: { data_in: 0, data_out: 0, flow_in: 1, flow_out: 1 },
     title: 'Start',
+    group: 'Flow',
     icon: 'img/icon.png',
     behavior: () => 0
   },
@@ -16,6 +17,7 @@ const nodes: Record<string, NodeConfig> = {
     id: 'delay',
     fill: 'var(--wirer-statement)',
     title: 'delay',
+    group: 'Flow',
     ports: { data_in: 1, data_out: 0, flow_in: 1, flow_out: 1 },
     portMeta: { in: [{ label: 'milliseconds', name: 'ms', types: ['number'] }] },
     onSetup (node) {
@@ -33,6 +35,7 @@ const nodes: Record<string, NodeConfig> = {
     fill: 'var(--wirer-expression)',
     ports: { data_in: 0, data_out: 1, flow_in: 0, flow_out: 0 },
     title: 'Number',
+    group: 'Values',
     portMeta: { out: [{ types: ['number'] }] },
     gui: {
       number: { label: 'Number', type: 'number' }
@@ -46,6 +49,7 @@ const nodes: Record<string, NodeConfig> = {
     fill: 'var(--wirer-expression)',
     ports: { data_in: 0, data_out: 1, flow_in: 0, flow_out: 0 },
     title: 'String',
+    group: 'Values',
     portMeta: { out: [{ types: ['text'] }] },
     gui: {
       text: { label: 'Text', type: 'text' }
@@ -59,6 +63,7 @@ const nodes: Record<string, NodeConfig> = {
     fill: 'var(--wirer-expression)',
     ports: { data_in: 2, data_out: 1, flow_in: 0, flow_out: 0 },
     title: 'Operation',
+    group: 'Logic',
     portMeta: {
       in: [{ label: 'a', name: 'a', types: ['unknown'] }, { label: 'b', name: 'b', types: ['unknown'] }],
     },
@@ -82,6 +87,7 @@ const nodes: Record<string, NodeConfig> = {
     fill: 'var(--wirer-statement)',
     ports: { data_in: 1, data_out: 0, flow_in: 1, flow_out: 1 },
     title: 'Alert',
+    group: 'Flow',
     portMeta: { in: [{ label: 'message', name: 'message', types: ['unknown'] }] },
     behavior: async function (findById, context) {
       const value = await this.getInput(0, context);
@@ -96,6 +102,7 @@ const nodes: Record<string, NodeConfig> = {
     fill: 'var(--wirer-statement)',
     ports: { data_in: 1, data_out: 0, flow_in: 1, flow_out: 2 },
     title: 'If',
+    group: 'Logic',
     portMeta: {
       in: [{ label: 'condition', name: 'condition', types: ['unknown'] }],
       flow_out: [{ label: 'true' }, { label: 'false' }],

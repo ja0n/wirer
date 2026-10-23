@@ -22,6 +22,8 @@ export type NodeConfig = {
   width?: number;
   height?: number;
   title?: string;
+  /** Heading in the list of nodes to add. */
+  group?: string;
   fill?: string;
   /** Colour of the title, for dark fills. */
   color?: string;
