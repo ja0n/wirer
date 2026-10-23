@@ -33,6 +33,15 @@ Colours and fonts are CSS variables on `.wirer`, such as `--wirer-bench`, `--wir
 .wirer-node { border-radius: 4px; }
 ```
 
+### Tailwind CSS
+Wirer does not need Tailwind, but works with version 4. The styles live in a `wirer` cascade layer, so declare its place before importing Tailwind:
+```css
+@layer theme, base, wirer, components, utilities;
+@import 'tailwindcss';
+@import 'wirer/dist/wirer.css';
+```
+Utilities then win over the defaults, both on your own nodes (`renderNode`) and on Wirer's parts: `<Container className="[--wirer-bench:var(--color-sky-50)]" />`.
+
 ## Node Runner
 You can execute the flow `.json` file with the script below:
 ```

@@ -8,9 +8,12 @@
     "test": "jest --watchAll --coverage --config ./jest.config.js",
     "start": "webpack --config webpack.config.js",
     "start:dev": "webpack serve --config webpack.config.js",
+    "prestorybook": "npm run tailwind",
     "storybook": "NODE_OPTIONS=--openssl-legacy-provider start-storybook -s ./examples -p 6006 --ci",
+    "prebuild-storybook": "npm run tailwind",
     "build-storybook": "NODE_OPTIONS=--openssl-legacy-provider build-storybook -s examples",
     "deploy-storybook": "storybook-to-ghpages",
+    "tailwind": "tailwindcss -i stories/tailwind.css -o examples/themes/tailwind.css",
     "prepublish": "tsc && cp src/wirer.css dist/"
   },
   "repository": {
@@ -53,6 +56,7 @@
     "@storybook/manager-webpack5": "^6.3.2",
     "@storybook/react": "^6.3.2",
     "@storybook/storybook-deployer": "^2.8.10",
+    "@tailwindcss/cli": "^4.3.5",
     "@types/enzyme": "^3.10.8",
     "@types/jest": "^26.0.23",
     "@types/styled-components": "^5.1.11",
@@ -70,6 +74,7 @@
     "skeleton-loader": "^2.0.0",
     "source-map-loader": "^3.0.0",
     "style-loader": "^3.3.4",
+    "tailwindcss": "^4.3.5",
     "terser-webpack-plugin": "^5.1.4",
     "tone": "^15.1.22",
     "ts-jest": "^27.0.3",
