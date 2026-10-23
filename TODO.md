@@ -8,8 +8,8 @@ Open items from the `fix/standalone-bundle` work (2026-12-24).
   - Unused components: `DetailedNode.tsx`, `GridContainer.tsx`
   - `tests/leader-line.test.js`: duplicate of the tracked `.tsx` test
   - Not reviewed: `ask-name.json`, `bun.lockb`, `interface_proposal.jpeg`, `mandelbrot.py`, `plot.py`, `output.png`, `__pycache__/`
-- [ ] **Make Storybook start on current Node.** On Node 24 it needs `NODE_OPTIONS=--openssl-legacy-provider npm run storybook`. Upgrade Storybook, or put the flag in the script.
 - [ ] **Remove the unused enzyme packages.** Nothing appears to use `jest-enzyme` or `jest-environment-enzyme` since Jest moved to `jsdom`. Uninstall both, then rerun the tests and `tsc`. Keep `enzyme` and its React 17 adapter, which the tests use.
+- [ ] **Fix `leader-line` wire positions.** Wires start about 15px right and 17px below their port when the page has a margin.
 - [ ] **Cover real `leader-line` drawing.** jsdom has no SVG geometry, so the tests use a stub (`tests/leaderLineMock.js`) that only proves a line is created. Check it in a real browser with `canvas.render.internalRender = false`.
 
 ## TypeScript definitions to nodes
@@ -28,3 +28,8 @@ node scripts/dtsCatalog.js dom --global CanvasRenderingContext2D,CanvasGradient,
 - [ ] **Reject wires between incompatible types.** Types only drive the dropdowns.
 - [ ] **Not covered by the extractor or `call`:** static methods, more than one value for `...rest` parameters, and return values of callbacks.
 - [ ] **Export library nodes properly.** `toJSON` still writes node code as strings, and `Operation` still uses `eval`.
+
+### Lower priority
+
+- [ ] **Remove dead code in `scripts/dtsCatalog.js`.** `CLASS_LIKE` is never used, and the `startsWith('__')` check in `serializeClass` is redundant because `isHidden` already skips names starting with `_`. Regenerate both catalogs afterwards, they should not change.
+- [ ] **Remove `styled-components`.** Only the untracked `GridContainer.tsx` still imports it.
