@@ -8,8 +8,7 @@ const ts = require('typescript');
 const fs = require('fs');
 const path = require('path');
 
-const { SymbolFlags, ModifierFlags } = ts;
-const CLASS_LIKE = SymbolFlags.Class | SymbolFlags.Interface;
+const { SymbolFlags, ModifierFlags, TypeFlags } = ts;
 // module level members; not an identifier, so no class can clash
 const ROOT = '*';
 
@@ -86,6 +85,29 @@ function createCatalog (name, { entry, globals = [] }) {
     return !!target && target.isClassOrInterface() && !checker.isArrayType(type) && !checker.isTupleType(type);
   }
 
+  // the kinds of value an editor has to offer, e.g. ['text', 'number'] for `string | number`
+  function valueTypes (type) {
+    const parts = type.isUnion() ? type.types : [type];
+    const types = parts.map(part => {
+      if (part.flags & TypeFlags.StringLike) return 'text';
+      if (part.flags & TypeFlags.NumberLike) return 'number';
+      if (part.flags & TypeFlags.BooleanLike) return 'boolean';
+      if (part.flags & (TypeFlags.Any | TypeFlags.Unknown | TypeFlags.TypeParameter)) return 'unknown';
+      if (part.flags & (TypeFlags.Void | TypeFlags.Undefined | TypeFlags.Null)) return null;
+      return checker.isArrayType(part) || checker.isTupleType(part) ? 'list' : 'object';
+    });
+    const order = ['text', 'number', 'boolean', 'list', 'object', 'unknown'];
+    const value = { types: order.filter(name => types.includes(name)) };
+    if (parts.length > 1 && parts.every(part => part.isStringLiteral())) value.options = parts.map(part => part.value);
+    return value;
+  }
+
+  function returnTypes (type) {
+    const symbol = type.getSymbol();
+    const isPromise = symbol && symbol.getName() === 'Promise';
+    return valueTypes(isPromise ? checker.getTypeArguments(type)[0] : type).types;
+  }
+
   function returnName (signature) {
     const { declaration } = signature;
     const node = declaration && declaration.type;
@@ -97,15 +119,19 @@ function createCatalog (name, { entry, globals = [] }) {
     const declaration = symbol.valueDeclaration;
     const type = checker.getTypeOfSymbolAtLocation(symbol, declaration);
     const [callback] = type.getCallSignatures();
-    const param = { name: symbol.getName(), type: typeName(type, declaration.type) };
+    const param = { name: symbol.getName(), type: typeName(type, declaration.type), ...valueTypes(type) };
 
     if (declaration.questionToken || declaration.initializer) param.optional = true;
     if (declaration.dotDotDotToken) param.rest = true;
     if (callback) {
-      param.callback = callback.parameters.map(arg => ({
-        name: arg.getName(),
-        type: typeName(checker.getTypeOfSymbolAtLocation(arg, arg.valueDeclaration), arg.valueDeclaration.type, true),
-      }));
+      param.callback = callback.parameters.map(arg => {
+        const argType = checker.getTypeOfSymbolAtLocation(arg, arg.valueDeclaration);
+        return {
+          name: arg.getName(),
+          type: typeName(argType, arg.valueDeclaration.type, true),
+          types: valueTypes(argType).types,
+        };
+      });
     }
     return param;
   };
@@ -118,7 +144,11 @@ function createCatalog (name, { entry, globals = [] }) {
       const isTaken = value => result.some(other => other.label === value);
       let unique = format(param => param.name);
       if (isTaken(unique)) unique = format(param => `${param.name}: ${param.type}`);
-      if (!isTaken(unique)) result.push({ label: unique, params, returns: returns(signature) });
+      if (!isTaken(unique)) {
+        const returned = returns(signature);
+        const types = returned === 'this' ? ['object'] : returnTypes(signature.getReturnType());
+        result.push({ label: unique, params, returns: returned, returnTypes: types });
+      }
     }
     return result;
   }
@@ -138,7 +168,7 @@ function createCatalog (name, { entry, globals = [] }) {
       const node = symbol.flags & SymbolFlags.GetAccessor
         ? symbol.declarations.find(ts.isGetAccessor).type
         : declaration.type;
-      member.type = typeName(type, node, true);
+      Object.assign(member, { type: typeName(type, node, true) }, valueTypes(type));
       if (isGetter || isConst || ts.getCombinedModifierFlags(declaration) & ModifierFlags.Readonly) {
         member.readonly = true;
       }
@@ -153,8 +183,7 @@ function createCatalog (name, { entry, globals = [] }) {
 
     const result = { extends: bases.map(base => names.get(base) || base.getName()), members: {} };
     for (const member of (symbol.members || new Map()).values()) {
-      if (member.flags & (SymbolFlags.Property | SymbolFlags.Method | SymbolFlags.Accessor) && !isHidden(member)
-        && !member.getName().startsWith('__')) {
+      if (member.flags & (SymbolFlags.Property | SymbolFlags.Method | SymbolFlags.Accessor) && !isHidden(member)) {
         result.members[member.getName()] = serializeMember(member);
       }
     }

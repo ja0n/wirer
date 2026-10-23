@@ -32,3 +32,4 @@ export declare class Loop extends Base {
 export { Base };
 export declare function load(url: string): Promise<Synth>;
 export declare const shared: Synth;
+export declare function shape(wave: 'sine' | 'square', at: Time | Synth, loop: boolean, notes: string[], other: any): void;

@@ -31,5 +31,4 @@ node scripts/dtsCatalog.js dom --global CanvasRenderingContext2D,CanvasGradient,
 
 ### Lower priority
 
-- [ ] **Remove dead code in `scripts/dtsCatalog.js`.** `CLASS_LIKE` is never used, and the `startsWith('__')` check in `serializeClass` is redundant because `isHidden` already skips names starting with `_`. Regenerate both catalogs afterwards, they should not change.
 - [ ] **Remove `styled-components`.** Only the untracked `GridContainer.tsx` still imports it.

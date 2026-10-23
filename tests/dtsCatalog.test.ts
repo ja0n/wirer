@@ -28,21 +28,29 @@ describe('dtsCatalog', () => {
     const [connect] = classes.Base.members.connect.signatures;
     expect(connect.returns).toBe('this');
     expect(connect.params).toEqual([
-      { name: 'target', type: 'Base' },
-      { name: 'output', type: 'number', optional: true },
+      { name: 'target', type: 'Base', types: ['object'] },
+      { name: 'output', type: 'number', types: ['number'], optional: true },
     ]);
-    expect(classes.Loop.constructors[0].params[0].callback).toEqual([{ name: 'time', type: 'Seconds' }]);
+    expect(classes.Loop.constructors[0].params[0].callback).toEqual([{ name: 'time', type: 'Seconds', types: ['number'] }]);
   });
 
   test('describes properties and follows their types', () => {
-    expect(classes.Base.members.volume).toEqual({ type: 'Param' });
+    expect(classes.Base.members.volume).toEqual({ type: 'Param', types: ['object'] });
     expect(classes.Param.members.rampTo).toBeDefined();
-    expect(classes.Loop.members.state).toEqual({ type: 'string', readonly: true });
-    expect(classes.Loop.members.interval).toEqual({ type: 'Time' });
+    expect(classes.Loop.members.state).toEqual({ type: 'string', types: ['text'], readonly: true });
+    expect(classes.Loop.members.interval).toEqual({ type: 'Time', types: ['text', 'number'] });
   });
 
   test('module functions and constants go to the "*" class, promises are unwrapped', () => {
     expect(classes['*'].members.load.signatures[0].returns).toBe('Synth');
-    expect(classes['*'].members.shared).toEqual({ type: 'Synth', readonly: true });
+    expect(classes['*'].members.shared).toEqual({ type: 'Synth', types: ['object'], readonly: true });
+  });
+
+  test('lists the values a parameter accepts', () => {
+    const { params, returnTypes } = classes['*'].members.shape.signatures[0];
+    expect(params.map(({ types }) => types)).toEqual([['text'], ['text', 'number', 'object'], ['boolean'], ['list'], ['unknown']]);
+    expect(params[0].options).toEqual(['sine', 'square']);
+    expect(params[2].options).toBeUndefined();
+    expect(returnTypes).toEqual([]);
   });
 });
