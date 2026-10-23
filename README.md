@@ -42,6 +42,18 @@ Wirer does not need Tailwind, but works with version 4. The styles live in a `wi
 ```
 Utilities then win over the defaults, both on your own nodes (`renderNode`) and on Wirer's parts: `<Container className="[--wirer-bench:var(--color-sky-50)]" />`.
 
+## Editor
+
+`Editor` is a `Container` with a list of nodes to add, search and run buttons. It takes the same props:
+
+```jsx
+import { Editor } from 'wirer/dist/react/components';
+
+<Editor width={960} height={600} onLoad={canvas => canvas.registerLibrary('Tone', catalog, Tone)} />
+```
+
+The parts also work on their own. `QuickAdd` opens a search on a double click, on a wire dropped on empty space and on a node's method name: `<Container><QuickAdd /></Container>`. `Palette` is the sidebar: `<Palette canvas={canvas} />`.
+
 ## Node Runner
 You can execute the flow `.json` file with the script below:
 ```

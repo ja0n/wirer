@@ -85,6 +85,7 @@ export default class Container extends React.Component<Props> {
                 </>
               )}
             </svg>
+            {canvas && props.children}
           </div>
         </div>
       </WirerContext.Provider>

@@ -18,14 +18,37 @@ type Props = {
   onChange: Function;
 }
 
-const MemberSelect = ({ id, config, value, onChange }) => (
-  <span className="wirer-member">
-    {config.header}
-    <select aria-label={config.label} value={value} onChange={event => onChange({ event, id, value: event.target.value })}>
-      {config.options.map(option => <option key={option} value={option}>{option}</option>)}
-    </select>
-  </span>
-);
+const MemberSelect = ({ id, config, value, onChange }) => {
+  const { render } = React.useContext(WirerContext);
+
+  // the search list takes the place of the menu when there is one
+  const openPicker = (event: React.SyntheticEvent) => {
+    if (!render.openPicker) return;
+    event.preventDefault();
+    const { left, bottom } = event.currentTarget.getBoundingClientRect();
+    render.openPicker({
+      ...render.toLocal({ clientX: left, clientY: bottom }),
+      label: `Search ${config.label}`,
+      items: config.options.map(option => ({ id: option, label: option })),
+      onPick: value => onChange({ id, value }),
+    });
+  };
+
+  return (
+    <span className="wirer-member">
+      {config.header}
+      <select
+        aria-label={config.label}
+        value={value}
+        onChange={event => onChange({ event, id, value: event.target.value })}
+        onMouseDown={openPicker}
+        onKeyDown={event => ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key) && openPicker(event)}
+      >
+        {config.options.map(option => <option key={option} value={option}>{option}</option>)}
+      </select>
+    </span>
+  );
+};
 
 const InputCell = ({ port }: { port: PortModel }) => (
   <>

@@ -8,12 +8,22 @@ import { registerEvents } from './eventHandlers'
 import { _p } from './utils/points';
 import { Offset, Position, TargetElement, TargetWrappers, Zoom } from './types';
 import type { ThemeStyles } from './react/themeStyles';
+import type Port from './Port';
+import type { SearchItem } from './react/components/SearchList';
 
 const defaultConfig = { width: 800, height: 600 };
 export type Config = typeof defaultConfig & { wrapper: Wirer };
 
 type MouseDownContext = Position & { offset?: Offset; wrapper?: Position; barePos?: Position; mouse?: Position; };
 type TemporaryContext = { wire?: BaseWire; lastZoomTime?: number; mouseDown?: MouseDownContext; };
+
+/** Without `items` the picker offers nodes to add. The position is in pixels of the svg. */
+export type PickerRequest = Position & {
+  from?: Port;
+  items?: SearchItem[];
+  label?: string;
+  onPick?: (id: string) => void;
+};
 
 // TODO:
 // change id argument approach, use 'element' from config
@@ -36,6 +46,8 @@ export default class Render {
   _aux: TemporaryContext;
   react?: React.Component;
   themeStyles: ThemeStyles = {};
+  /** Set by QuickAdd while it is mounted. */
+  openPicker?: (request: PickerRequest) => void;
 
   constructor (config: Config) {
     this.config = { ...defaultConfig, ...config };
@@ -133,6 +145,11 @@ export default class Render {
     }
   }
 
+  discardWire () {
+    this._aux.wire = null;
+    this.throttleUpdate();
+  }
+
   addWire (wire) {
     if (!wire.seal()) {
       return false;
@@ -189,6 +206,16 @@ export default class Render {
   getCanvasSize () {
     const { width, height } = this.config;
     return _p.multiply([width, height], 1);
+  }
+
+  /** Position inside the svg, in pixels. */
+  toLocal ({ clientX, clientY }: Pick<MouseEvent, 'clientX' | 'clientY'>): Position {
+    const { left, top } = this._svg.getBoundingClientRect();
+    return { x: clientX - left, y: clientY - top };
+  }
+
+  toCanvas (point: Position): Position {
+    return _p.subtract(_p.divide(point, this.zoom), this.offset);
   }
 
   getCenterPoint () {

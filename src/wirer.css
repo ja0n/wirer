@@ -1,6 +1,8 @@
 /* A layer, so any unlayered host rule and Tailwind's utilities can override it */
 @layer wirer {
-  .wirer {
+  /* an editor passes its tokens on to the canvas inside it */
+  .wirer-editor,
+  .wirer:not(.wirer-editor .wirer) {
     --wirer-ink: #000;
     --wirer-muted: #5B5F6A;
     --wirer-bench: #E6E7EA;
@@ -24,9 +26,16 @@
     --wirer-cable: #505050;
     --wirer-font: 'Recursive', 'Work Sans', sans-serif;
     --wirer-font-code: 'Recursive', ui-monospace, monospace;
+  }
 
+  .wirer {
+    position: relative;
     display: inline-block;
     border: 1px solid var(--wirer-ink);
+  }
+
+  .wirer,
+  .wirer-editor {
     color: var(--wirer-ink);
     font-family: var(--wirer-font);
     font-size: 14px;
@@ -308,5 +317,165 @@
     stroke: var(--wirer-flow);
     stroke-width: 4;
     stroke-dasharray: none;
+  }
+
+  .wirer-editor {
+    display: inline-block;
+    background: var(--wirer-body);
+    border: 1px solid var(--wirer-ink);
+  }
+
+  .wirer-toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    border-bottom: 1px solid var(--wirer-ink);
+  }
+
+  .wirer-toolbar button {
+    padding: 2px 14px;
+    background: var(--wirer-body);
+    border: 2px solid var(--wirer-ink);
+    border-radius: 14px;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .wirer-toolbar button[aria-expanded='true'] {
+    background: var(--wirer-bench);
+  }
+
+  .wirer-toolbar button.is-primary {
+    background: var(--wirer-flow);
+    color: #fff;
+  }
+
+  .wirer-toolbar button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .wirer-workspace {
+    display: flex;
+  }
+
+  .wirer-workspace .wirer {
+    border: 0;
+  }
+
+  .wirer-palette {
+    position: relative;
+    width: 240px;
+    border-right: 1px solid var(--wirer-ink);
+  }
+
+  /* takes its height from the canvas instead of stretching the editor */
+  .wirer-palette .wirer-search {
+    position: absolute;
+    inset: 0;
+  }
+
+  .wirer-quick-add {
+    position: absolute;
+    display: flex;
+    box-sizing: border-box;
+    background: var(--wirer-body);
+    border: 2px solid var(--wirer-ink);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .wirer-search {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .wirer-search > .wirer-input {
+    flex: none;
+    width: auto;
+    height: 28px;
+    margin: 8px;
+    font-size: 14px;
+  }
+
+  .wirer-search-results {
+    flex: 1;
+    min-height: 0;
+    padding-bottom: 8px;
+    overflow-y: auto;
+  }
+
+  .wirer-search-results ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wirer-search-results summary {
+    padding: 4px 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .wirer-search-note {
+    margin: 0;
+    padding: 4px 12px;
+    color: var(--wirer-muted);
+    font-size: 12px;
+  }
+
+  .wirer-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 3px 12px;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .wirer-item:hover,
+  .wirer-item[aria-selected='true'] {
+    background: var(--wirer-bench);
+  }
+
+  .wirer-item-kind {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--wirer-ink);
+    border-radius: 3px;
+  }
+
+  .wirer-item-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wirer-item-label.is-code {
+    font-family: var(--wirer-font-code);
+    font-size: 12px;
+    font-variation-settings: 'MONO' 1, 'CASL' 0;
+  }
+
+  .wirer-item-detail {
+    color: var(--wirer-muted);
+  }
+
+  .wirer-toolbar button:focus-visible,
+  .wirer-palette summary:focus-visible,
+  .wirer-item:focus-visible {
+    outline: 2px solid var(--wirer-flow);
+    outline-offset: -2px;
   }
 }

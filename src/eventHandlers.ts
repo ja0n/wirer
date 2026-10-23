@@ -1,5 +1,6 @@
 import BaseWire from './BaseWire';
 import Node from './Node';
+import type Port from './Port';
 import Render from './Render';
 import { TargetElement } from './types';
 import { getParentSvg, inIframe } from './utils/dom';
@@ -20,6 +21,7 @@ export function registerEvents (this: Render) {
   svg.addEventListener('mousedown', onMouseDown.bind(this), false);
   svg.addEventListener('mouseup', onMouseUp.bind(this));
   svg.addEventListener('mousemove', onMouseMove.bind(this));
+  svg.addEventListener('dblclick', onDoubleClick.bind(this));
   window.addEventListener('wheel', onMouseWheel.bind(this));
   document.addEventListener('keydown', onKeyDown.bind(this), false);
 
@@ -110,10 +112,22 @@ function onMouseUp (this: Render, event: MouseEvent) {
     if (target.type === 'port') {
       this.endAttach(target);
     } else {
-      this._aux['wire'] = null;
-      this.setState(null)
+      const [from] = this._aux.wire.getControlPoints() as Port[];
+      this.setState(null);
+      if (this.openPicker && target.type === 'container' && from.available) {
+        // the wire stays visible until the picker closes
+        this.openPicker({ ...this.toLocal(event), from });
+      } else {
+        this.discardWire();
+      }
     }
     this.throttleUpdate();
+  }
+}
+
+function onDoubleClick (this: Render, event: MouseEvent) {
+  if ((event.target as TargetElement).type === 'container') {
+    this.openPicker?.(this.toLocal(event));
   }
 }
 
@@ -171,6 +185,9 @@ function onMouseMove (this: Render, event: MouseEvent) {
 
 const zoomVelocity = 0.05;
 function onMouseWheel (this: Render, event: WheelEvent) {
+  if (!this._svg.contains(event.target as Element))
+    return false;
+
   if (this.disableZoom && this.dragging)
     return false;
 
@@ -190,6 +207,8 @@ function onMouseWheel (this: Render, event: WheelEvent) {
 }
 
 function onKeyDown (this: Render, event: KeyboardEvent) {
+  if ((event.target as Element).closest?.('input, select, textarea')) return;
+
   if (event.keyCode === 46 || event.code === 'Delete') {
     console.debug('Keydown - deleting', this.lastSelected);
 
