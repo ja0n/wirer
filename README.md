@@ -54,6 +54,12 @@ import { Editor } from 'wirer/dist/react/components';
 
 The parts also work on their own. `QuickAdd` opens a search on a double click, on a wire dropped on empty space and on a node's method name: `<Container><QuickAdd /></Container>`. `Palette` is the sidebar: `<Palette canvas={canvas} />`.
 
+### Variables
+
+Variables are declared in the editor's right panel, or on their own with `<VariablesPanel canvas={canvas} />`. They go back to their starting value on every run, and callbacks share them. Constants cannot be set. Right-click an output to give it a name and read it anywhere without a wire.
+
+`canvas.toJSON()` includes them. Pass the whole result to `canvas.loadJSON()`; a bare list of nodes, `toJSON().fluxgram`, still loads but has no variables.
+
 ## Node Runner
 You can execute the flow `.json` file with the script below:
 ```

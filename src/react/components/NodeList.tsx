@@ -1,6 +1,7 @@
 import React from 'react';
 import NodeModel from '../../Node';
 import Node from './Node';
+import Pill from './Pill';
 import NodeContainer from './NodeContainer';
 import type { Zoom, Offset } from '../../types';
 
@@ -14,15 +15,18 @@ type Props = {
 export const NodeList = ({ renderNode, ...props }: Props) => {
   const { nodes, offset, zoom } = props;
   console.debug(`NodeList - customNode: ${renderNode != null}`)
-  const NodeComponent = renderNode || Node;
+  const getComponent = (node: NodeModel) => renderNode || (node.cfg.pill ? Pill : Node);
 
   return (
     <React.Fragment>
-      {nodes.map(node => (
-        <NodeContainer key={node.key} node={node} offset={offset} zoom={zoom}>
-          <NodeComponent {...deriveProps(node)} />
-        </NodeContainer>
-      ))}
+      {nodes.map(node => {
+        const NodeComponent: React.ElementType = getComponent(node);
+        return (
+          <NodeContainer key={node.key} node={node} offset={offset} zoom={zoom}>
+            <NodeComponent {...deriveProps(node)} />
+          </NodeContainer>
+        );
+      })}
     </React.Fragment>
   );
 };

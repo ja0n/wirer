@@ -1,14 +1,17 @@
 import React from 'react';
 import Wirer from '../../Wirer';
 import type { Addable } from '../../addable';
-import SearchList, { ItemLabel } from './SearchList';
+import SearchList, { dragItem, ItemLabel } from './SearchList';
 
 /** Sidebar with every node that can be added. */
 const Palette = ({ canvas }: { canvas: Wirer }) => {
   const [items, setItems] = React.useState<Addable[]>([]);
   // libraries can be registered at any time
   const refresh = React.useCallback(() => setItems(canvas.listAddable()), [canvas]);
-  React.useEffect(refresh, [refresh]);
+  React.useEffect(() => {
+    refresh();
+    return canvas.subscribe(refresh);
+  }, [canvas, refresh]);
 
   const groups = React.useMemo(() => {
     const byGroup = new Map<string, Addable[]>();
@@ -31,7 +34,7 @@ const Palette = ({ canvas }: { canvas: Wirer }) => {
             <details key={group} open={members.length <= 10}>
               <summary>{group}</summary>
               {members.map(item => (
-                <button key={item.id} type="button" className="wirer-item" title={item.label + (item.detail ?? '')} onClick={() => add(item)}>
+                <button key={item.id} type="button" className="wirer-item" title={item.label + (item.detail ?? '')} onClick={() => add(item)} {...dragItem(canvas, item)}>
                   <ItemLabel item={item} />
                 </button>
               ))}

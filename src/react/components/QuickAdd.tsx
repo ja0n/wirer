@@ -3,6 +3,24 @@ import { WirerContext } from './Container';
 import SearchList from './SearchList';
 import type { PickerRequest } from '../../Render';
 
+const NAME_OUTPUT = { id: 'name output', label: 'Name this output', fill: 'var(--wirer-variable)' };
+
+const NamePrompt = ({ name, onSubmit }: { name: string, onSubmit: (name: string) => void }) => (
+  <form
+    className="wirer-name-prompt"
+    onSubmit={event => {
+      event.preventDefault();
+      onSubmit(new FormData(event.currentTarget).get('name') as string);
+    }}
+  >
+    <label>
+      Name this output
+      <input className="wirer-input" name="name" defaultValue={name} autoFocus autoComplete="off" required />
+    </label>
+    <button type="submit" className="wirer-chip">Save name</button>
+  </form>
+);
+
 const WIDTH = 300;
 const HEIGHT = 300;
 
@@ -22,12 +40,17 @@ const QuickAdd = () => {
   }, [render]);
 
   const items = React.useMemo(
-    () => request && (request.items ?? wirer.listAddable(request.from)),
+    () => {
+      if (!request) return null;
+      const { items, from } = request;
+      const canName = from?.type === 'data' && from.direction === 'out';
+      return items ?? [...wirer.listAddable(from), ...canName ? [NAME_OUTPUT] : []];
+    },
     [request, wirer]
   );
   if (!request) return null;
 
-  const { x, y, from, label = 'Search nodes', onPick } = request;
+  const { x, y, from, label = 'Search nodes', onPick, naming } = request;
   const { x: width, y: height } = render.getCanvasSize();
 
   const close = () => {
@@ -39,9 +62,17 @@ const QuickAdd = () => {
     (previousFocus.current as HTMLElement)?.focus?.();
   };
   const pick = item => {
+    if (item === NAME_OUTPUT) return setRequest({ ...request, naming: from });
     closeAndRestore();
     if (onPick) onPick(item.id);
     else wirer.add(item, render.toCanvas({ x, y }), from);
+  };
+
+  const saveName = (name: string) => {
+    closeAndRestore();
+    const { id } = wirer.nameOutput(naming, name);
+    // a dropped wire asked for something to appear there
+    if (from) wirer.add({ refNode: 'getVariable', inputs: { variable: id } }, render.toCanvas({ x, y }));
   };
 
   return (
@@ -57,7 +88,9 @@ const QuickAdd = () => {
       onKeyDown={event => event.key === 'Escape' && closeAndRestore()}
       onBlur={event => !event.currentTarget.contains(event.relatedTarget as Element) && close()}
     >
-      <SearchList items={items} label={label} onPick={pick} autoFocus />
+      {naming
+        ? <NamePrompt name={wirer.getNamedOutput(naming)?.name ?? ''} onSubmit={saveName} />
+        : <SearchList items={items} label={label} onPick={pick} autoFocus />}
     </div>
   );
 };

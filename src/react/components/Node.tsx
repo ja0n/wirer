@@ -95,14 +95,16 @@ const Node = (props: Props) => {
   ];
   const right = [...flow_out, ...out].map((port, index) => (
     <React.Fragment key={index}>
-      {port.label && <span className="wirer-label-out">{port.label}</span>}
+      {wirer.getNamedOutput(port)
+        ? <span className="wirer-name">{wirer.getNamedOutput(port).name}</span>
+        : port.label && <span className="wirer-label-out">{port.label}</span>}
       <Port port={port} />
     </React.Fragment>
   ));
   const rows = Array.from({ length: Math.max(left.length, right.length) }, (_, index) => index);
 
   return (
-    <article style={nodeStyle} className={classNames('wirer-node', isSelected && 'is-selected', className)}>
+    <article style={nodeStyle} className={classNames('wirer-node', isSelected && 'is-selected', wrapper.problem && 'has-error', className)}>
       <header style={headerStyle} className="wirer-node-header">
         <span className="wirer-node-title" style={themeStyles.nodeHeaderName}>{title}</span>
         {headerFields.map(([id, config]) => (
@@ -124,6 +126,7 @@ const Node = (props: Props) => {
           </li>
         ))}
       </ul>
+      {wrapper.problem && <p className="wirer-error">{wrapper.problem}</p>}
     </article>
   );
 };

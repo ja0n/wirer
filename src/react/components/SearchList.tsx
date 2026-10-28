@@ -1,5 +1,6 @@
 import React from 'react';
-import { search } from '../../addable';
+import type Wirer from '../../Wirer';
+import { search, Addable } from '../../addable';
 import { classNames } from '../../utils/dom';
 
 export type SearchItem = {
@@ -11,6 +12,17 @@ export type SearchItem = {
   fill?: string;
   searchOnly?: boolean;
 };
+
+/** Lets an element be dragged to the canvas to add the item there. */
+export const dragItem = (canvas: Wirer, item: Addable) => ({
+  draggable: true,
+  onDragStart: (event: React.DragEvent) => {
+    // Firefox only drags elements that carry data
+    event.dataTransfer.setData('text/plain', item.label);
+    canvas.render.draggedItem = item;
+  },
+  onDragEnd: () => { canvas.render.draggedItem = null; },
+});
 
 type ItemProps = { item: SearchItem };
 

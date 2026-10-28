@@ -22,6 +22,9 @@ export function registerEvents (this: Render) {
   svg.addEventListener('mouseup', onMouseUp.bind(this));
   svg.addEventListener('mousemove', onMouseMove.bind(this));
   svg.addEventListener('dblclick', onDoubleClick.bind(this));
+  svg.addEventListener('contextmenu', onContextMenu.bind(this));
+  svg.addEventListener('dragover', event => { if (this.draggedItem) event.preventDefault(); });
+  svg.addEventListener('drop', onDrop.bind(this));
   window.addEventListener('wheel', onMouseWheel.bind(this));
   document.addEventListener('keydown', onKeyDown.bind(this), false);
 
@@ -31,6 +34,8 @@ export function registerEvents (this: Render) {
 
 function onMouseDown (this: Render, event: MouseEvent) {
   console.debug(`Render - mouseDown - inIframe: ${inIframe()}`);
+  // the right button opens menus
+  if (event.button === 2) return null;
   normalizeEvent(event);
   this.lastSelected = null;
 
@@ -123,6 +128,20 @@ function onMouseUp (this: Render, event: MouseEvent) {
     }
     this.throttleUpdate();
   }
+}
+
+function onContextMenu (this: Render, event: MouseEvent) {
+  const { type, wrapper: port } = event.target as any;
+  if (type !== 'port' || port.type !== 'data' || port.direction !== 'out' || !this.openPicker) return;
+  event.preventDefault();
+  this.openPicker({ ...this.toLocal(event), naming: port });
+}
+
+function onDrop (this: Render, event: DragEvent) {
+  if (!this.draggedItem) return;
+  event.preventDefault();
+  this.config.wrapper.add(this.draggedItem, this.toCanvas(this.toLocal(event)));
+  this.draggedItem = null;
 }
 
 function onDoubleClick (this: Render, event: MouseEvent) {

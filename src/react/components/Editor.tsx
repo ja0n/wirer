@@ -3,6 +3,7 @@ import Wirer from '../../Wirer';
 import Container from './Container';
 import Palette from './Palette';
 import QuickAdd from './QuickAdd';
+import VariablesPanel from './VariablesPanel';
 import { classNames } from '../../utils/dom';
 
 type Props = React.ComponentProps<typeof Container> & {
@@ -13,6 +14,7 @@ type Props = React.ComponentProps<typeof Container> & {
 const Editor = ({ onLoad, onStop, className, ...props }: Props) => {
   const [canvas, setCanvas] = React.useState<Wirer>(null);
   const [isAdding, setAdding] = React.useState(true);
+  const [hasVariables, setVariables] = React.useState(true);
 
   const stop = () => {
     canvas.reset();
@@ -29,6 +31,7 @@ const Editor = ({ onLoad, onStop, className, ...props }: Props) => {
         <button type="button" aria-expanded={isAdding} onClick={() => setAdding(!isAdding)}>Add</button>
         <button type="button" className="is-primary" disabled={!canvas} onClick={run}>Run</button>
         <button type="button" disabled={!canvas} onClick={stop}>Stop</button>
+        <button type="button" aria-expanded={hasVariables} onClick={() => setVariables(!hasVariables)}>Variables</button>
       </div>
       <div className="wirer-workspace">
         {isAdding && canvas && <Palette canvas={canvas} />}
@@ -41,6 +44,7 @@ const Editor = ({ onLoad, onStop, className, ...props }: Props) => {
         >
           <QuickAdd />
         </Container>
+        {hasVariables && canvas && <VariablesPanel canvas={canvas} />}
       </div>
     </div>
   );

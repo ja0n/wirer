@@ -9,6 +9,7 @@ import { _p } from './utils/points';
 import { Offset, Position, TargetElement, TargetWrappers, Zoom } from './types';
 import type { ThemeStyles } from './react/themeStyles';
 import type Port from './Port';
+import type { Addable } from './addable';
 import type { SearchItem } from './react/components/SearchList';
 
 const defaultConfig = { width: 800, height: 600 };
@@ -23,6 +24,8 @@ export type PickerRequest = Position & {
   items?: SearchItem[];
   label?: string;
   onPick?: (id: string) => void;
+  /** Asks for a name for this output instead of showing a list. */
+  naming?: Port;
 };
 
 // TODO:
@@ -46,6 +49,8 @@ export default class Render {
   _aux: TemporaryContext;
   react?: React.Component;
   themeStyles: ThemeStyles = {};
+  /** What is being dragged from a panel to the canvas. */
+  draggedItem?: Addable;
   /** Set by QuickAdd while it is mounted. */
   openPicker?: (request: PickerRequest) => void;
 

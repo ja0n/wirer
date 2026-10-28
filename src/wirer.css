@@ -49,9 +49,15 @@
     background-color: var(--wirer-bench);
   }
 
+  /* larger than small nodes, so only what is inside takes the mouse */
   .wirer-node-html {
     min-width: 60px;
     overflow: visible;
+    pointer-events: none;
+  }
+
+  .wirer-node-html > * {
+    pointer-events: auto;
   }
 
   .wirer-node {
@@ -65,8 +71,74 @@
   }
 
   /* shadows instead of outlines, which would be drawn over the ports */
-  .wirer-node.is-selected {
+  .wirer-node.is-selected,
+  .wirer-pill.is-selected {
     box-shadow: 0 0 0 3px var(--wirer-body), 0 0 0 5px var(--wirer-ink);
+  }
+
+  .wirer-node.has-error,
+  .wirer-pill.has-error {
+    box-shadow: 0 0 0 5px var(--wirer-event);
+  }
+
+  /* wraps to the node instead of stretching it */
+  .wirer-error {
+    box-sizing: border-box;
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    padding: 6px 14px 8px;
+    background: #FBE4E6;
+    border-top: 2px solid var(--wirer-ink);
+    border-radius: 0 0 12px 12px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .wirer-pill {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: max-content;
+    height: 32px;
+    padding-left: 14px;
+    background: var(--wirer-node-color);
+    border: 2px solid var(--wirer-ink);
+    border-radius: 16px;
+    font-weight: 700;
+  }
+
+  .wirer-pill > .wirer-port {
+    margin-right: -10px;
+  }
+
+  .wirer-pill .wirer-node-delete {
+    position: absolute;
+    top: -12px;
+    left: -8px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    background: var(--wirer-body);
+    border: 2px solid var(--wirer-ink);
+    border-radius: 10px;
+    line-height: 14px;
+    opacity: 0;
+  }
+
+  .wirer-pill:hover .wirer-node-delete,
+  .wirer-pill.is-selected .wirer-node-delete,
+  .wirer-pill .wirer-node-delete:focus-visible {
+    opacity: 1;
+  }
+
+  .wirer-name {
+    padding: 0 8px;
+    background: var(--wirer-variable);
+    border-radius: 10px;
+    font-weight: 700;
   }
 
   .wirer-node-header {
@@ -263,6 +335,7 @@
   }
 
   .wirer-port,
+  .wirer-shape,
   .wirer-type-picker svg {
     fill: var(--wirer-port-color, var(--wirer-type));
     stroke: var(--wirer-ink);
@@ -477,5 +550,114 @@
   .wirer-item:focus-visible {
     outline: 2px solid var(--wirer-flow);
     outline-offset: -2px;
+  }
+
+  .wirer-variables {
+    position: relative;
+    width: 240px;
+    border-left: 1px solid var(--wirer-ink);
+  }
+
+  .wirer-variables-content {
+    position: absolute;
+    inset: 0;
+    padding: 8px;
+    overflow-y: auto;
+  }
+
+  .wirer-variables ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wirer-variables .wirer-search-note {
+    padding: 4px 0;
+  }
+
+  .wirer-variable {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--wirer-grid);
+  }
+
+  .wirer-variable-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .wirer-variable-row .wirer-input {
+    flex: 1;
+    width: 0;
+    height: 24px;
+  }
+
+  .wirer-variable-row:first-child .wirer-input {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .wirer-variable-constant {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .wirer-variable-constant input {
+    margin: 0;
+    accent-color: var(--wirer-flow);
+  }
+
+  .wirer-variable-confirm p {
+    margin: 0 0 6px;
+  }
+
+  .wirer-shape {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    overflow: visible;
+  }
+
+  .wirer-chip,
+  .wirer-variable-confirm button {
+    max-width: 100%;
+    padding: 1px 10px;
+    background: var(--wirer-variable);
+    border: 2px solid var(--wirer-ink);
+    border-radius: 13px;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .wirer-variable-confirm button {
+    margin-right: 6px;
+    background: var(--wirer-body);
+  }
+
+  .wirer-name-prompt {
+    flex: 1;
+    padding: 10px;
+  }
+
+  .wirer-name-prompt .wirer-input {
+    display: block;
+    width: 100%;
+    height: 28px;
+    margin: 4px 0 8px;
+    font-size: 14px;
+  }
+
+  .wirer-chip:focus-visible,
+  .wirer-variable-confirm button:focus-visible {
+    outline: 2px solid var(--wirer-flow);
+    outline-offset: 1px;
   }
 }
