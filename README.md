@@ -60,6 +60,10 @@ Variables are declared in the editor's right panel, or on their own with `<Varia
 
 `canvas.toJSON()` includes them. Pass the whole result to `canvas.loadJSON()`; a bare list of nodes, `toJSON().fluxgram`, still loads but has no variables.
 
+### Lists, objects and loops
+
+An `Object` node suggests the fields of the parameter it is connected to. Indexes start at 0, on lists and in loops. Loops run what is connected to `each time` for every pass and wait for it to finish, then continue on `done`.
+
 ## Node Runner
 You can execute the flow `.json` file with the script below:
 ```

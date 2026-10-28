@@ -218,12 +218,48 @@
     margin-left: -10px;
   }
 
+  /* as wide as a port, so rows with and without one line up */
+  .wirer-cell-out {
+    min-width: 8px;
+  }
+
   .wirer-cell-out > .wirer-port {
     margin-right: -10px;
   }
 
   .wirer-cell-in > .wirer-input:first-child {
     margin-left: 12px;
+  }
+
+  .wirer-row-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 12px;
+  }
+
+  .wirer-row-form .wirer-input {
+    margin: 0 0 8px 12px;
+  }
+
+  .wirer-row-add,
+  .wirer-row-remove {
+    padding: 0 4px;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .wirer-row-add {
+    margin: 0 0 8px 8px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .wirer-row-form .wirer-row-add {
+    margin-left: 0;
   }
 
   .wirer-label {
@@ -284,6 +320,8 @@
   }
 
   .wirer-input:focus-visible,
+  .wirer-row-add:focus-visible,
+  .wirer-row-remove:focus-visible,
   .wirer-node-delete:focus-visible,
   .wirer-member:focus-within,
   .wirer-type-picker:focus-within {

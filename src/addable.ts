@@ -24,13 +24,20 @@ export type Addable = {
 // offered per member or per variable instead
 const HIDDEN_NODES = ['lib', 'new', 'call', 'get', 'set', 'getVariable', 'setVariable'];
 
+// an object built from fields is not an instance of any class
+function fitsObject (wirer: Wirer, output: PortMeta, input: PortMeta) {
+  return output.dataType === 'object'
+    ? !isAssignable(wirer, input.dataType, input.dataType)
+    : isAssignable(wirer, output.dataType, input.dataType);
+}
+
 function fits (wirer: Wirer, output: PortMeta, input: PortMeta) {
   if (!output.types || !input.types) return true;
   if (!output.types.length) return false;
   if ([...output.types, ...input.types].includes('unknown')) return true;
   const shared = output.types.filter(type => input.types.includes(type));
   return shared.some(type => type !== 'object')
-    || (shared.length > 0 && isAssignable(wirer, output.dataType, input.dataType));
+    || (shared.length > 0 && fitsObject(wirer, output, input));
 }
 
 /** The first port that a wire coming from `from` can go to. */
@@ -63,19 +70,21 @@ function listNodes (wirer: Wirer): Addable[] {
   const hasStart = wirer.nodes.some(node => node._refNode === 'start');
   return Object.entries(wirer.getNodeRefs())
     .filter(([name]) => !HIDDEN_NODES.includes(name) && !(name === 'start' && hasStart))
-    .map(([name, { title = name, group = 'Custom', fill, ports, portMeta = {} }]) => ({
-      id: name,
-      group,
-      label: title,
-      fill,
-      refNode: name,
-      ports: {
-        in: times(ports.data_in, portMeta.in),
-        out: times(ports.data_out, portMeta.out),
-        flow_in: times(ports.flow_in),
-        flow_out: times(ports.flow_out),
-      },
-    }));
+    .flatMap(([name, { title = name, group = 'Custom', fill, ports, portMeta = {}, variants }]) =>
+      (variants ?? [{ label: title, group, inputs: undefined, portMeta }]).map(variant => ({
+        id: variants ? `${name} ${variant.label}` : name,
+        group: variant.group,
+        label: variant.label,
+        fill,
+        refNode: name,
+        inputs: variant.inputs,
+        ports: {
+          in: variants ? variant.portMeta.in : times(ports.data_in, portMeta.in),
+          out: times(ports.data_out, variant.portMeta.out),
+          flow_in: times(ports.flow_in),
+          flow_out: times(ports.flow_out),
+        },
+      })));
 }
 
 export function listVariables (wirer: Wirer): Addable[] {

@@ -15,18 +15,19 @@ type FieldProps = {
   onChange?: Function;
 }
 
-const parsers = { number: Number, text: String, select: String };
+const parsers = { number: Number, text: String, select: String, boolean: (value: string) => value === 'true' };
 
 export const isField = ({ type }: GuiConfig[string]) => type in parsers;
 
 export const Field = ({ id, config, value, onChange }: FieldProps) => {
   const { themeStyles } = React.useContext(WirerContext).render;
-  const { label, type, options } = config;
+  const { label, type } = config;
+  const options = type === 'boolean' ? [true, false] : config.options;
   const handleChange = event => onChange?.({ event, id, value: parsers[type](event.target.value) });
 
-  if (type === 'select') {
+  if (options) {
     return (
-      <select className="wirer-input" aria-label={label} value={value} onChange={handleChange} style={themeStyles.nodeInput}>
+      <select className="wirer-input" aria-label={label} value={String(value)} onChange={handleChange} style={themeStyles.nodeInput}>
         {options.map(option => (
           <option key={String(option)} value={String(option)}>{String(option)}</option>
         ))}

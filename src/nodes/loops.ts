@@ -1,0 +1,86 @@
+import Node, { NodeConfig } from '../Node';
+import Scope from '../Scope';
+
+type Context = Record<any, any> & { scope: Scope };
+
+const FRAME = 16;
+const LOOP_PORTS = { data_in: 1, data_out: 1, flow_in: 1, flow_out: 2 };
+const FLOW_LABELS = [{ label: 'each time' }, { label: 'done' }];
+
+/** Runs the first flow output until `next` returns nothing, and continues on the second. */
+async function runLoop (node: Node, context: Context, next: (index: number) => any) {
+  const [body] = node.getPort('flow_out', 0).connections;
+  let paused = Date.now();
+
+  for (let index = 0; !context.scope.root.cancelled; index++) {
+    const outputs = await next(index);
+    if (!outputs) break;
+
+    if (body) {
+      const scope = new Scope(context.scope);
+      outputs.forEach((value, id) => scope.set(node, id, value));
+      await node.wirer.runFrom(node.wirer.getNode(body.nodeId), { ...context, scope });
+    }
+    // a long loop would freeze the page, stop button included
+    if (Date.now() - paused > FRAME) {
+      await new Promise(resolve => setTimeout(resolve));
+      paused = Date.now();
+    }
+  }
+  return 1;
+}
+
+const nodeMap: Record<string, NodeConfig> = {
+  'repeat': {
+    id: 'repeat',
+    fill: 'var(--wirer-statement)',
+    ports: LOOP_PORTS,
+    title: 'repeat',
+    group: 'Loops',
+    portMeta: {
+      in: [{ label: 'times', name: 'times', types: ['number'] }],
+      out: [{ label: 'index', types: ['number'] }],
+      flow_out: FLOW_LABELS,
+    },
+    async behavior (this: Node, findById, context: Context) {
+      const times = Number(await this.getInput(0, context));
+      if (Number.isNaN(times)) throw new Error(`${this}: "times" has to be a number`);
+      return runLoop(this, context, index => index < times && [index]);
+    }
+  },
+  'while': {
+    id: 'while',
+    fill: 'var(--wirer-statement)',
+    ports: LOOP_PORTS,
+    title: 'repeat while',
+    group: 'Loops',
+    portMeta: {
+      in: [{ label: 'condition', name: 'condition', types: ['boolean'] }],
+      out: [{ label: 'index', types: ['number'] }],
+      flow_out: FLOW_LABELS,
+    },
+    async behavior (this: Node, findById, context: Context) {
+      return runLoop(this, context, async index => await this.getInput(0, context) && [index]);
+    }
+  },
+  'forEach': {
+    id: 'forEach',
+    fill: 'var(--wirer-statement)',
+    ports: { ...LOOP_PORTS, data_out: 2 },
+    title: 'for each',
+    group: 'Loops',
+    portMeta: {
+      in: [{ label: 'list', types: ['list'] }],
+      out: [{ label: 'item', types: ['unknown'] }, { label: 'index', types: ['number'] }],
+      flow_out: FLOW_LABELS,
+    },
+    async behavior (this: Node, findById, context: Context) {
+      const list = await this.getInput(0, context);
+      if (!list?.[Symbol.iterator]) throw new Error(`${this}: no list reached "list"`);
+      const items = [...list];
+      return runLoop(this, context, index => index < items.length && [items[index], index]);
+    }
+  },
+};
+
+export default nodeMap;

@@ -1,7 +1,5 @@
 import { NodeConfig } from '../Node'
 
-const COMPARISONS = ['==', '!=', '===', '!==', '>', '>=', '<', '<='];
-
 const nodes: Record<string, NodeConfig> = {
   'start': {
     id: 'start',
@@ -58,28 +56,19 @@ const nodes: Record<string, NodeConfig> = {
       return [this.inputs.text];
     }
   },
-  'Operation': {
-    id: 'Operation',
+  'SourceBoolean': {
+    id: 'SourceBoolean',
     fill: 'var(--wirer-expression)',
-    ports: { data_in: 2, data_out: 1, flow_in: 0, flow_out: 0 },
-    title: 'Operation',
-    group: 'Logic',
-    portMeta: {
-      in: [{ label: 'a', name: 'a', types: ['unknown'] }, { label: 'b', name: 'b', types: ['unknown'] }],
+    ports: { data_in: 0, data_out: 1, flow_in: 0, flow_out: 0 },
+    title: 'True or false',
+    group: 'Values',
+    inputs: { value: true },
+    portMeta: { out: [{ types: ['boolean'] }] },
+    gui: {
+      value: { label: 'Value', type: 'boolean' }
     },
-    onSetup (node) {
-      const { op = '==' } = node.inputs;
-      const options = [...COMPARISONS, '+', '-', '*', '/'];
-      node.inputs = { ...node.inputs, op };
-      node.gui = { op: { label: 'operation', type: 'select', options, header: `a ${op} b` } };
-      const types = COMPARISONS.includes(op) ? ['boolean'] : op === '+' ? ['unknown'] : ['number'];
-      Object.assign(node.getPort('out', 0), { label: 'result', types });
-    },
-    behavior: async function (findById, context) {
-      const val1 = await this.getInput(0, context);
-      const val2 = await this.getInput(1, context);
-
-      return [eval(`${JSON.stringify(val1)} ${this.inputs.op} ${JSON.stringify(val2)}`)];
+    behavior: function() {
+      return [this.inputs.value];
     }
   },
   'Alert': {

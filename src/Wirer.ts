@@ -15,6 +15,9 @@ import { toJSON } from './jsonLoader';
 import { Addable, findPort, listAddable, listVariables } from './addable';
 import type { Variable } from './variables';
 import variableNodes from './nodes/variables';
+import operationNodes from './nodes/operations';
+import collectionNodes from './nodes/collections';
+import loopNodes from './nodes/loops';
 import type Port from './Port';
 import { Position } from './types';
 import { _p } from './utils/points';
@@ -393,6 +396,9 @@ export default class Wirer {
 Wirer._refNodes = {
    ...standardNodes,
   //  ...nodeJsNodes,
+   ...collectionNodes,
+   ...operationNodes,
+   ...loopNodes,
    ...libraryNodes,
    ...variableNodes,
 };

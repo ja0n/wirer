@@ -24,6 +24,7 @@ export default class Port {
   name?: string;
   types?: string[];
   options?: string[];
+  fields?: string;
   optional?: boolean;
 
   constructor ({ id, type, direction, node, ref }) {

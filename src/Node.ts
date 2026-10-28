@@ -32,6 +32,10 @@ export type NodeConfig = {
   icon?: string;
   /** Drawn as a name with its output, without a header. */
   pill?: boolean;
+  /** Listed in place of the node itself, each with its own inputs. */
+  variants?: { label: string, group: string, inputs: Record<string, any>, portMeta: NodeConfig['portMeta'] }[];
+  /** Lets people add and remove inputs. With `suggest`, they give each one a name. */
+  rows?: { label: string, suggest?: (node: Node) => string[] };
   inputs?: Record<string, any>
   ports?: PortCount;
   portMeta?: Partial<Record<keyof PortMap, PortMeta[]>>;
@@ -52,6 +56,8 @@ export type PortMeta = {
   /** Accepted `ValueType`s, plain strings because catalogs are JSON. */
   types?: string[];
   options?: string[];
+  /** Reference to the fields of an options object, for `getFields`. */
+  fields?: string;
   optional?: boolean;
 };
 
@@ -252,6 +258,31 @@ export default class Node {
     this.onChange({ id: 'argTypes', value: { ...this.inputs.argTypes, [name]: type } });
   }
 
+  getRows (): string[] {
+    return this.inputs.rows ?? [];
+  }
+
+  addRow (name?: string) {
+    const rows = this.getRows();
+    const next = name ?? String(Math.max(-1, ...rows.map(Number)) + 1);
+    if (!rows.includes(next)) this.onChange({ id: 'rows', value: [...rows, next] });
+  }
+
+  removeRow (index: number) {
+    const ports = this._ports.in.slice(index);
+    // ports are numbered, so the wires below move up one
+    const following = ports.slice(1).map(({ connections: [connection] }) => connection);
+    this.removePorts(ports);
+
+    this.setArg(this.getRows()[index], undefined);
+    this.onChange({ id: 'rows', value: this.getRows().filter((_, row) => row !== index) });
+    following.forEach((connection, offset) => {
+      if (!connection) return;
+      const from = this.wirer.getNode(connection.nodeId).getPort('out', connection.id);
+      this.wirer.render.sealOrDiscard(from, this.getPort('in', index + offset));
+    });
+  }
+
   getValue (getNode, context, id?) {
     // reading the result of a flow step must not run it again
     if (!_isNil(id) && context?.scope && (this._ports.flow_in.length || context.scope.has(this, id))) {
@@ -288,8 +319,8 @@ export default class Node {
     _times(length, (index) => {
       this.setupPort({ type, direction, id: index + offset });
     });
-    meta.forEach(({ label, dataType, name, types, options, optional }, index) => {
-      Object.assign(this._ports[key][index + offset], { label, dataType, name, types, options, optional });
+    meta.forEach(({ label, dataType, name, types, options, fields, optional }, index) => {
+      Object.assign(this._ports[key][index + offset], { label, dataType, name, types, options, fields, optional });
     });
     this._ports = { ...this._ports };
   }

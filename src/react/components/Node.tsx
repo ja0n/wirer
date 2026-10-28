@@ -50,13 +50,38 @@ const MemberSelect = ({ id, config, value, onChange }) => {
   );
 };
 
-const InputCell = ({ port }: { port: PortModel }) => (
+const RowAdder = ({ node }: { node: NodeModel }) => {
+  const { label, suggest } = node.cfg.rows;
+  if (!suggest) return <button type="button" className="wirer-row-add" onClick={() => node.addRow()}>{label}</button>;
+
+  const listId = `${node.key}-fields`;
+  return (
+    <form
+      className="wirer-row-form"
+      onSubmit={event => {
+        event.preventDefault();
+        const name = (new FormData(event.currentTarget).get('name') as string).trim();
+        if (name) node.addRow(name);
+        event.currentTarget.reset();
+      }}
+    >
+      <input className="wirer-input wirer-input-code" name="name" list={listId} aria-label="Field name" placeholder="field name" autoComplete="off" />
+      <datalist id={listId}>{suggest(node).map(name => <option key={name} value={name} />)}</datalist>
+      <button type="submit" className="wirer-row-add">{label}</button>
+    </form>
+  );
+};
+
+const InputCell = ({ port, onRemove }: { port: PortModel, onRemove?: () => void }) => (
   <>
     <Port port={port} />
     {port.label && (
       <span className={classNames('wirer-label', port.optional && 'is-optional')}>{port.label}</span>
     )}
     {!port.connections.length && <ArgField key={port.name} port={port} />}
+    {onRemove && (
+      <button type="button" className="wirer-row-remove" aria-label={`Remove ${port.label}`} onClick={onRemove}>×</button>
+    )}
   </>
 );
 
@@ -85,7 +110,10 @@ const Node = (props: Props) => {
   const { in: inputPorts, out, flow_in, flow_out } = wrapper._ports;
 
   const left = [
-    ...[...flow_in, ...inputPorts].map((port, index) => <InputCell key={index} port={port} />),
+    ...flow_in.map((port, index) => <InputCell key={`flow ${index}`} port={port} />),
+    ...inputPorts.map((port, index) => (
+      <InputCell key={index} port={port} onRemove={wrapper.cfg.rows && (() => wrapper.removeRow(index))} />
+    )),
     ...fields.filter(([, { header }]) => !header).map(([id, config]) => (
       <React.Fragment key={id}>
         {fields.length > 1 && <span className="wirer-label">{config.label}</span>}
@@ -126,6 +154,7 @@ const Node = (props: Props) => {
           </li>
         ))}
       </ul>
+      {wrapper.cfg.rows && <RowAdder node={wrapper} />}
       {wrapper.problem && <p className="wirer-error">{wrapper.problem}</p>}
     </article>
   );
