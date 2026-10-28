@@ -1,4 +1,4 @@
-export const toJSON = (nodes, nodeRefs) => {
+export const toJSON = (nodes, nodeRefs, variables = []) => {
   const fluxgram = nodes.map(node => {
     let object = {
       refNode: node._refNode,
@@ -25,6 +25,6 @@ export const toJSON = (nodes, nodeRefs) => {
     })
   );
 
-  const string = JSON.stringify({ refNode, fluxgram }, null, 2);
+  const string = JSON.stringify({ refNode, fluxgram, variables }, null, 2);
   return JSON.parse(string);
 } 

@@ -12,7 +12,9 @@ import domCatalog from './nodes/catalogs/dom.json';
 import behaviorRunner, { runFrom } from './behaviorRunner';
 import Scope from './Scope';
 import { toJSON } from './jsonLoader';
-import { Addable, findPort, listAddable } from './addable';
+import { Addable, findPort, listAddable, listVariables } from './addable';
+import type { Variable } from './variables';
+import variableNodes from './nodes/variables';
 import type Port from './Port';
 import { Position } from './types';
 import { _p } from './utils/points';
@@ -25,6 +27,8 @@ export default class Wirer {
   nodeRefs: NodeRefs;
   libraries: Record<string, Library> = {};
   scope?: Scope;
+  variables: Variable[] = [];
+  private listeners = new Set<() => void>();
   _uid: number;
   _objects: Node[];
   _wires: BaseWire[];
@@ -77,6 +81,8 @@ export default class Wirer {
 
     if (update) {
       const removed = this._objects.splice(index, 1)[0];
+      this.variables.filter(({ source }) => source?.nodeId === node._id)
+        .forEach(({ id }) => this.removeVariable(id));
       this.render.throttleUpdate();
       return removed;
     }
@@ -93,6 +99,8 @@ export default class Wirer {
     this._objects.forEach(node => this.removeNode(node, false));
     this._objects = [];
     this._wires = [];
+    this.variables = [];
+    this.notify();
 
     if (start)
       this.addStartNode();
@@ -198,6 +206,90 @@ export default class Wirer {
     return spot ?? center;
   }
 
+  /** Calls the listener when variables change. Returns a function that stops it. */
+  subscribe (listener: () => void) {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  }
+
+  private notify () {
+    this.listeners.forEach(listener => listener());
+  }
+
+  getVariable (id: string) {
+    return this.variables.find(variable => variable.id === id);
+  }
+
+  getVariableNodes (id: string) {
+    return this.nodes.filter(({ inputs }) => inputs.variable === id);
+  }
+
+  listVariables () {
+    return listVariables(this);
+  }
+
+  private getFreeName (name: string, id?: string) {
+    const isTaken = (name: string) => this.variables.some(variable => variable.name === name && variable.id !== id);
+    let free = name;
+    for (let count = 2; isTaken(free); count++) free = `${name} ${count}`;
+    return free;
+  }
+
+  private setVariables (variables: Variable[], changedId: string) {
+    this.variables = variables;
+    this.getVariableNodes(changedId).forEach(node => node.setup());
+    this.notify();
+    this.render.throttleUpdate();
+  }
+
+  addVariable ({ name = 'variable', ...data }: Partial<Variable> = {}) {
+    // never reused, nodes of a deleted variable still hold its id
+    const id = Math.random().toString(36).slice(2, 12);
+    const variable: Variable = { ...data, id, name: this.getFreeName(name) };
+    this.setVariables([...this.variables, variable], id);
+    return variable;
+  }
+
+  updateVariable (id: string, changes: Partial<Omit<Variable, 'id'>>) {
+    this.setVariables(this.variables.map(variable => {
+      if (variable.id !== id) return variable;
+      const name = this.getFreeName(changes.name?.trim() || variable.name, id);
+      return { ...variable, ...changes, name };
+    }), id);
+  }
+
+  removeVariable (id: string) {
+    const { source } = this.getVariable(id) ?? {};
+    this.setVariables(this.variables.filter(variable => variable.id !== id), id);
+    this.redrawPorts(source?.nodeId);
+  }
+
+  getNamedOutput ({ node, id, type, direction }: Port) {
+    if (type !== 'data' || direction !== 'out') return undefined;
+    return this.variables.find(({ source }) => source?.nodeId === node._id && source.port === id);
+  }
+
+  /** Makes the output readable anywhere by name. Naming it again renames it. */
+  nameOutput (port: Port, name: string) {
+    const named = this.getNamedOutput(port);
+    if (named) this.updateVariable(named.id, { name });
+    const variable = named ?? this.addVariable({ name: name.trim() || port.label, source: { nodeId: port.node._id, port: port.id } });
+    this.redrawPorts(port.node._id);
+    return this.getVariable(variable.id);
+  }
+
+  private redrawPorts (nodeId: string) {
+    const node = this.getNode(nodeId);
+    if (node) node._ports = { ...node._ports };
+  }
+
+  /** The type of an output can change after it was named. */
+  refreshNamedOutputs (node: Node) {
+    const named = this.variables.filter(({ source }) => source?.nodeId === node._id);
+    named.forEach(({ id }) => this.getVariableNodes(id).forEach(user => user.setup()));
+    if (named.length) this.notify();
+  }
+
   static createNode(name, data = {}) {
     const cfg = this._refNodes[name];
 
@@ -234,11 +326,14 @@ export default class Wirer {
 
   toJSON () {
     // FIXME: export both internal _refNodes and instance nodeRefs
-    return toJSON(this._objects, Wirer._refNodes);
+    return toJSON(this._objects, Wirer._refNodes, this.variables);
   }
 
-  loadJSON (data) {
+  /** Takes what toJSON returns, or only its list of nodes. */
+  loadJSON (flow) {
+    const { fluxgram: data, variables = [] } = Array.isArray(flow) ? { fluxgram: flow } as any : flow;
     this.clearCanvas(false);
+    this.variables = variables.map(variable => ({ ...variable }));
 
     for (let node of data) {
       const { refNode, inputs, x, y, value, id } = node;
@@ -257,13 +352,13 @@ export default class Wirer {
       this.loadPorts(instance, node.ports.flow_out, ['flow_out', 'flow_in']);
     }
 
+    this.notify();
     // wires need mounted ports, which React may only do after this returns
     setTimeout(() => this.render.forceUpdate());
   }
 
   reload () {
-    const flow = this.toJSON().fluxgram;
-    this.loadJSON(flow);
+    this.loadJSON(this.toJSON());
   }
 
   /** Stops the current run, callbacks included, and disposes the objects it created */
@@ -299,4 +394,5 @@ Wirer._refNodes = {
    ...standardNodes,
   //  ...nodeJsNodes,
    ...libraryNodes,
+   ...variableNodes,
 };

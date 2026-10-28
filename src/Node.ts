@@ -30,6 +30,8 @@ export type NodeConfig = {
   stroke?: string;
   gui?: GuiConfig;
   icon?: string;
+  /** Drawn as a name with its output, without a header. */
+  pill?: boolean;
   inputs?: Record<string, any>
   ports?: PortCount;
   portMeta?: Partial<Record<keyof PortMap, PortMeta[]>>;
@@ -111,6 +113,8 @@ export default class Node {
   minWidth?: number;
   gui: GuiConfig; // inputsConfig
   inputs: Record<string, any>;
+  /** Why the node cannot run, shown on it. */
+  problem?: string;
 
   constructor (custom: NodeConfig = {}) {
     const cfg = { ...defaultConfig, ...custom };
@@ -174,7 +178,13 @@ export default class Node {
   }
 
   setup () {
-    if (!this.cfg.onSetup || !this.wirer) return;
+    if (!this.wirer) return;
+    this.setupOutputs();
+    this.wirer.refreshNamedOutputs(this);
+  }
+
+  private setupOutputs () {
+    if (!this.cfg.onSetup) return;
 
     const previousTypes = this._ports.out.map(port => port.dataType);
     this.cfg.onSetup(this);

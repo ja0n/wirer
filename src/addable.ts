@@ -1,6 +1,7 @@
 import type Port from './Port';
 import type { PortMeta } from './Node';
 import type Wirer from './Wirer';
+import { describeVariable, isReadOnly } from './variables';
 import { getChoices, isAssignable, listConstructors, qualify, shortName, Signature, ROOT } from './nodes/library';
 
 type Ports = Record<'in' | 'out' | 'flow_in' | 'flow_out', PortMeta[]>;
@@ -20,7 +21,8 @@ export type Addable = {
   searchOnly?: boolean;
 };
 
-const LIBRARY_NODES = ['lib', 'new', 'call', 'get', 'set'];
+// offered per member or per variable instead
+const HIDDEN_NODES = ['lib', 'new', 'call', 'get', 'set', 'getVariable', 'setVariable'];
 
 function fits (wirer: Wirer, output: PortMeta, input: PortMeta) {
   if (!output.types || !input.types) return true;
@@ -60,7 +62,7 @@ function getSignaturePorts (wirer: Wirer, library: string, { params, returns, re
 function listNodes (wirer: Wirer): Addable[] {
   const hasStart = wirer.nodes.some(node => node._refNode === 'start');
   return Object.entries(wirer.getNodeRefs())
-    .filter(([name]) => !LIBRARY_NODES.includes(name) && !(name === 'start' && hasStart))
+    .filter(([name]) => !HIDDEN_NODES.includes(name) && !(name === 'start' && hasStart))
     .map(([name, { title = name, group = 'Custom', fill, ports, portMeta = {} }]) => ({
       id: name,
       group,
@@ -74,6 +76,28 @@ function listNodes (wirer: Wirer): Addable[] {
         flow_out: times(ports.flow_out),
       },
     }));
+}
+
+export function listVariables (wirer: Wirer): Addable[] {
+  return wirer.variables.flatMap(variable => {
+    const port = describeVariable(wirer, variable);
+    const create = (verb: string, refNode: string, ports: Ports) => ({
+      id: `${verb} variable ${variable.id}`,
+      group: 'Variables',
+      verb,
+      label: variable.name,
+      fill: wirer.getNodeRef(refNode).fill,
+      refNode,
+      inputs: { variable: variable.id },
+      ports,
+    });
+    return [
+      create('get', 'getVariable', { in: [], out: [port], flow_in: [], flow_out: [] }),
+      ...isReadOnly(variable) ? [] : [
+        create('set', 'setVariable', { in: [port], out: [port], flow_in: [{}], flow_out: [{}] }),
+      ],
+    ];
+  });
 }
 
 function listNew (wirer: Wirer): Addable[] {
@@ -136,7 +160,7 @@ export function listAddable (wirer: Wirer, from?: Port): Addable[] {
     .filter(type => !type.endsWith(`.${ROOT}`) && !isAssignable(wirer, ownType, type))
     .flatMap(type => listMembers(wirer, type, false, true)));
 
-  const items = [...own, ...listNodes(wirer), ...listNew(wirer), ...functions, ...members];
+  const items = [...own, ...listVariables(wirer), ...listNodes(wirer), ...listNew(wirer), ...functions, ...members];
   return from ? items.filter(({ ports }) => findPort(wirer, from, ports)) : items;
 }
 

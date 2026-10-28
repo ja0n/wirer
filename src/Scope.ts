@@ -5,6 +5,8 @@ export default class Scope {
   root: Scope;
   parent?: Scope;
   cancelled = false;
+  /** Changed variables by id, only used on the root so callbacks share them. */
+  variables = new Map<string, any>();
   private outputs = new Map<Node, any[]>();
   private instances = new Map<Node, Promise<any>>();
 
