@@ -26,6 +26,8 @@ export default class Port {
   options?: string[];
   fields?: string;
   optional?: boolean;
+  /** What the output gave in the current run, wrapped because it can be undefined. */
+  last?: { value: any };
 
   constructor ({ id, type, direction, node, ref }) {
     if (!directionTypes.includes(direction))
@@ -130,7 +132,7 @@ export default class Port {
 
   /** Nodes redraw when their ports object changes. */
   refresh (other: Port) {
-    for (const { node } of [this, other]) node._ports = { ...node._ports };
+    for (const { node } of [this, other]) node.markChanged();
   }
 
   dettach (from: Port) {

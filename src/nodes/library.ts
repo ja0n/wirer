@@ -186,7 +186,7 @@ async function getReceiver (node: Node, context: Context) {
   }
   const receiver = await node.getPortValue('in', 0, 0, context);
   if (receiver == null) {
-    throw new Error(`${node}: no object reached the first input for "${node.inputs.member}"`);
+    throw new Error(`Connect an object to the first input to use "${node.inputs.member}".`);
   }
   return receiver;
 }
@@ -194,7 +194,7 @@ async function getReceiver (node: Node, context: Context) {
 function getChoice (node: Node): Choice {
   const choice = getChoices(node.wirer, node._refNode, node.inputs.type)[node.inputs.member];
   if (!choice) {
-    throw new Error(`${node}: "${node.inputs.member}" not found in "${node.inputs.type}"`);
+    throw new Error(`"${node.inputs.member}" does not exist in ${node.inputs.type}.`);
   }
   return choice;
 }
@@ -286,7 +286,7 @@ const nodeMap: Record<string, NodeConfig> = {
     },
     async behavior (findById, context: Context) {
       const signature = listConstructors(this.wirer)[this.inputs.member];
-      if (!signature) throw new Error(`${this}: class "${this.inputs.member}" not found`);
+      if (!signature) throw new Error(`"${this.inputs.member}" does not exist. Is its library registered?`);
 
       return [await context.scope.instance(this, async () => {
         // callbacks outlive the step that built the object

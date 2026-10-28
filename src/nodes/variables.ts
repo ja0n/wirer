@@ -4,7 +4,7 @@ import { describeVariable, isReadOnly, Variable } from '../variables';
 const getVariable = (node: Node): Variable => node.wirer.getVariable(node.inputs.variable);
 
 function requireVariable (node: Node) {
-  if (node.problem) throw new Error(`${node.cfg.title}: ${node.problem}`);
+  if (node.problem) throw new Error(node.problem);
   return getVariable(node);
 }
 

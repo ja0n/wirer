@@ -14,6 +14,7 @@ import Scope from './Scope';
 import { toJSON } from './jsonLoader';
 import { Addable, findPort, listAddable, listVariables } from './addable';
 import type { Variable } from './variables';
+import { getSource, listProblems } from './problems';
 import variableNodes from './nodes/variables';
 import operationNodes from './nodes/operations';
 import collectionNodes from './nodes/collections';
@@ -22,6 +23,7 @@ import type Port from './Port';
 import { Position } from './types';
 import { _p } from './utils/points';
 
+type Topic = 'variables' | 'flow';
 type NodeRefs = Record<string, NodeConfig>;
 
 export default class Wirer {
@@ -31,7 +33,7 @@ export default class Wirer {
   libraries: Record<string, Library> = {};
   scope?: Scope;
   variables: Variable[] = [];
-  private listeners = new Set<() => void>();
+  private listeners: Record<Topic, Set<() => void>> = { variables: new Set(), flow: new Set() };
   _uid: number;
   _objects: Node[];
   _wires: BaseWire[];
@@ -64,6 +66,7 @@ export default class Wirer {
       this._objects.push(node);
       node.setup();
     }
+    this.notify('flow');
 
     if (this.render.react)
       this.render.react.forceUpdate();
@@ -86,6 +89,7 @@ export default class Wirer {
       const removed = this._objects.splice(index, 1)[0];
       this.variables.filter(({ source }) => source?.nodeId === node._id)
         .forEach(({ id }) => this.removeVariable(id));
+      this.notify('flow');
       this.render.throttleUpdate();
       return removed;
     }
@@ -103,7 +107,7 @@ export default class Wirer {
     this._objects = [];
     this._wires = [];
     this.variables = [];
-    this.notify();
+    this.notify('variables');
 
     if (start)
       this.addStartNode();
@@ -209,14 +213,31 @@ export default class Wirer {
     return spot ?? center;
   }
 
-  /** Calls the listener when variables change. Returns a function that stops it. */
-  subscribe (listener: () => void) {
-    this.listeners.add(listener);
-    return () => { this.listeners.delete(listener); };
+  /** Calls the listener on changes, `flow` being nodes, wires and errors. Returns a function that stops it. */
+  subscribe (listener: () => void, topic: Topic = 'variables') {
+    this.listeners[topic].add(listener);
+    return () => { this.listeners[topic].delete(listener); };
   }
 
-  private notify () {
-    this.listeners.forEach(listener => listener());
+  notify (topic: Topic) {
+    this.listeners[topic].forEach(listener => listener());
+  }
+
+  /** What keeps the flow from running, or stopped it the last time. */
+  listProblems () {
+    return listProblems(this);
+  }
+
+  /** Shows the message on the node that caused the error. */
+  reportError (error: Error) {
+    getSource(error)?.fail(error.message ?? String(error));
+    this.render.throttleUpdate();
+  }
+
+  /** Selects the node and moves it to the centre. */
+  showNode (node: Node) {
+    this.render.lastSelected = node;
+    this.render.setCenterPoint(_p.add(node, [node.cfg.width / 2, node.cfg.height / 2]));
   }
 
   getVariable (id: string) {
@@ -241,7 +262,7 @@ export default class Wirer {
   private setVariables (variables: Variable[], changedId: string) {
     this.variables = variables;
     this.getVariableNodes(changedId).forEach(node => node.setup());
-    this.notify();
+    this.notify('variables');
     this.render.throttleUpdate();
   }
 
@@ -290,7 +311,7 @@ export default class Wirer {
   refreshNamedOutputs (node: Node) {
     const named = this.variables.filter(({ source }) => source?.nodeId === node._id);
     named.forEach(({ id }) => this.getVariableNodes(id).forEach(user => user.setup()));
-    if (named.length) this.notify();
+    if (named.length) this.notify('variables');
   }
 
   static createNode(name, data = {}) {
@@ -355,7 +376,7 @@ export default class Wirer {
       this.loadPorts(instance, node.ports.flow_out, ['flow_out', 'flow_in']);
     }
 
-    this.notify();
+    this.notify('variables');
     // wires need mounted ports, which React may only do after this returns
     setTimeout(() => this.render.forceUpdate());
   }
@@ -368,6 +389,8 @@ export default class Wirer {
   reset () {
     this.scope?.cancel();
     this.scope = null;
+    this.nodes.forEach(node => node.clearRun());
+    this.render.throttleUpdate();
   }
 
   runFrom (node: Node, context: Record<any, any> & { scope: Scope }) {

@@ -70,7 +70,7 @@ const nodeMap: Record<string, NodeConfig> = {
     async behavior (this: Node, findById, context) {
       const { op } = this.inputs;
       const operation = operations[op];
-      if (!operation) throw new Error(`${this}: there is no operation "${op}"`);
+      if (!operation) throw new Error(`There is no operation "${op}".`);
 
       const a = await this.getInput(0, context);
       // the second input may only be readable when the first one allows it

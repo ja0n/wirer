@@ -3,6 +3,7 @@ import _get from 'lodash/get';
 import Wirer from './Wirer';
 import Node from './Node';
 import Scope from './Scope';
+import { blame } from './problems';
 
 type Context = Record<any, any> & { scope: Scope };
 
@@ -14,9 +15,21 @@ async function* steps (instance: Wirer, node: Node, context: Context) {
     const refNode = instance.getNodeRef(node._refNode);
     console.debug('Step', ++step, node.toString());
     // TODO(ja0n): merge { getNode, context } into one parameter structure
-    const flowPort = await refNode.behavior.call(node, getNode, context);
+    const { root } = context.scope;
+    let flowPort;
+    node.startStep();
+    try {
+      flowPort = await refNode.behavior.call(node, getNode, context);
+    } catch (error) {
+      const known = blame(error, node);
+      if (!root.cancelled) instance.reportError(known);
+      throw known;
+    } finally {
+      // a stopped run already cleared its nodes, and a new one may be using them
+      if (!root.cancelled) node.endStep();
+    }
     const nextNodeId = _get(node._ports, ['flow_out', flowPort, 'connections', 0, 'nodeId'], null);
-    node = context.scope.root.cancelled ? null : getNode(nextNodeId);
+    node = root.cancelled ? null : getNode(nextNodeId);
     if (node) {
       console.debug(`Next Step from port ${flowPort}: ${node}`);
     } else {

@@ -25,6 +25,7 @@ export default class Scope {
   }
 
   set (node: Node, id: number, value: any) {
+    node.remember(id, value);
     const outputs = this.outputs.get(node) ?? [];
     outputs[id] = value;
     this.outputs.set(node, outputs);

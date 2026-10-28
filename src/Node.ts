@@ -12,6 +12,7 @@ import { SVGContainer } from './blockBuilder';
 import { getParentSvg } from './utils/dom';
 import Wirer from './Wirer';
 import type { ValueType } from './values';
+import { blame } from './problems';
 
 export type NodeConfig = {
   id?: string;
@@ -85,6 +86,8 @@ export type GuiConfig = {
   }
 }
 
+const STEP_VISIBLE = 300;
+
 const defaultConfig = {
   x: 0,
   y: 0,
@@ -121,6 +124,10 @@ export default class Node {
   inputs: Record<string, any>;
   /** Why the node cannot run, shown on it. */
   problem?: string;
+  /** What went wrong the last time it ran. */
+  error?: string;
+  private steps = 0;
+  private stepTimer?: ReturnType<typeof setTimeout>;
 
   constructor (custom: NodeConfig = {}) {
     const cfg = { ...defaultConfig, ...custom };
@@ -180,6 +187,7 @@ export default class Node {
     this.cfg.onInputChange?.(this, change);
     this.inputs = { ...this.inputs, [id]: value };
     this.setup();
+    this.markChanged();
     this.wirer?.render.throttleUpdate();
   }
 
@@ -283,19 +291,63 @@ export default class Node {
     });
   }
 
-  getValue (getNode, context, id?) {
+  async getValue (getNode, context, id?) {
     // reading the result of a flow step must not run it again
     if (!_isNil(id) && context?.scope && (this._ports.flow_in.length || context.scope.has(this, id))) {
-      return Promise.resolve(context.scope.get(this, id));
+      return context.scope.get(this, id);
     }
 
-    const promise = Promise.resolve(this.behavior(getNode, context))
-
-    if (_isNil(id)) {
-      return promise
+    try {
+      const outputs = await this.behavior(getNode, context);
+      if (_isNil(id)) return outputs;
+      this.remember(id, outputs[id]);
+      return outputs[id];
+    } catch (error) {
+      throw blame(error, this);
     }
+  }
 
-    return promise.then(value => value[id])
+  /** Keeps the value to show on the port. */
+  remember (id: string | number, value: any) {
+    const port = this.getPort('out', id);
+    if (port) port.last = { value };
+  }
+
+  /** The node was edited, so what went wrong before may be fixed. */
+  markChanged () {
+    this.error = undefined;
+    this._ports = { ...this._ports };
+    this.wirer?.notify('flow');
+  }
+
+  fail (message: string) {
+    this.markChanged();
+    this.error = message;
+  }
+
+  /** Forgets the previous run. */
+  clearRun () {
+    this.steps = 0;
+    this.showRunning(false);
+    this._ports.out.forEach(port => { port.last = undefined; });
+    if (this.error) this.markChanged();
+  }
+
+  startStep () {
+    this.steps++;
+    clearTimeout(this.stepTimer);
+    this.showRunning(true);
+  }
+
+  endStep () {
+    this.steps--;
+    // most steps are too quick to be seen
+    if (!this.steps) this.stepTimer = setTimeout(() => this.showRunning(false), STEP_VISIBLE);
+  }
+
+  // set on the element, rendering on every step would slow loops down
+  private showRunning (isRunning: boolean) {
+    this._el?.toggleAttribute('data-running', isRunning);
   }
 
   removePorts (ports: Port[]) {

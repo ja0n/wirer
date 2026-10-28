@@ -44,7 +44,7 @@ const nodeMap: Record<string, NodeConfig> = {
     },
     async behavior (this: Node, findById, context: Context) {
       const times = Number(await this.getInput(0, context));
-      if (Number.isNaN(times)) throw new Error(`${this}: "times" has to be a number`);
+      if (Number.isNaN(times)) throw new Error('"times" has to be a number.');
       return runLoop(this, context, index => index < times && [index]);
     }
   },
@@ -76,7 +76,7 @@ const nodeMap: Record<string, NodeConfig> = {
     },
     async behavior (this: Node, findById, context: Context) {
       const list = await this.getInput(0, context);
-      if (!list?.[Symbol.iterator]) throw new Error(`${this}: no list reached "list"`);
+      if (!list?.[Symbol.iterator]) throw new Error('No list reached "list".');
       const items = [...list];
       return runLoop(this, context, index => index < items.length && [items[index], index]);
     }

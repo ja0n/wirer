@@ -77,7 +77,7 @@ const nodeMap: Record<string, NodeConfig> = {
     },
     async behavior (this: Node, findById, context) {
       const from = await this.getInput(0, context);
-      if (from == null) throw new Error(`${this}: no list or object reached "from"`);
+      if (from == null) throw new Error('No list or object reached "from".');
       return [from[await this.getInput(1, context)]];
     }
   },

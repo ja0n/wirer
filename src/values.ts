@@ -20,6 +20,27 @@ export function parseValue (text: string, typeable: ValueType[], picked?: ValueT
   return typeable.includes('number') && isNumeric(text) ? Number(text) : type === 'number' ? undefined : text;
 }
 
+const MAX_LENGTH = 120;
+
+/** Short text for a value of any kind. */
+export function formatValue (value: any): string {
+  if (value === undefined) return 'no value';
+  if (typeof value === 'function') return 'a function';
+  const prototype = typeof value === 'object' && value && Object.getPrototypeOf(value);
+  if (prototype && prototype !== Object.prototype && !Array.isArray(value)) {
+    return `a ${prototype.constructor?.name || 'object'}`;
+  }
+  let text: string;
+  try {
+    text = JSON.stringify(value) ?? String(value);
+  } catch {
+    text = Array.isArray(value) ? `a list of ${value.length}` : 'an object';
+  }
+  // JSON writes these as null
+  if (typeof value === 'number') text = String(value);
+  return text.length > MAX_LENGTH ? `${text.slice(0, MAX_LENGTH)}…` : text;
+}
+
 const typeNames = { string: 'text', number: 'number', boolean: 'boolean' };
 
 /** The type drawn on the port. */
