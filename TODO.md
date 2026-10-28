@@ -9,6 +9,7 @@ Open items from the `fix/standalone-bundle` work (2026-12-24).
   - `tests/leader-line.test.js`: duplicate of the tracked `.tsx` test
   - Not reviewed: `ask-name.json`, `bun.lockb`, `interface_proposal.jpeg`, `mandelbrot.py`, `plot.py`, `output.png`, `__pycache__/`
 - [ ] **Remove the unused enzyme packages.** Nothing appears to use `jest-enzyme` or `jest-environment-enzyme` since Jest moved to `jsdom`. Uninstall both, then rerun the tests and `tsc`. Keep `enzyme` and its React 17 adapter, which the tests use.
+- [ ] **Leave a loop early.** `repeat` and `for each` always run every pass, only the condition of `repeat while` can end a loop. Needs something like a `break` node, and maybe one to skip to the next pass.
 - [ ] **Fix `leader-line` wire positions.** Wires start about 15px right and 17px below their port when the page has a margin.
 - [ ] **Cover real `leader-line` drawing.** jsdom has no SVG geometry, so the tests use a stub (`tests/leaderLineMock.js`) that only proves a line is created. Check it in a real browser with `canvas.render.internalRender = false`.
 
@@ -21,13 +22,9 @@ node scripts/dtsCatalog.js Tone node_modules/tone/build/esm/index.d.ts > stories
 node scripts/dtsCatalog.js dom --global CanvasRenderingContext2D,CanvasGradient,CanvasPattern,ImageData,TextMetrics,Path2D > src/nodes/catalogs/dom.json
 ```
 
-- [ ] **Type values directly on a parameter.** Every argument needs its own `SourceNumber` / `SourceString` node today.
-- [ ] **Edit options objects.** `new Synth(options)` works only with the defaults, there is no node that builds an object or an array. `Sequence`, `Part` and `Sampler` need this.
-- [ ] **Search in the class dropdown.** `new` lists every constructor of every library.
-- [ ] **Show port names on the node.** They only show on hover.
 - [ ] **Reject wires between incompatible types.** Types only drive the dropdowns.
-- [ ] **Not covered by the extractor or `call`:** static methods, more than one value for `...rest` parameters, and return values of callbacks.
-- [ ] **Export library nodes properly.** `toJSON` still writes node code as strings, and `Operation` still uses `eval`.
+- [ ] **Not covered by the extractor or `call`:** static methods and return values of callbacks.
+- [ ] **Export library nodes properly.** `toJSON` still writes node code as strings.
 
 ### Lower priority
 
