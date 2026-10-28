@@ -33,3 +33,4 @@ export { Base };
 export declare function load(url: string): Promise<Synth>;
 export declare const shared: Synth;
 export declare function shape(wave: 'sine' | 'square', at: Time | Synth, loop: boolean, notes: string[], other: any): void;
+export declare function wave(options: { type: 'sine', phase: number } | { type: 'pulse', width: number, onstop: Partial<() => void> }): void;

@@ -34,6 +34,9 @@ function createCatalog (name, { entry, globals = [] }) {
   const queue = [];
   const seen = new Set();
   const names = new Map();
+  // options objects, referred to by index because many parameters share them
+  const fields = [];
+  const fieldIndexes = new Map();
 
   const resolve = symbol =>
     symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
@@ -85,9 +88,44 @@ function createCatalog (name, { entry, globals = [] }) {
     return !!target && target.isClassOrInterface() && !checker.isArrayType(type) && !checker.isTupleType(type);
   }
 
+  // plain data such as `{ volume: number }`, not an instance with methods
+  function isOptions (type) {
+    const symbol = type.getSymbol();
+    if (!(type.flags & TypeFlags.Object) || symbol && symbol.flags & SymbolFlags.Class) return false;
+    if (isReferenceToClass(type) && type.target.symbol.flags & SymbolFlags.Class) return false;
+    if (checker.isArrayType(type) || checker.isTupleType(type) || type.getCallSignatures().length) return false;
+    const properties = checker.getPropertiesOfType(type);
+    return properties.length > 0 && !properties.some(property => property.flags & SymbolFlags.Method);
+  }
+
+  // what is left of a callback in types such as Partial<T>
+  const isEmpty = type => type.flags & TypeFlags.Object && !checker.isArrayType(type)
+    && !checker.getPropertiesOfType(type).length && !checker.getIndexInfosOfType(type).length;
+
+  // several alternatives, as in `Sine | Square`, are merged into one list
+  function fieldsIndex (types, location) {
+    const key = types.map(type => type.id).join();
+    if (!fieldIndexes.has(key)) {
+      // set before the fields are read, a type can contain itself
+      fieldIndexes.set(key, fields.length);
+      const list = [];
+      fields.push(list);
+      const byName = new Map();
+      for (const property of types.flatMap(type => checker.getPropertiesOfType(type))) {
+        const type = checker.getTypeOfSymbolAtLocation(property, location);
+        if (isHidden(property) || type.getCallSignatures().length || isEmpty(type)) continue;
+        byName.set(property.getName(), [...(byName.get(property.getName()) || []), type]);
+      }
+      for (const [fieldName, [type, ...others]] of byName) {
+        list.push({ name: fieldName, type: typeName(type), ...valueTypes([type, ...others], location) });
+      }
+    }
+    return fieldIndexes.get(key);
+  }
+
   // the kinds of value an editor has to offer, e.g. ['text', 'number'] for `string | number`
-  function valueTypes (type) {
-    const parts = type.isUnion() ? type.types : [type];
+  function valueTypes (type, location) {
+    const parts = [...new Set([].concat(type).flatMap(part => part.isUnion() ? part.types : [part]))];
     const types = parts.map(part => {
       if (part.flags & TypeFlags.StringLike) return 'text';
       if (part.flags & TypeFlags.NumberLike) return 'number';
@@ -99,6 +137,8 @@ function createCatalog (name, { entry, globals = [] }) {
     const order = ['text', 'number', 'boolean', 'list', 'object', 'unknown'];
     const value = { types: order.filter(name => types.includes(name)) };
     if (parts.length > 1 && parts.every(part => part.isStringLiteral())) value.options = parts.map(part => part.value);
+    const alternatives = location ? parts.filter(isOptions) : [];
+    if (alternatives.length) value.fields = fieldsIndex(alternatives, location);
     return value;
   }
 
@@ -119,7 +159,7 @@ function createCatalog (name, { entry, globals = [] }) {
     const declaration = symbol.valueDeclaration;
     const type = checker.getTypeOfSymbolAtLocation(symbol, declaration);
     const [callback] = type.getCallSignatures();
-    const param = { name: symbol.getName(), type: typeName(type, declaration.type), ...valueTypes(type) };
+    const param = { name: symbol.getName(), type: typeName(type, declaration.type), ...valueTypes(type, declaration) };
 
     if (declaration.questionToken || declaration.initializer) param.optional = true;
     if (declaration.dotDotDotToken) param.rest = true;
@@ -168,7 +208,7 @@ function createCatalog (name, { entry, globals = [] }) {
       const node = symbol.flags & SymbolFlags.GetAccessor
         ? symbol.declarations.find(ts.isGetAccessor).type
         : declaration.type;
-      Object.assign(member, { type: typeName(type, node, true) }, valueTypes(type));
+      Object.assign(member, { type: typeName(type, node, true) }, valueTypes(type, declaration));
       if (isGetter || isConst || ts.getCombinedModifierFlags(declaration) & ModifierFlags.Readonly) {
         member.readonly = true;
       }
@@ -236,7 +276,7 @@ function createCatalog (name, { entry, globals = [] }) {
     classes[className] = serializeClass(symbol, exported.has(symbol));
   }
 
-  return { name, classes };
+  return { name, classes, fields };
 }
 
 module.exports = createCatalog;

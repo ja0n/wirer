@@ -3,7 +3,7 @@ const path = require('path');
 const createCatalog = require('../scripts/dtsCatalog');
 
 describe('dtsCatalog', () => {
-  const { classes } = createCatalog('Sample', { entry: path.join(__dirname, 'fixtures/sample.d.ts') });
+  const { classes, fields } = createCatalog('Sample', { entry: path.join(__dirname, 'fixtures/sample.d.ts') });
   const labels = signatures => signatures.map(({ label }) => label);
 
   test('keeps overloads and tells apart those with the same parameter names', () => {
@@ -52,5 +52,18 @@ describe('dtsCatalog', () => {
     expect(params[0].options).toEqual(['sine', 'square']);
     expect(params[2].options).toBeUndefined();
     expect(returnTypes).toEqual([]);
+  });
+
+  test('lists the fields of an options object, but not of classes', () => {
+    const [options] = classes.Synth.constructors[0].params;
+    expect(fields[options.fields]).toEqual([{ name: 'volume', type: 'number', types: ['number'] }]);
+    const { params: [target] } = classes.Base.members.connect.signatures[0];
+    expect(target.fields).toBeUndefined();
+  });
+
+  test('merges the alternatives of an options object', () => {
+    const [options] = classes['*'].members.wave.signatures[0].params;
+    expect(fields[options.fields].map(({ name, options }) => [name, options]))
+      .toEqual([['type', ['sine', 'pulse']], ['phase', undefined], ['width', undefined]]);
   });
 });
