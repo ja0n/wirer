@@ -31,13 +31,24 @@ function fitsObject (wirer: Wirer, output: PortMeta, input: PortMeta) {
     : isAssignable(wirer, output.dataType, input.dataType);
 }
 
-function fits (wirer: Wirer, output: PortMeta, input: PortMeta) {
+// the classes behind a union or an interface are not known, those get the benefit of the doubt
+function mayFitObject (wirer: Wirer, output: PortMeta, input: PortMeta) {
+  const isKnown = (type: string) => isAssignable(wirer, type, type);
+  if (!isKnown(input.dataType)) return true;
+  // an object built from fields is never an instance
+  if (output.dataType === 'object') return false;
+  if (!isKnown(output.dataType)) return true;
+  // a value declared as the base class can still be the right one
+  return isAssignable(wirer, output.dataType, input.dataType) || isAssignable(wirer, input.dataType, output.dataType);
+}
+
+function fits (wirer: Wirer, output: PortMeta, input: PortMeta, checkObject = fitsObject) {
   if (!output.types || !input.types) return true;
   if (!output.types.length) return false;
   if ([...output.types, ...input.types].includes('unknown')) return true;
   const shared = output.types.filter(type => input.types.includes(type));
   return shared.some(type => type !== 'object')
-    || (shared.length > 0 && fitsObject(wirer, output, input));
+    || (shared.length > 0 && checkObject(wirer, output, input));
 }
 
 /** The first port that a wire coming from `from` can go to. */
@@ -47,6 +58,13 @@ export function findPort<T extends PortMeta> (wirer: Wirer, from: Port, ports: R
   return isOutput
     ? ports.in.find(port => fits(wirer, from, port))
     : ports.out.find(port => fits(wirer, port, from));
+}
+
+/** Whether a person can draw this wire, false only when the types clearly do not match. */
+export function canWire (wirer: Wirer, from: Port, to: Port) {
+  if (!from.canAttach(to)) return false;
+  const [output, input] = from.direction === 'out' ? [from, to] : [to, from];
+  return from.type === 'flow' || fits(wirer, output, input, mayFitObject);
 }
 
 const times = (length: number, metas: PortMeta[] = []) => Array.from({ length }, (_, index) => metas[index] ?? {});

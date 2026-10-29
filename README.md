@@ -68,6 +68,10 @@ An `Object` node suggests the fields of the parameter it is connected to. Indexe
 
 While a flow runs, its current node is outlined. An error is shown on the node that caused it, and `canvas.run()` still rejects with it. `canvas.listProblems()` returns those and the inputs that still need a value, the editor lists them in its toolbar. Hover a port to see its last value.
 
+### Wires and types
+
+While a wire is drawn, ports it cannot go to are faded and refuse it. Only types that clearly do not match are refused. Saved flows and wires made from code are not checked.
+
 ## Node Runner
 You can execute the flow `.json` file with the script below:
 ```

@@ -98,6 +98,11 @@
     }
   }
 
+  [data-blocked] {
+    opacity: 0.2;
+    cursor: not-allowed;
+  }
+
   .wirer-missing {
     color: var(--wirer-event);
     font-weight: 700;

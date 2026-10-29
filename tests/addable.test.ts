@@ -1,5 +1,5 @@
 import Wirer from '../src/Wirer';
-import { search } from '../src/addable';
+import { canWire, search } from '../src/addable';
 
 const object = (name, type) => ({ name, type, types: ['object'] });
 const number = (name) => ({ name, type: 'number', types: ['number'] });
@@ -71,6 +71,42 @@ describe('adding nodes', () => {
     expect(source.getPort('out', 0).connections).toHaveLength(1);
     expect(input.connections).toHaveLength(1);
     await settle();
+  });
+
+
+  test('only wires whose types clearly differ are refused', () => {
+    const { canvas, pick } = setup();
+    const add = id => canvas.add(pick(id), { x: 0, y: 0 });
+    const [text, value, synth, tune, tick] = ['SourceString', 'SourceNumber', 'new Fake.Synth(volume)', 'call Fake.* tune(synth)', 'call Fake.Clock tick()'].map(add);
+    const receives = (output, input) => canWire(canvas, input, output) && canWire(canvas, output, input);
+    const volume = synth.getPort('in', 0), clock = tick.getPort('in', 0), result = synth.getPort('out', 0);
+
+    expect([receives(value.getPort('out', 0), volume), receives(text.getPort('out', 0), volume)]).toEqual([true, false]);
+    expect([receives(result, tune.getPort('in', 1)), receives(result, clock)]).toEqual([true, false]);
+    expect(receives(canvas.nodes[0].getPort('flow_out', 0), clock)).toBe(false);
+
+    // a type the catalog does not describe
+    clock.dataType = 'Tickable';
+    expect(receives(result, clock)).toBe(true);
+  });
+
+  test('drawing a wire fades the ports it cannot go to and refuses them', () => {
+    const { canvas, pick } = setup();
+    const { render } = canvas;
+    const [text, synth, alert] = ['SourceString', 'new Fake.Synth(volume)', 'Alert'].map(id => canvas.add(pick(id), { x: 0, y: 0 }));
+    const [from, volume, message] = [text.getPort('out', 0), synth.getPort('in', 0), alert.getPort('in', 0)];
+    [from, volume, message].forEach(port => port.setupInstance(document.createElement('div')));
+    const faded = () => [from, volume, message].map(({ _el }) => _el.hasAttribute('data-blocked'));
+
+    render.startAttach(from._el);
+    expect(faded()).toEqual([false, true, false]);
+    render.endAttach(volume._el);
+    expect(faded()).toEqual([false, false, false]);
+    expect(volume.connections).toEqual([]);
+
+    render.startAttach(from._el);
+    render.endAttach(message._el);
+    expect(message.connections).toHaveLength(1);
   });
 
   test('module functions run without a library node', async () => {

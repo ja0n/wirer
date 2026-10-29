@@ -9,6 +9,7 @@ import { _p } from './utils/points';
 import { Offset, Position, TargetElement, TargetWrappers, Zoom } from './types';
 import type { ThemeStyles } from './react/themeStyles';
 import type Port from './Port';
+import { canWire } from './addable';
 import type { Addable } from './addable';
 import type { SearchItem } from './react/components/SearchList';
 
@@ -128,6 +129,7 @@ export default class Render {
     const wire = new Wire({ controlPoints, render: this });
     wire._inverted = port.wrapper.direction === 'in';
     this.setState('attaching');
+    this.blockPorts(port.wrapper);
     this._aux['wire'] = wire;
 
     if (this.internalRender) {
@@ -141,13 +143,23 @@ export default class Render {
       const { wire } = this._aux;
       this._aux['wire'] = null;
       wire.setTarget(port.wrapper);
-      const success = this.addWire(wire);
+      const [from] = wire.getPorts();
+      const success = canWire(this.config.wrapper, from, port.wrapper) && this.addWire(wire);
       console.debug('Adding Wire - success', success, wire);
 
       if (!success && this.internalRender) {
         // this.removeElement(wire._el);
       }
     }
+  }
+
+  /** Fades the ports that a wire from this one cannot go to. */
+  blockPorts (from?: Port) {
+    const { wrapper } = this.config;
+    // set on the elements, nodes do not render while a wire is drawn
+    wrapper.nodes.flatMap(node => Object.values(node._ports).flat()).forEach(port => {
+      port._el?.toggleAttribute('data-blocked', Boolean(from) && port !== from && !canWire(wrapper, from, port));
+    });
   }
 
   discardWire () {
@@ -201,6 +213,7 @@ export default class Render {
   }
 
   setState (state) {
+    if (this.isState('attaching')) this.blockPorts();
     return this._state = state;
   }
 
