@@ -69,8 +69,6 @@
     "identity-obj-proxy": "^3.0.0",
     "jest": "^27.5.1",
     "jest-css-modules": "^2.1.0",
-    "jest-environment-enzyme": "^7.1.2",
-    "jest-enzyme": "^7.1.2",
     "skeleton-loader": "^2.0.0",
     "source-map-loader": "^3.0.0",
     "style-loader": "^3.3.4",
