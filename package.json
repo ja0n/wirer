@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "types": "dist/types.d.ts",
   "scripts": {
-    "test": "jest --watchAll --coverage --config ./jest.config.js",
+    "test": "jest --watchAll --config ./jest.config.js",
     "start": "webpack --config webpack.config.js",
     "start:dev": "webpack serve --config webpack.config.js",
     "prestorybook": "npm run tailwind",
@@ -43,8 +43,7 @@
     "node-fetch": "^3.2.3",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
-    "react-uid": "^2.3.1",
-    "styled-components": "^5.3.0"
+    "react-uid": "^2.3.1"
   },
   "devDependencies": {
     "@babel/core": "^7.14.6",
@@ -59,7 +58,6 @@
     "@tailwindcss/cli": "^4.3.5",
     "@types/enzyme": "^3.10.8",
     "@types/jest": "^26.0.23",
-    "@types/styled-components": "^5.1.11",
     "@wojtekmaj/enzyme-adapter-react-17": "^0.6.7",
     "babel-loader": "^8.2.2",
     "babel-plugin-add-module-exports": "^1.0.4",
