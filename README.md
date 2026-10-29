@@ -62,7 +62,7 @@ Variables are declared in the editor's right panel, or on their own with `<Varia
 
 ### Lists, objects and loops
 
-An `Object` node suggests the fields of the parameter it is connected to. Indexes start at 0, on lists and in loops. Loops run what is connected to `each time` for every pass and wait for it to finish, then continue on `done`.
+An `Object` node suggests the fields of the parameter it is connected to. Indexes start at 0, on lists and in loops. Loops run what is connected to `each time` for every pass and wait for it to finish, then continue on `done`. A pass ends where its flow ends, so to skip the rest of one, leave a branch of an `If` unconnected. `break loop` leaves the loop and continues on `done`.
 
 ### Problems
 

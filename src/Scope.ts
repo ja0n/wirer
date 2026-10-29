@@ -5,6 +5,8 @@ export default class Scope {
   root: Scope;
   parent?: Scope;
   cancelled = false;
+  /** Set by a `break` node to leave the loop, undefined outside of a loop body. */
+  ended?: boolean;
   /** Changed variables by id, only used on the root so callbacks share them. */
   variables = new Map<string, any>();
   private outputs = new Map<Node, any[]>();

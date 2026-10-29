@@ -18,8 +18,10 @@ async function runLoop (node: Node, context: Context, next: (index: number) => a
 
     if (body) {
       const scope = new Scope(context.scope);
+      scope.ended = false;
       outputs.forEach((value, id) => scope.set(node, id, value));
       await node.wirer.runFrom(node.wirer.getNode(body.nodeId), { ...context, scope });
+      if (scope.ended) break;
     }
     // a long loop would freeze the page, stop button included
     if (Date.now() - paused > FRAME) {
@@ -79,6 +81,17 @@ const nodeMap: Record<string, NodeConfig> = {
       if (!list?.[Symbol.iterator]) throw new Error('No list reached "list".');
       const items = [...list];
       return runLoop(this, context, index => index < items.length && [items[index], index]);
+    }
+  },
+  'break': {
+    id: 'break',
+    fill: 'var(--wirer-statement)',
+    ports: { data_in: 0, data_out: 0, flow_in: 1, flow_out: 0 },
+    title: 'break loop',
+    group: 'Loops',
+    behavior (findById, { scope }: Context) {
+      if (scope.ended === undefined) throw new Error('Connect this to "each time" of a loop, there is no loop to leave here.');
+      scope.ended = true;
     }
   },
 };

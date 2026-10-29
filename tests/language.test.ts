@@ -170,4 +170,32 @@ describe('language nodes', () => {
     canvas.reset();
     await run;
   });
+
+  test('break leaves only the loop it is in, and does not run after it', async () => {
+    const { canvas, call, add, wire, flow, start, calls } = setup();
+    const [outer, inner, check, is, leave, note, done] = [
+      add('repeat', { args: { times: 2 } }), add('repeat', { args: { times: 5 } }), add('If'), add('Operation', { op: '==', args: { b: 2 } }),
+      add('break'), call('record(value)'), call('record(value)', { value: 'done' }),
+    ];
+    flow(start, 0, outer);
+    flow(outer, 0, inner);
+    flow(outer, 1, done);
+    flow(inner, 0, check);
+    wire(inner, 0, is, 0);
+    wire(is, 0, check, 0);
+    flow(check, 0, leave);
+    flow(check, 1, note);
+    wire(inner, 0, note, 1);
+    await canvas.run();
+    expect(calls.flat()).toEqual([0, 1, 0, 1, 'done']);
+  });
+
+  test('break outside of a loop is an error', async () => {
+    const { canvas, add, flow, start } = setup();
+    const [loop, leave] = [add('repeat', { args: { times: 1 } }), add('break')];
+    flow(start, 0, loop);
+    flow(loop, 1, leave);
+    await expect(canvas.run()).rejects.toThrow('no loop to leave');
+    expect(leave.error).toContain('no loop to leave');
+  });
 });
