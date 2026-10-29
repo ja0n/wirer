@@ -1,0 +1,113 @@
+[
+  {
+    "refNode": "start",
+    "inputs": {},
+    "id": "1",
+    "x": 20,
+    "y": 20,
+    "ports": {
+      "in": [],
+      "out": [],
+      "flow_in": [
+        []
+      ],
+      "flow_out": [
+        [
+          {
+            "nodeId": "4",
+            "id": 0
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "refNode": "readQuestion",
+    "inputs": {
+      "args": {
+        "message": "What's your name? "
+      }
+    },
+    "id": "2",
+    "x": 20,
+    "y": 160,
+    "ports": {
+      "in": [
+        []
+      ],
+      "out": [
+        [
+          {
+            "nodeId": "3",
+            "id": 1
+          }
+        ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+    }
+  },
+  {
+    "refNode": "Operation",
+    "inputs": {
+      "op": "+",
+      "args": {
+        "a": "Hello, "
+      }
+    },
+    "id": "3",
+    "x": 360,
+    "y": 160,
+    "ports": {
+      "in": [
+        [],
+        [
+          {
+            "nodeId": "2",
+            "id": 0
+          }
+        ]
+      ],
+      "out": [
+        [
+          {
+            "nodeId": "4",
+            "id": 1
+          }
+        ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+    }
+  },
+  {
+    "refNode": "console",
+    "inputs": {},
+    "id": "4",
+    "x": 620,
+    "y": 20,
+    "ports": {
+      "in": [
+        [],
+        [
+          {
+            "nodeId": "3",
+            "id": 0
+          }
+        ]
+      ],
+      "out": [],
+      "flow_in": [
+        [
+          {
+            "nodeId": "1",
+            "id": 0
+          }
+        ]
+      ],
+      "flow_out": [
+        []
+      ]
+    }
+  }
+]

@@ -76,11 +76,8 @@ While a wire is drawn, ports it cannot go to are faded and refuse it. Only types
 You can execute the flow `.json` file with the script below:
 ```
 > node scripts/run-flow.js ./stories/flows/ask-name.json
-Start node found: <10, start>
-Step 1 <10, start>
-Next Step from port 0: <18, console>
-Step 2 <18, console>
-What's your name?
+What's your name? Ana
+Hello, Ana
 ```
 
 ## Features

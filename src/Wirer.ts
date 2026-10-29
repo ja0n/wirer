@@ -8,7 +8,7 @@ import BaseWire from './BaseWire';
 import standardNodes from './nodes/standard';
 import libraryNodes, { Catalog, Library } from './nodes/library';
 import domCatalog from './nodes/catalogs/dom.json';
-// import nodeJsNodes from './nodes/nodejs';
+import ioNodes from './nodes/io';
 import behaviorRunner, { runFrom } from './behaviorRunner';
 import Scope from './Scope';
 import { toJSON } from './jsonLoader';
@@ -415,10 +415,9 @@ export default class Wirer {
   }
 }
 
-// TODO: load nodejs nodes dinamically
 Wirer._refNodes = {
    ...standardNodes,
-  //  ...nodeJsNodes,
+   ...ioNodes,
    ...collectionNodes,
    ...operationNodes,
    ...loopNodes,
