@@ -1,7 +1,7 @@
 import React from 'react';
 import NodeModel from '../../Node';
 import PortModel from '../../Port';
-import { getShownType } from '../../values';
+import { formatValue, getShownType } from '../../values';
 import { WirerContext } from './Container';
 import PortShape from './PortShape';
 
@@ -18,14 +18,24 @@ const PortList = ({ node, type, direction }: Props) => {
   );
 };
 
+/** What the port is, and what last came out of it or, for an input, of the output it is wired to. */
+function describePort (port: PortModel) {
+  const [connection] = port.direction === 'in' ? port.connections : [];
+  const source = connection ? port.node.wirer?.getNode(connection.nodeId)?.getPort('out', connection.id) : port;
+  const name = [port.label, port.dataType].filter(Boolean).join(': ');
+  return [name, port.type === 'data' && source?.last && `Last value: ${formatValue(source.last.value)}`].filter(Boolean).join('\n');
+}
+
 export const Port = ({ port }: { port: PortModel }) => {
   const { themeStyles } = React.useContext(WirerContext).render;
   const style = { ...(port.color && { '--wirer-port-color': port.color }), ...themeStyles.nodePortContainer };
-  const description = [port.label, port.dataType].filter(Boolean).join(': ');
+  // values change without a render, so they are read when the mouse gets there
+  const [, refresh] = React.useReducer((count: number) => count + 1, 0);
+  const description = describePort(port);
   const shown = getShownType(port);
 
   return (
-    <svg className={`wirer-port wirer-port-${port.type} wirer-type-${shown}`} style={style} viewBox="0 0 18 18">
+    <svg className={`wirer-port wirer-port-${port.type} wirer-type-${shown}`} style={style} viewBox="0 0 18 18" onMouseEnter={refresh}>
       {description && <title>{description}</title>}
       {/* the element changes with the type, and the port has to follow it */}
       <PortShape key={shown} type={shown} style={themeStyles.nodePortCircle} ref={ref => ref && port.setupInstance(ref)} />

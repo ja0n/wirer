@@ -2,6 +2,7 @@ import React from 'react';
 import Wirer from '../../Wirer';
 import Container from './Container';
 import Palette from './Palette';
+import ProblemList from './ProblemList';
 import QuickAdd from './QuickAdd';
 import VariablesPanel from './VariablesPanel';
 import { classNames } from '../../utils/dom';
@@ -32,6 +33,7 @@ const Editor = ({ onLoad, onStop, className, ...props }: Props) => {
         <button type="button" className="is-primary" disabled={!canvas} onClick={run}>Run</button>
         <button type="button" disabled={!canvas} onClick={stop}>Stop</button>
         <button type="button" aria-expanded={hasVariables} onClick={() => setVariables(!hasVariables)}>Variables</button>
+        {canvas && <ProblemList canvas={canvas} />}
       </div>
       <div className="wirer-workspace">
         {isAdding && canvas && <Palette canvas={canvas} />}

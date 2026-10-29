@@ -7,6 +7,7 @@ import NodeModel, { GuiConfig } from '../../Node'
 import PortModel from '../../Port';
 import { WirerContext } from './Container';
 import { classNames } from '../../utils/dom';
+import { getMissingInputs } from '../../problems';
 
 type Props = {
   wrapper: NodeModel;
@@ -72,11 +73,11 @@ const RowAdder = ({ node }: { node: NodeModel }) => {
   );
 };
 
-const InputCell = ({ port, onRemove }: { port: PortModel, onRemove?: () => void }) => (
+const InputCell = ({ port, isMissing, onRemove }: { port: PortModel, isMissing?: boolean, onRemove?: () => void }) => (
   <>
     <Port port={port} />
     {port.label && (
-      <span className={classNames('wirer-label', port.optional && 'is-optional')}>{port.label}</span>
+      <span className={classNames('wirer-label', port.optional && 'is-optional')}>{port.label}{isMissing && <span className="wirer-missing" title="Needs a value"> *</span>}</span>
     )}
     {!port.connections.length && <ArgField key={port.name} port={port} />}
     {onRemove && (
@@ -109,10 +110,13 @@ const Node = (props: Props) => {
   const headerFields = fields.filter(([, { header }]) => header);
   const { in: inputPorts, out, flow_in, flow_out } = wrapper._ports;
 
+  const missing = getMissingInputs(wrapper);
+  const message = wrapper.problem ?? wrapper.error;
+
   const left = [
     ...flow_in.map((port, index) => <InputCell key={`flow ${index}`} port={port} />),
     ...inputPorts.map((port, index) => (
-      <InputCell key={index} port={port} onRemove={wrapper.cfg.rows && (() => wrapper.removeRow(index))} />
+      <InputCell key={index} port={port} isMissing={missing.includes(port)} onRemove={wrapper.cfg.rows && (() => wrapper.removeRow(index))} />
     )),
     ...fields.filter(([, { header }]) => !header).map(([id, config]) => (
       <React.Fragment key={id}>
@@ -132,7 +136,7 @@ const Node = (props: Props) => {
   const rows = Array.from({ length: Math.max(left.length, right.length) }, (_, index) => index);
 
   return (
-    <article style={nodeStyle} className={classNames('wirer-node', isSelected && 'is-selected', wrapper.problem && 'has-error', className)}>
+    <article style={nodeStyle} className={classNames('wirer-node', isSelected && 'is-selected', message && 'has-error', className)}>
       <header style={headerStyle} className="wirer-node-header">
         <span className="wirer-node-title" style={themeStyles.nodeHeaderName}>{title}</span>
         {headerFields.map(([id, config]) => (
@@ -155,7 +159,7 @@ const Node = (props: Props) => {
         ))}
       </ul>
       {wrapper.cfg.rows && <RowAdder node={wrapper} />}
-      {wrapper.problem && <p className="wirer-error">{wrapper.problem}</p>}
+      {message && <p className="wirer-error">{message}</p>}
     </article>
   );
 };

@@ -9,11 +9,12 @@ const Pill = ({ wrapper, title, bgColor }: { wrapper: NodeModel, title: string, 
   const wirer = React.useContext(WirerContext);
   const isSelected = wirer.render.lastSelected === wrapper;
 
+  const message = wrapper.problem ?? wrapper.error;
+
   return (
     <article
-      className={classNames('wirer-pill', isSelected && 'is-selected', wrapper.problem && 'has-error')}
+      className={classNames('wirer-pill', isSelected && 'is-selected', message && 'has-error')}
       style={{ '--wirer-node-color': bgColor } as React.CSSProperties}
-      title={wrapper.problem}
     >
       <span>{title}</span>
       {wrapper.getPorts('out').map((port, index) => <Port key={index} port={port} />)}
@@ -23,6 +24,7 @@ const Pill = ({ wrapper, title, bgColor }: { wrapper: NodeModel, title: string, 
         aria-label={`Delete ${title}`}
         onClick={() => wirer.removeNode(wrapper, true)}
       >×</button>
+      {message && <p className="wirer-error">{message}</p>}
     </article>
   );
 };

@@ -64,6 +64,10 @@ Variables are declared in the editor's right panel, or on their own with `<Varia
 
 An `Object` node suggests the fields of the parameter it is connected to. Indexes start at 0, on lists and in loops. Loops run what is connected to `each time` for every pass and wait for it to finish, then continue on `done`.
 
+### Problems
+
+While a flow runs, its current node is outlined. An error is shown on the node that caused it, and `canvas.run()` still rejects with it. `canvas.listProblems()` returns those and the inputs that still need a value, the editor lists them in its toolbar. Hover a port to see its last value.
+
 ## Node Runner
 You can execute the flow `.json` file with the script below:
 ```

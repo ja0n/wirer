@@ -81,6 +81,28 @@
     box-shadow: 0 0 0 5px var(--wirer-event);
   }
 
+  [data-running] > foreignObject > .wirer-node,
+  [data-running] > foreignObject > .wirer-pill {
+    box-shadow: 0 0 0 5px var(--wirer-flow);
+    animation: wirer-running 0.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes wirer-running {
+    to { box-shadow: 0 0 0 5px #8FA3FF; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-running] > foreignObject > .wirer-node,
+    [data-running] > foreignObject > .wirer-pill {
+      animation: none;
+    }
+  }
+
+  .wirer-missing {
+    color: var(--wirer-event);
+    font-weight: 700;
+  }
+
   /* wraps to the node instead of stretching it */
   .wirer-error {
     box-sizing: border-box;
@@ -108,6 +130,18 @@
     border: 2px solid var(--wirer-ink);
     border-radius: 16px;
     font-weight: 700;
+  }
+
+  /* hangs below, a pill has no room for it */
+  .wirer-pill > .wirer-error {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    width: 220px;
+    min-width: 0;
+    border: 2px solid var(--wirer-ink);
+    border-radius: 12px;
+    font-weight: 400;
   }
 
   .wirer-pill > .wirer-port {
@@ -466,6 +500,56 @@
   .wirer-toolbar button:disabled {
     opacity: 0.5;
     cursor: default;
+  }
+
+  .wirer-problems {
+    position: relative;
+    margin-left: auto;
+  }
+
+  .wirer-toolbar .wirer-problems > button.has-problems {
+    background: var(--wirer-event);
+    color: #fff;
+  }
+
+  .wirer-problems ul {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 320px;
+    max-height: 320px;
+    margin: 6px 0 0;
+    padding: 6px 0;
+    overflow-y: auto;
+    background: var(--wirer-body);
+    border: 2px solid var(--wirer-ink);
+    border-radius: 14px;
+    list-style: none;
+  }
+
+  .wirer-problems li {
+    padding: 4px 12px;
+  }
+
+  .wirer-toolbar .wirer-problems li button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  .wirer-problems li:hover {
+    background: var(--wirer-bench);
+  }
+
+  .wirer-problems b {
+    display: block;
   }
 
   .wirer-workspace {
