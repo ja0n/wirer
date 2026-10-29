@@ -10,10 +10,8 @@ type Context = Record<any, any> & { scope: Scope };
 async function* steps (instance: Wirer, node: Node, context: Context) {
   const getNode = instance.getNode.bind(instance)
 
-  let step = 0;
   do {
     const refNode = instance.getNodeRef(node._refNode);
-    console.debug('Step', ++step, node.toString());
     // TODO(ja0n): merge { getNode, context } into one parameter structure
     const { root } = context.scope;
     let flowPort;
@@ -30,11 +28,6 @@ async function* steps (instance: Wirer, node: Node, context: Context) {
     }
     const nextNodeId = _get(node._ports, ['flow_out', flowPort, 'connections', 0, 'nodeId'], null);
     node = root.cancelled ? null : getNode(nextNodeId);
-    if (node) {
-      console.debug(`Next Step from port ${flowPort}: ${node}`);
-    } else {
-      console.debug('Final Step reached');
-    }
     yield node;
   } while (node);
 }
