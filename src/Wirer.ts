@@ -349,8 +349,7 @@ export default class Wirer {
   }
 
   toJSON () {
-    // FIXME: export both internal _refNodes and instance nodeRefs
-    return toJSON(this._objects, Wirer._refNodes, this.variables);
+    return toJSON(this._objects, this.variables);
   }
 
   /** Takes what toJSON returns, or only its list of nodes. */

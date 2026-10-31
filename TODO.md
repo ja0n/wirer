@@ -14,4 +14,3 @@ node scripts/dtsCatalog.js dom --global CanvasRenderingContext2D,CanvasGradient,
 ```
 
 - [ ] **Not covered by the extractor or `call`:** static methods and return values of callbacks.
-- [ ] **Export library nodes properly.** `toJSON` still writes node code as strings.

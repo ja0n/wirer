@@ -1,4 +1,5 @@
-export const toJSON = (nodes, nodeRefs, variables = []) => {
+/** Nodes are saved by name, the code they run comes from where they are registered. */
+export const toJSON = (nodes, variables = []) => {
   const fluxgram = nodes.map(node => {
     let object = {
       refNode: node._refNode,
@@ -10,21 +11,11 @@ export const toJSON = (nodes, nodeRefs, variables = []) => {
     };
 
     for (let type in node._ports) {
-      console.debug('to JSON - ', type, node._ports[type]);
       object.ports[type] = node._ports[type].map(port => [...port.connections]);
     }
 
     return object;
   });
 
-
-  let refNode = Object.entries(nodeRefs).map(
-    ([nodeId, node]) => ({
-      ...node,
-      behavior: node.behavior.toString(),
-    })
-  );
-
-  const string = JSON.stringify({ refNode, fluxgram, variables }, null, 2);
-  return JSON.parse(string);
-} 
+  return JSON.parse(JSON.stringify({ fluxgram, variables }));
+}

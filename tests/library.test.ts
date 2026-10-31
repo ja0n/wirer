@@ -196,4 +196,26 @@ describe('library nodes', () => {
     expect(loaded.render.getConnections()).toHaveLength(wires);
     expect(loaded.getNode(schedule._id).inputs).toEqual(schedule.inputs);
   });
+
+  test('saved flows name their nodes, without the code they run', async () => {
+    const double = { id: 'double', ports: { data_in: 1, data_out: 1, flow_in: 0, flow_out: 0 },
+      behavior: async function (getNode, context) { return [2 * await this.getInput(0, context)]; } };
+    const { canvas, start, add, wire, flow } = setup();
+    canvas.registerNode('double', double);
+    const [value, doubled, record] = [add('SourceNumber', { number: 4 }), add('double'), add('call', RECORD)];
+    wire(add('lib'), 0, record, 0);
+    wire(value, 0, doubled, 0);
+    wire(doubled, 0, record, 1);
+    flow(start, record);
+
+    const saved = JSON.stringify(canvas.toJSON());
+    expect(Object.keys(JSON.parse(saved))).toEqual(['fluxgram', 'variables']);
+    expect(saved).not.toMatch(/function|=>/);
+
+    const other = setup();
+    other.canvas.registerNode('double', double);
+    other.canvas.loadJSON(JSON.parse(saved));
+    await other.canvas.run();
+    expect(other.root.record).toHaveBeenCalledWith(8);
+  });
 });
