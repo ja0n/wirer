@@ -2,12 +2,6 @@
 
 Open items from the `fix/standalone-bundle` work (2026-12-24).
 
-- [ ] **Sort out the untracked files.**
-  - Type extraction experiments: `dtsParser.*`, `scripts/`, `ts-types-test.js`, and their empty outputs `classes.json` and `lib.dom.d.ts.js`
-  - Unused components: `DetailedNode.tsx`, `GridContainer.tsx`
-  - `tests/leader-line.test.js`: duplicate of the tracked `.tsx` test
-  - Not reviewed: `ask-name.json`, `bun.lockb`, `interface_proposal.jpeg`, `mandelbrot.py`, `plot.py`, `output.png`, `__pycache__/`
-- [ ] **Fix `npm test`.** It always collects coverage, which runs out of memory on Node 24 with Jest 27 for every test that loads `src/Wirer.ts`. `npx jest` works. Drop `--coverage` from the script or update Jest.
 - [ ] **Fix `leader-line` wire positions.** Wires start about 15px right and 17px below their port when the page has a margin.
 - [ ] **Cover real `leader-line` drawing.** jsdom has no SVG geometry, so the tests use a stub (`tests/leaderLineMock.js`) that only proves a line is created. Check it in a real browser with `canvas.render.internalRender = false`.
 
@@ -22,7 +16,3 @@ node scripts/dtsCatalog.js dom --global CanvasRenderingContext2D,CanvasGradient,
 
 - [ ] **Not covered by the extractor or `call`:** static methods and return values of callbacks.
 - [ ] **Export library nodes properly.** `toJSON` still writes node code as strings.
-
-### Lower priority
-
-- [ ] **Remove `styled-components`.** Only the untracked `GridContainer.tsx` still imports it.
