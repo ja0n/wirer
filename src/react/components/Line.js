@@ -2,13 +2,9 @@ import LeaderLine from 'leader-line';
 import React from 'react';
 import _get from 'lodash/get';
 
-function shimPointAnchor (point, padding) {
-  if (point instanceof Element) {
-    if (padding)
-      return LeaderLine.pointAnchor( point, padding )
-    return point;
-  }
-  return LeaderLine.pointAnchor( document.body, point );
+// a loose end is a position inside the canvas
+function toAnchor (point, canvas) {
+  return point instanceof Element ? point : LeaderLine.pointAnchor(canvas, point);
 }
 
 export default class Line extends React.Component {
@@ -39,15 +35,16 @@ export default class Line extends React.Component {
 
     if (this.line) {
       if (this.props.start != nextProps.start)
-        this.line.start = shimPointAnchor(nextProps.start);
+        this.line.start = toAnchor(nextProps.start, this.svg.ownerSVGElement);
 
       if (this.props.end != nextProps.end)
-        this.line.end = shimPointAnchor(nextProps.end);
+        this.line.end = toAnchor(nextProps.end, this.svg.ownerSVGElement);
 
       const options = _get(nextProps, 'options', {});
       options['size'] = nextProps.size || 4;
       this.line.setOptions(options);
       this.line.position();
+      this.alignToPage();
 
       if (nextProps.float)
         this.svg.parentNode.appendChild(this.svg);
@@ -57,8 +54,8 @@ export default class Line extends React.Component {
   }
 
   initLine ({ start, end, options }) {
-    const startPoint = shimPointAnchor(start);
-    const endPoint = shimPointAnchor(end);
+    const startPoint = toAnchor(start, this.svg.ownerSVGElement);
+    const endPoint = toAnchor(end, this.svg.ownerSVGElement);
 
     this.line = new LeaderLine({
       path: 'fluid',
@@ -73,9 +70,17 @@ export default class Line extends React.Component {
     const { svg } = this.line.getProps();
     svg.leaderLine = this.line;
     svg.removeAttribute('viewBox');
+    this.alignToPage();
 
     if (typeof(this.props.onLoad) === 'function')
       this.props.onLoad(this.line);
+  }
+
+  // leader-line draws in page coordinates, but its svg is inside the canvas
+  alignToPage () {
+    const { left, top } = this.svg.ownerSVGElement.getBoundingClientRect();
+    this.svg.setAttribute('x', -left - window.scrollX);
+    this.svg.setAttribute('y', -top - window.scrollY);
   }
 
   shouldInitLine (nextProps) {
