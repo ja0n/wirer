@@ -1,5 +1,6 @@
 import Node, { NodeConfig } from '../Node';
 import { describeVariable, isReadOnly, Variable } from '../variables';
+import { resumable } from '../resumable';
 
 const getVariable = (node: Node): Variable => node.wirer.getVariable(node.inputs.variable);
 
@@ -22,7 +23,7 @@ const nodeMap: Record<string, NodeConfig> = {
       if (variable) node.cfg.title = variable.name;
       node.setupPorts({ type: 'data', direction: 'out', length: 1 }, 0, [{ types, dataType }]);
     },
-    async behavior (findById, context) {
+    behavior: resumable(function* (this: Node, findById, context) {
       const { id, name, value, source } = requireVariable(this);
       const { scope } = context;
       if (!source) return [scope.root.variables.has(id) ? scope.root.variables.get(id) : value];
@@ -34,8 +35,8 @@ const nodeMap: Record<string, NodeConfig> = {
         const { from } = describeVariable(this.wirer, getVariable(this));
         throw new Error(`"${name}" was read before it had a value. It comes from ${from}, which has to run first.`);
       }
-      return [await node.getValue(findById, context, source.port)];
-    }
+      return [yield node.getValue(findById, context, source.port)];
+    })
   },
   'setVariable': {
     id: 'setVariable',
@@ -51,13 +52,13 @@ const nodeMap: Record<string, NodeConfig> = {
       node.setupPorts({ type: 'data', direction: 'in', length: 1 }, 0, [{ label: 'value', name: 'value', types }]);
       node.setupPorts({ type: 'data', direction: 'out', length: 1 }, 0, [{ label: 'result', types }]);
     },
-    async behavior (findById, { scope, ...context }) {
+    behavior: resumable(function* (this: Node, findById, { scope, ...context }) {
       const { id } = requireVariable(this);
-      const value = await this.getInput(0, { ...context, scope });
+      const value = yield this.getInput(0, { ...context, scope });
       scope.root.variables.set(id, value);
       scope.set(this, 0, value);
       return 0;
-    }
+    })
   },
 };
 

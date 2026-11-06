@@ -13,6 +13,7 @@ import { getParentSvg } from './utils/dom';
 import Wirer from './Wirer';
 import type { ValueType } from './values';
 import { blame } from './problems';
+import { resumable } from './resumable';
 
 export type NodeConfig = {
   id?: string;
@@ -102,6 +103,22 @@ const defaultConfig = {
   stroke: '#000000',
   gui: {},
 };
+
+const readValue = resumable(function* (this: Node, getNode, context, id?) {
+  // reading the result of a flow step must not run it again
+  if (!_isNil(id) && context?.scope && (this._ports.flow_in.length || context.scope.has(this, id))) {
+    return context.scope.get(this, id);
+  }
+
+  try {
+    const outputs = yield this.behavior(getNode, context);
+    if (_isNil(id)) return outputs;
+    this.remember(id, outputs[id]);
+    return outputs[id];
+  } catch (error) {
+    throw blame(error, this);
+  }
+});
 
 export default class Node {
   wirer: Wirer;
@@ -232,12 +249,16 @@ export default class Node {
   }
 
   async getPortValue (type = 'in', index = 0, connection = 0, context = {}) {
+    return this.readPort(type, index, connection, context);
+  }
+
+  private readPort (type: string, index: number, connection: number, context: Record<any, any>) {
     const portConn = this.getPort(type, index).connections[connection];
     const portNode = portConn && this.wirer.getNode(portConn.nodeId);
     const getNode = this.wirer.getNode.bind(this.wirer)
 
     if (portNode) {
-      return await portNode.getValue(getNode, context, portConn.id);
+      return portNode.getValue(getNode, context, portConn.id);
     }
 
     return null;
@@ -251,10 +272,10 @@ export default class Node {
     return this.getPort('in', index).connections.length > 0 || this.getArg(index) !== undefined;
   }
 
-  /** The connected value, or else the one typed on the port. */
-  async getInput (index: number, context = {}) {
+  /** The connected value, or else the one typed on the port. A promise only if something had to wait. */
+  getInput (index: number, context = {}) {
     return this.getPort('in', index).connections.length
-      ? this.getPortValue('in', index, 0, context)
+      ? this.readPort('in', index, 0, context)
       : this.getArg(index);
   }
 
@@ -291,20 +312,9 @@ export default class Node {
     });
   }
 
-  async getValue (getNode, context, id?) {
-    // reading the result of a flow step must not run it again
-    if (!_isNil(id) && context?.scope && (this._ports.flow_in.length || context.scope.has(this, id))) {
-      return context.scope.get(this, id);
-    }
-
-    try {
-      const outputs = await this.behavior(getNode, context);
-      if (_isNil(id)) return outputs;
-      this.remember(id, outputs[id]);
-      return outputs[id];
-    } catch (error) {
-      throw blame(error, this);
-    }
+  /** The outputs, or the one with the id. A promise only if something had to wait. */
+  getValue (getNode, context, id?) {
+    return readValue.call(this, getNode, context, id);
   }
 
   /** Keeps the value to show on the port. */

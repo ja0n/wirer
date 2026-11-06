@@ -1,4 +1,5 @@
-import { NodeConfig } from '../Node'
+import Node, { NodeConfig } from '../Node'
+import { resumable } from '../resumable';
 
 const nodes: Record<string, NodeConfig> = {
   'start': {
@@ -23,10 +24,10 @@ const nodes: Record<string, NodeConfig> = {
       const { value, ...inputs } = node.inputs;
       if (value !== undefined) node.inputs = { ...inputs, args: { ms: value, ...inputs.args } };
     },
-    async behavior (findById, context) {
-      const ms = await this.getInput(0, context);
+    behavior: resumable(function* (this: Node, findById, context) {
+      const ms = yield this.getInput(0, context);
       return new Promise(resolve => setTimeout(() => resolve(0), ms))
-    }
+    })
   },
   'SourceNumber': {
     id: 'SourceNumber',
@@ -78,13 +79,13 @@ const nodes: Record<string, NodeConfig> = {
     title: 'Alert',
     group: 'Flow',
     portMeta: { in: [{ label: 'message', name: 'message', types: ['unknown'] }] },
-    behavior: async function (findById, context) {
-      const value = await this.getInput(0, context);
+    behavior: resumable(function* (this: Node, findById, context) {
+      const value = yield this.getInput(0, context);
 
       alert(value);
 
       return 0;
-    }
+    })
   },
   'If': {
     id: 'If',
@@ -96,11 +97,24 @@ const nodes: Record<string, NodeConfig> = {
       in: [{ label: 'condition', name: 'condition', types: ['unknown'] }],
       flow_out: [{ label: 'true' }, { label: 'false' }],
     },
-    behavior: async function (findById, context) {
-      const value = await this.getInput(0, context);
+    behavior: resumable(function* (this: Node, findById, context) {
+      const value = yield this.getInput(0, context);
 
       return value ? 0 : 1;
-    }
+    })
+  },
+  'return': {
+    id: 'return',
+    fill: 'var(--wirer-statement)',
+    ports: { data_in: 1, data_out: 0, flow_in: 1, flow_out: 0 },
+    title: 'return',
+    group: 'Flow',
+    portMeta: { in: [{ label: 'value', name: 'value', types: ['unknown'], optional: true }] },
+    behavior: resumable(function* (this: Node, findById, context) {
+      const { callback } = context.scope;
+      if (!callback) throw new Error('Connect this to a callback of a library node, there is nothing to return to here.');
+      callback.returned = { value: yield this.getInput(0, context) };
+    })
   },
 }
 

@@ -1,7 +1,9 @@
 import Node, { NodeConfig, AttachData } from '../Node'
 import Port from '../Port';
-import Scope from '../Scope';
+import Scope, { Callback } from '../Scope';
+import { blame } from '../problems';
 import type Wirer from '../Wirer';
+import { isPromise, resumable } from '../resumable';
 
 type Param = {
   name: string;
@@ -9,6 +11,8 @@ type Param = {
   optional?: boolean;
   rest?: boolean;
   callback?: { name: string, type: string, types?: string[] }[];
+  /** What the callback gives back, `async` if the library also takes a promise. */
+  callbackReturns?: { types: string[], async?: boolean };
   types?: string[];
   options?: string[];
   /** Index in the catalog's list of options objects. */
@@ -121,6 +125,11 @@ function findProblem (node: Node, reference: string | undefined, isFound: boolea
     : `The library "${library}" is not registered. Register it, then load the flow again before saving.`;
 }
 
+function describeReturn ({ types }: Param['callbackReturns'] = { types: [] }) {
+  if (!types.length) return '';
+  return `: return ${types.includes('unknown') ? 'a value' : types.join(' or ')}`;
+}
+
 /** A callback becomes a flow output plus one data output per argument. */
 function setupSignature (node: Node, library: string, signature: Signature | undefined, returns?: string) {
   const { data_in, flow_out } = node.cfg.ports;
@@ -147,10 +156,10 @@ function setupSignature (node: Node, library: string, signature: Signature | und
     ...args,
   ]);
   node.setupPorts({ type: 'flow', direction: 'out', length: callbacks.length }, flow_out,
-    callbacks.map(({ name }) => ({ label: `on ${name}` })));
+    callbacks.map(({ name, callbackReturns }) => ({ label: `on ${name}${describeReturn(callbackReturns)}` })));
 }
 
-async function collectArgs (node: Node, signature: Signature, context: Context) {
+function* collectArgs (node: Node, signature: Signature, context: Context) {
   const { data_in, flow_out } = node.cfg.ports;
   const args = [];
   let input = data_in;
@@ -158,13 +167,13 @@ async function collectArgs (node: Node, signature: Signature, context: Context) 
   let output = 1;
   let used = 0;
 
-  for (const { callback, rest } of signature.params) {
+  for (const { name, callback, callbackReturns, rest } of signature.params) {
     const port = callback ? node._ports.flow_out[flow++] : node._ports.in[input];
     if (callback) {
-      args.push(createCallback(node, port, output, callback.length, context));
+      args.push(createCallback(node, port, output, { name, callback, callbackReturns }, context));
       output += callback.length;
     } else {
-      const value = await node.getInput(input, context);
+      const value = yield node.getInput(input, context);
       args.push(...rest && Array.isArray(value) ? value : [value]);
       if (node.hasValue(input)) used = args.length;
       input++;
@@ -176,25 +185,54 @@ async function collectArgs (node: Node, signature: Signature, context: Context) 
   return args.slice(0, used);
 }
 
-function createCallback (node: Node, port: Port, output: number, length: number, context: Context) {
+function createCallback (node: Node, port: Port, output: number, param: Pick<Param, 'name' | 'callback' | 'callbackReturns'>, context: Context) {
   const [connection] = port.connections;
   if (!connection) return undefined;
 
   return (...args: any[]) => {
-    const scope = new Scope(context.scope);
+    const { name, callback: { length }, callbackReturns: returns } = param;
+    const callback: Callback = { immediate: !!returns && !returns.async };
+    const scope = new Scope(context.scope, callback);
     for (let index = 0; index < length; index++) scope.set(node, output + index, args[index]);
-    node.wirer.runFrom(node.wirer.getNode(connection.nodeId), { ...context, scope }).catch(console.error);
+
+    const run = () => node.wirer.runFrom(node.wirer.getNode(connection.nodeId), { ...context, scope });
+    const getReturned = () => callback.returned?.value;
+    if (!returns) {
+      (async () => run())().catch(console.error);
+      return undefined;
+    }
+
+    const pending = run();
+    if (!isPromise(pending)) return getReturned();
+    // nothing says whether the library can wait for an unknown value, so it gets the chance to
+    if (returns.async || returns.types.includes('unknown')) return pending.then(getReturned);
+
+    // nobody is left to use what the rest of the callback does
+    pending.catch(() => {});
+    callback.returned = { value: undefined };
+    const error = blame(new Error(`"${name}" has to return right away, but a node in it waits, like delay does.`), node);
+    node.wirer.reportError(error);
+    throw error;
   };
 }
 
 const isModule = (type = '') => type.endsWith(`.${ROOT}`);
 
-async function getReceiver (node: Node, context: Context) {
+/** Static members are listed with the module's own, as `<class>.<member>`. */
+export const isStatic = (type: string, member: string) => isModule(type) && member.includes('.');
+
+function locate (type: string, receiver: any, member: string) {
+  if (!isStatic(type, member)) return { owner: receiver, key: member };
+  const [className, key] = member.split('.');
+  return { owner: receiver[className], key };
+}
+
+function* getReceiver (node: Node, context: Context) {
   if (isModule(node.inputs.type) && !node.hasValue(0)) {
     const { root } = node.wirer.getLibraries()[parseType(node.wirer, node.inputs.type).name];
     if (root) return root;
   }
-  const receiver = await node.getPortValue('in', 0, 0, context);
+  const receiver = yield node.getInput(0, context);
   if (receiver == null) {
     throw new Error(`Connect an object to the first input to use "${node.inputs.member}".`);
   }
@@ -298,17 +336,17 @@ const nodeMap: Record<string, NodeConfig> = {
         setupSignature(node, library, signature, `${library}.${returns}`);
       }
     },
-    async behavior (findById, context: Context) {
+    behavior: resumable(function* (this: Node, findById, context: Context) {
       const signature = listConstructors(this.wirer)[this.inputs.member];
       if (!signature) throw new Error(`"${this.inputs.member}" does not exist. Is its library registered?`);
 
-      return [await context.scope.instance(this, async () => {
+      return [yield context.scope.instance(this, resumable(function* (this: Node) {
         // callbacks outlive the step that built the object
-        const args = await collectArgs(this, signature, { ...context, scope: context.scope.root });
+        const args = yield* collectArgs(this, signature, { ...context, scope: context.scope.root });
         const { root } = this.wirer.getLibraries()[signature.library];
         return new root[signature.returns](...args);
-      })];
-    }
+      }).bind(this))];
+    })
   },
   'call': {
     id: 'call',
@@ -324,13 +362,14 @@ const nodeMap: Record<string, NodeConfig> = {
       const { returns } = signature;
       setupSignature(node, name, signature, returns === 'this' ? type : qualify(node.wirer, name, returns));
     },
-    async behavior (findById, context: Context) {
+    behavior: resumable(function* (this: Node, findById, context: Context) {
       const { member, signature } = getChoice(this);
-      const receiver = await getReceiver(this, context);
-      const args = await collectArgs(this, signature, context);
-      context.scope.set(this, 0, await receiver[member](...args));
+      const receiver = yield* getReceiver(this, context);
+      const args = yield* collectArgs(this, signature, context);
+      const { owner, key } = locate(this.inputs.type, receiver, member);
+      context.scope.set(this, 0, yield owner[key](...args));
       return 0;
-    }
+    })
   },
   'get': {
     id: 'get',
@@ -346,10 +385,11 @@ const nodeMap: Record<string, NodeConfig> = {
         { label: choice.member, dataType: qualify(node.wirer, name, choice.type), types: choice.types }
       ]);
     },
-    async behavior (findById, context: Context) {
+    behavior: resumable(function* (this: Node, findById, context: Context) {
       const { member } = getChoice(this);
-      return [(await getReceiver(this, context))[member]];
-    }
+      const { owner, key } = locate(this.inputs.type, yield* getReceiver(this, context), member);
+      return [owner[key]];
+    })
   },
   'set': {
     id: 'set',
@@ -365,12 +405,13 @@ const nodeMap: Record<string, NodeConfig> = {
         { label: 'value', name: 'value', dataType: choice.type, types: choice.types, options: choice.options, fields: fieldsRef(name, choice.fields) }
       ]);
     },
-    async behavior (findById, context: Context) {
+    behavior: resumable(function* (this: Node, findById, context: Context) {
       const { member } = getChoice(this);
-      const receiver = await getReceiver(this, context);
-      receiver[member] = await this.getInput(1, context);
+      const receiver = yield* getReceiver(this, context);
+      const { owner, key } = locate(this.inputs.type, receiver, member);
+      owner[key] = yield this.getInput(1, context);
       return 0;
-    }
+    })
   },
 };
 

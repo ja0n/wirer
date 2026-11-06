@@ -1,5 +1,6 @@
 import Node, { NodeConfig } from '../Node';
 import Scope from '../Scope';
+import { resumable } from '../resumable';
 
 type Context = Record<any, any> & { scope: Scope };
 
@@ -8,24 +9,24 @@ const LOOP_PORTS = { data_in: 1, data_out: 1, flow_in: 1, flow_out: 2 };
 const FLOW_LABELS = [{ label: 'each time' }, { label: 'done' }];
 
 /** Runs the first flow output until `next` returns nothing, and continues on the second. */
-async function runLoop (node: Node, context: Context, next: (index: number) => any) {
+function* runLoop (node: Node, context: Context, next: (index: number) => any) {
   const [body] = node.getPort('flow_out', 0).connections;
   let paused = Date.now();
 
   for (let index = 0; !context.scope.root.cancelled; index++) {
-    const outputs = await next(index);
+    const outputs = yield next(index);
     if (!outputs) break;
 
     if (body) {
       const scope = new Scope(context.scope);
       scope.ended = false;
       outputs.forEach((value, id) => scope.set(node, id, value));
-      await node.wirer.runFrom(node.wirer.getNode(body.nodeId), { ...context, scope });
-      if (scope.ended) break;
+      yield node.wirer.runFrom(node.wirer.getNode(body.nodeId), { ...context, scope });
+      if (scope.ended || scope.callback?.returned) break;
     }
     // a long loop would freeze the page, stop button included
-    if (Date.now() - paused > FRAME) {
-      await new Promise(resolve => setTimeout(resolve));
+    if (!context.scope.callback?.immediate && Date.now() - paused > FRAME) {
+      yield new Promise(resolve => setTimeout(resolve));
       paused = Date.now();
     }
   }
@@ -44,11 +45,11 @@ const nodeMap: Record<string, NodeConfig> = {
       out: [{ label: 'index', types: ['number'] }],
       flow_out: FLOW_LABELS,
     },
-    async behavior (this: Node, findById, context: Context) {
-      const times = Number(await this.getInput(0, context));
+    behavior: resumable(function* (this: Node, findById, context: Context) {
+      const times = Number(yield this.getInput(0, context));
       if (Number.isNaN(times)) throw new Error('"times" has to be a number.');
-      return runLoop(this, context, index => index < times && [index]);
-    }
+      return yield* runLoop(this, context, index => index < times && [index]);
+    })
   },
   'while': {
     id: 'while',
@@ -61,9 +62,10 @@ const nodeMap: Record<string, NodeConfig> = {
       out: [{ label: 'index', types: ['number'] }],
       flow_out: FLOW_LABELS,
     },
-    async behavior (this: Node, findById, context: Context) {
-      return runLoop(this, context, async index => await this.getInput(0, context) && [index]);
-    }
+    behavior: resumable(function* (this: Node, findById, context: Context) {
+      const node = this;
+      return yield* runLoop(this, context, resumable(function* (index) { return (yield node.getInput(0, context)) && [index]; }));
+    })
   },
   'forEach': {
     id: 'forEach',
@@ -76,12 +78,12 @@ const nodeMap: Record<string, NodeConfig> = {
       out: [{ label: 'item', types: ['unknown'] }, { label: 'index', types: ['number'] }],
       flow_out: FLOW_LABELS,
     },
-    async behavior (this: Node, findById, context: Context) {
-      const list = await this.getInput(0, context);
+    behavior: resumable(function* (this: Node, findById, context: Context) {
+      const list = yield this.getInput(0, context);
       if (!list?.[Symbol.iterator]) throw new Error('No list reached "list".');
       const items = [...list];
-      return runLoop(this, context, index => index < items.length && [items[index], index]);
-    }
+      return yield* runLoop(this, context, index => index < items.length && [items[index], index]);
+    })
   },
   'break': {
     id: 'break',

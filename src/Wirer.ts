@@ -9,7 +9,7 @@ import standardNodes from './nodes/standard';
 import libraryNodes, { Catalog, Library } from './nodes/library';
 import domCatalog from './nodes/catalogs/dom.json';
 import ioNodes from './nodes/io';
-import behaviorRunner, { runFrom } from './behaviorRunner';
+import { runFrom } from './behaviorRunner';
 import Scope from './Scope';
 import { toJSON } from './jsonLoader';
 import { Addable, findPort, listAddable, listVariables } from './addable';
@@ -399,14 +399,11 @@ export default class Wirer {
   async run (context?) {
     this.reset();
     this.scope = new Scope();
-    const runner = behaviorRunner(this, context, this.scope)
-    let result = await runner.next();
+    const start = _find(this._objects, { _refNode: 'start' });
+    if (!start) throw new Error('Start node not found');
 
-    while (!result.done) {
-      result = await runner.next();
-    }
-
-    return result.value;
+    await this.runFrom(start, { ...context, scope: this.scope });
+    return { context };
   }
 
   __compile () {

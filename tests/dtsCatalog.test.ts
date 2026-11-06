@@ -54,6 +54,21 @@ describe('dtsCatalog', () => {
     expect(returnTypes).toEqual([]);
   });
 
+  test('static members go to the "*" class after the module\'s own', () => {
+    const names = Object.keys(classes['*'].members);
+    expect(names[names.length - 1]).toBe('Synth.getDefaults');
+    expect(names).not.toContain('Synth.cache');
+    const [signature] = classes['*'].members['Synth.getDefaults'].signatures;
+    expect(signature).toMatchObject({ label: 'Synth.getDefaults()', returns: 'SynthOptions' });
+    expect(Object.keys(classes.SynthOptions.members)).toEqual(['volume', 'detune']);
+  });
+
+  test('says what a callback returns', () => {
+    const { params } = classes['*'].members.render.signatures[0];
+    expect(params.map(({ callbackReturns }) => callbackReturns))
+      .toEqual([{ types: [], async: true }, { types: ['number'], async: undefined }, undefined]);
+  });
+
   test('lists the fields of an options object, but not of classes', () => {
     const [options] = classes.Synth.constructors[0].params;
     expect(fields[options.fields]).toEqual([{ name: 'volume', type: 'number', types: ['number'] }]);

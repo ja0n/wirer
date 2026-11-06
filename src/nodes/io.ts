@@ -1,5 +1,6 @@
 import type Node from '../Node';
 import type { NodeConfig } from '../Node';
+import { resumable } from '../resumable';
 
 const ACTIONS = ['log', 'info', 'warn', 'error'];
 
@@ -30,12 +31,12 @@ const nodeMap: Record<string, NodeConfig> = {
       if (op === undefined && value === undefined) return;
       node.inputs = { ...inputs, args: { op: op || undefined, value: parseSaved(value), ...inputs.args } };
     },
-    async behavior (this: Node, findById, context) {
-      const op = await this.getInput(0, context) ?? 'log';
+    behavior: resumable(function* (this: Node, findById, context) {
+      const op = (yield this.getInput(0, context)) ?? 'log';
       if (!ACTIONS.includes(op)) throw new Error(`There is no action "${op}".`);
-      console[op](await this.getInput(1, context));
+      console[op](yield this.getInput(1, context));
       return 0;
-    }
+    })
   },
   'readQuestion': {
     id: 'readQuestion',
@@ -51,12 +52,12 @@ const nodeMap: Record<string, NodeConfig> = {
       const { message, ...inputs } = node.inputs;
       if (message !== undefined) node.inputs = { ...inputs, args: { message, ...inputs.args } };
     },
-    async behavior (this: Node, findById, context) {
-      const message = await this.getInput(0, context) ?? '';
+    behavior: resumable(function* (this: Node, findById, context) {
+      const message = (yield this.getInput(0, context)) ?? '';
       if (typeof prompt === 'function') return [prompt(message) ?? ''];
 
       // only exists in Node.js, bundlers must leave it alone
-      const { createInterface } = await import(/* webpackIgnore: true */ 'readline');
+      const { createInterface } = yield import(/* webpackIgnore: true */ 'readline');
       return new Promise(resolve => {
         const reader = createInterface({ input: process.stdin, output: process.stdout });
         let answer = '';
@@ -67,7 +68,7 @@ const nodeMap: Record<string, NodeConfig> = {
           reader.close();
         });
       });
-    }
+    })
   },
 };
 

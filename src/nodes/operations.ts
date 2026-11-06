@@ -1,4 +1,5 @@
 import Node, { NodeConfig } from '../Node';
+import { resumable } from '../resumable';
 
 type Operation = {
   title: 'compare' | 'math' | 'logic';
@@ -67,18 +68,18 @@ const nodeMap: Record<string, NodeConfig> = {
       node.setupPorts({ type: 'data', direction: 'in', length: ports.in.length }, 0, ports.in);
       node.setupPorts({ type: 'data', direction: 'out', length: 1 }, 0, ports.out);
     },
-    async behavior (this: Node, findById, context) {
+    behavior: resumable(function* (this: Node, findById, context) {
       const { op } = this.inputs;
       const operation = operations[op];
       if (!operation) throw new Error(`There is no operation "${op}".`);
 
-      const a = await this.getInput(0, context);
+      const a = yield this.getInput(0, context);
       // the second input may only be readable when the first one allows it
       if (op === 'and' && !a) return [false];
       if (op === 'or' && a) return [true];
-      const b = operation.apply.length > 1 ? await this.getInput(1, context) : undefined;
+      const b = operation.apply.length > 1 ? yield this.getInput(1, context) : undefined;
       return [operation.apply(a, b)];
-    }
+    })
   },
 };
 

@@ -64,6 +64,12 @@ Variables are declared in the editor's right panel, or on their own with `<Varia
 
 An `Object` node suggests the fields of the parameter it is connected to. Indexes start at 0, on lists and in loops. Loops run what is connected to `each time` for every pass and wait for it to finish, then continue on `done`. A pass ends where its flow ends, so to skip the rest of one, leave a branch of an `If` unconnected. `break loop` leaves the loop and continues on `done`.
 
+### Callbacks and static members
+
+A callback of a library function is a flow output of its node. When the library uses what the callback gives back, the output says so, as in `on mapping: return number`. End that flow with a `return` node. A value the library needs right away cannot come from a flow that waits, for example with `delay`.
+
+Static members are found by searching for their class, such as `Tone.ToneAudioBuffer.fromUrl`.
+
 ### Problems
 
 While a flow runs, its current node is outlined. An error is shown on the node that caused it, and `canvas.run()` still rejects with it. `canvas.listProblems()` returns those and the inputs that still need a value, the editor lists them in its toolbar. That includes nodes whose library is not registered: register it with `canvas.registerLibrary()` before loading the flow. Hover a port to see its last value.

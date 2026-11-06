@@ -2,7 +2,7 @@ import type Port from './Port';
 import type { PortMeta } from './Node';
 import type Wirer from './Wirer';
 import { describeVariable, isReadOnly } from './variables';
-import { getChoices, isAssignable, listConstructors, qualify, shortName, Signature, ROOT } from './nodes/library';
+import { getChoices, isAssignable, isStatic, listConstructors, qualify, shortName, Signature, ROOT } from './nodes/library';
 
 type Ports = Record<'in' | 'out' | 'flow_in' | 'flow_out', PortMeta[]>;
 
@@ -167,7 +167,7 @@ function listMembers (wirer: Wirer, type: string, inherited: boolean, searchOnly
         refNode: verb,
         inputs: { type, member: key },
         ports: { ...ports, in: [receiver, ...ports.in], flow_in: flow, flow_out: [...flow, ...ports.flow_out] },
-        searchOnly,
+        searchOnly: searchOnly || isStatic(type, member),
       };
     })
   );

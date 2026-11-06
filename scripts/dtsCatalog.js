@@ -60,11 +60,10 @@ function createCatalog (name, { entry, globals = [] }) {
     queue.push(symbol);
   }
 
-  function isHidden (symbol) {
+  function isHidden (symbol, hidden = ModifierFlags.Private | ModifierFlags.Protected | ModifierFlags.Static) {
     if (/^(_|#)/.test(symbol.getName())) return true;
     return (symbol.declarations || []).some(declaration =>
-      ts.getCombinedModifierFlags(declaration) &
-        (ModifierFlags.Private | ModifierFlags.Protected | ModifierFlags.Static));
+      ts.getCombinedModifierFlags(declaration) & hidden);
   }
 
   function typeName (type, node, reachable) {
@@ -142,6 +141,16 @@ function createCatalog (name, { entry, globals = [] }) {
     return value;
   }
 
+  // nothing when the caller has no use for a value
+  function callbackReturns (signature) {
+    const type = signature.getReturnType();
+    const parts = type.isUnion() ? type.types : [type];
+    const isPromise = part => /^Promise(Like)?$/.test(part.getSymbol()?.getName());
+    const { types } = valueTypes(parts.map(part => isPromise(part) ? checker.getTypeArguments(part)[0] : part));
+    const isAsync = parts.some(isPromise);
+    return types.length || isAsync ? { types, async: isAsync || undefined } : undefined;
+  }
+
   function returnTypes (type) {
     const symbol = type.getSymbol();
     const isPromise = symbol && symbol.getName() === 'Promise';
@@ -172,6 +181,7 @@ function createCatalog (name, { entry, globals = [] }) {
           types: valueTypes(argType).types,
         };
       });
+      param.callbackReturns = callbackReturns(callback);
     }
     return param;
   };
@@ -218,11 +228,15 @@ function createCatalog (name, { entry, globals = [] }) {
 
   function serializeClass (symbol, exported) {
     const type = checker.getDeclaredTypeOfSymbol(symbol);
-    const bases = checker.getBaseTypes(type).map(base => base.getSymbol()).filter(Boolean);
+    const baseTypes = checker.getBaseTypes(type);
+    const isNamed = base => base.getSymbol()?.flags & (SymbolFlags.Class | SymbolFlags.Interface);
+    const bases = baseTypes.filter(isNamed).map(base => base.getSymbol());
+    // types such as Omit<T, K> have no name to extend, so their members count as own
+    const unnamed = baseTypes.filter(base => !isNamed(base)).flatMap(base => checker.getPropertiesOfType(base));
     bases.forEach(enqueue);
 
     const result = { extends: bases.map(base => names.get(base) || base.getName()), members: {} };
-    for (const member of (symbol.members || new Map()).values()) {
+    for (const member of [...unnamed, ...(symbol.members || new Map()).values()]) {
       if (member.flags & (SymbolFlags.Property | SymbolFlags.Method | SymbolFlags.Accessor) && !isHidden(member)) {
         result.members[member.getName()] = serializeMember(member);
       }
@@ -236,6 +250,17 @@ function createCatalog (name, { entry, globals = [] }) {
       result.constructors = serializeSignatures(className, constructorType.getConstructSignatures(), () => className);
     }
     return result;
+  }
+
+  function serializeStatics (className, symbol) {
+    const statics = [...symbol.exports.values()].filter(member =>
+      member.flags & (SymbolFlags.Property | SymbolFlags.Method | SymbolFlags.Accessor)
+      && !(member.flags & SymbolFlags.Prototype)
+      && !isHidden(member, ModifierFlags.Private | ModifierFlags.Protected));
+    return Object.fromEntries(statics.map(member => {
+      const name = `${className}.${member.getName()}`;
+      return [name, serializeMember(member, name)];
+    }));
   }
 
   const exported = new Set();
@@ -257,6 +282,8 @@ function createCatalog (name, { entry, globals = [] }) {
         moduleMembers[exportName] = serializeMember(symbol, exportName);
       }
     }
+    // last, a new node starts with the first member
+    for (const symbol of exported) Object.assign(moduleMembers, serializeStatics(names.get(symbol), symbol));
     classes[ROOT] = { extends: [], members: moduleMembers };
   } else {
     for (const globalName of globals) {

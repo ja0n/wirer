@@ -1,11 +1,12 @@
 import Node, { NodeConfig } from '../Node';
 import { getFields } from './library';
+import { resumable } from '../resumable';
 
 /** Rows without a value are left out. */
-async function readRows (node: Node, context) {
+function* readRows (node: Node, context) {
   const entries: [string, any][] = [];
   for (const [index, name] of node.getRows().entries()) {
-    if (node.hasValue(index)) entries.push([name, await node.getInput(index, context)]);
+    if (node.hasValue(index)) entries.push([name, yield node.getInput(index, context)]);
   }
   return entries;
 }
@@ -33,9 +34,9 @@ const nodeMap: Record<string, NodeConfig> = {
       node.setupPorts({ type: 'data', direction: 'in', length: rows.length }, 0,
         rows.map((name, index) => ({ label: String(index), name, types: ['unknown'], optional: true })));
     },
-    async behavior (this: Node, findById, context) {
-      return [(await readRows(this, context)).map(([, value]) => value)];
-    }
+    behavior: resumable(function* (this: Node, findById, context) {
+      return [(yield* readRows(this, context)).map(([, value]) => value)];
+    })
   },
   'object': {
     id: 'object',
@@ -58,9 +59,9 @@ const nodeMap: Record<string, NodeConfig> = {
         return { label: name, name, types, dataType: type, options, fields: nested, optional: true };
       }));
     },
-    async behavior (this: Node, findById, context) {
-      return [Object.fromEntries(await readRows(this, context))];
-    }
+    behavior: resumable(function* (this: Node, findById, context) {
+      return [Object.fromEntries(yield* readRows(this, context))];
+    })
   },
   'getItem': {
     id: 'getItem',
@@ -75,11 +76,11 @@ const nodeMap: Record<string, NodeConfig> = {
       ],
       out: [{ label: 'item', types: ['unknown'] }],
     },
-    async behavior (this: Node, findById, context) {
-      const from = await this.getInput(0, context);
+    behavior: resumable(function* (this: Node, findById, context) {
+      const from = yield this.getInput(0, context);
       if (from == null) throw new Error('No list or object reached "from".');
-      return [from[await this.getInput(1, context)]];
-    }
+      return [from[yield this.getInput(1, context)]];
+    })
   },
 };
 
