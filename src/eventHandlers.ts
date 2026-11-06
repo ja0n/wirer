@@ -28,6 +28,9 @@ export function registerEvents (this: Render) {
   svg.addEventListener('drop', onDrop.bind(this));
   window.addEventListener('wheel', onMouseWheel.bind(this));
   document.addEventListener('keydown', onKeyDown.bind(this), false);
+  document.addEventListener('mousedown', event => {
+    this.isActive = (svg.closest('.wirer-editor') ?? svg.closest('.wirer') ?? svg).contains(event.target as Element);
+  }, true);
 
   return store;
 }
@@ -38,10 +41,17 @@ function onMouseDown (this: Render, event: MouseEvent) {
   // the right button opens menus
   if (event.button === 2) return null;
   normalizeEvent(event);
+  const { selection } = this;
   this.lastSelected = null;
 
   let target = event.target as TargetElement;
   const mouse = event;
+  const isAdding = event.shiftKey || event.ctrlKey || event.metaKey;
+
+  if (target.type === 'container' && event.shiftKey) {
+    startMarquee.call(this, event, selection);
+    return null;
+  }
 
   if (target.type === 'container') {
     this.dragging = target;
@@ -88,14 +98,19 @@ function onMouseDown (this: Render, event: MouseEvent) {
     const node = parentSvg;
     console.debug('Node selected:', node, 'Triggered by: ', target);
     const wrapper = node.wrapper;
-    this.lastSelected = wrapper;
+    if (isAdding && selection.includes(wrapper)) {
+      this.select(selection.filter(other => other !== wrapper));
+      return;
+    }
+    // a selected node takes the others along
+    this.select(isAdding || selection.includes(wrapper) ? [...selection.filter(other => other !== wrapper), wrapper] : [wrapper]);
     this.dragging = node;
     const SVGbox = wrapper._svg.getBoundingClientRect();
     const mouse = _p.divide(event, this.zoom);
     const offset = _p.subtract(mouse, [SVGbox.left, SVGbox.top]);
     this._aux.mouseDown = {
-      wrapper: _p.add(wrapper, 1),
-      barePos: _p.add(event, 1),
+      nodes: new Map(this.selection.map(node => [node, _p.cast(node)])),
+      barePos: _p.cast(event),
       mouse,
       x: offset.x - wrapper.x,
       y: offset.y - wrapper.y,
@@ -109,10 +124,32 @@ function onMouseDown (this: Render, event: MouseEvent) {
   }
 }
 
+function startMarquee (this: Render, event: MouseEvent, selection: Node[]) {
+  const from = this.toLocal(event);
+  const update = (event: MouseEvent) => {
+    this.marquee = { from, to: this.toLocal(event) };
+    const inside = this.getNodesInside(this.marquee);
+    this.select([...selection.filter(node => !inside.includes(node)), ...inside]);
+  };
+  this.select(selection);
+  // the mouse can be released outside of the canvas
+  window.addEventListener('mousemove', update);
+  window.addEventListener('mouseup', () => {
+    window.removeEventListener('mousemove', update);
+    this.marquee = null;
+    this.throttleUpdate();
+  }, { once: true });
+}
+
 function onMouseUp (this: Render, event: MouseEvent) {
   let target = event.target as TargetElement;
 
-  if (this.dragging?.type === 'node') this.config.wrapper.notify('flow');
+  if (this.dragging?.type === 'node') {
+    const node = this.dragging.wrapper as Node;
+    const { x, y } = this._aux.mouseDown.nodes.get(node);
+    if (node.x !== x || node.y !== y) this.config.wrapper.notify('flow');
+    else if (!event.shiftKey && !event.ctrlKey && !event.metaKey) this.select([node]);
+  }
   this.dragging = null;
 
   if (this.isState('attaching')) {
@@ -191,13 +228,9 @@ function onMouseMove (this: Render, event: MouseEvent) {
   }
 
   if (dragging && dragging.wrapper instanceof Node) {
-    const wrapper = dragging.wrapper;
-    const firstState = this._aux.mouseDown;
-    const mouse = _p.divide(event, this.zoom);
-    const dtMouse = _p.subtract(event, firstState.barePos);
-    const { x, y } = _p.add(firstState.wrapper, _p.divide(dtMouse, zoom));
-    wrapper.x = x;
-    wrapper.y = y;
+    const { nodes, barePos } = this._aux.mouseDown;
+    const distance = _p.divide(_p.subtract(event, barePos), zoom);
+    nodes.forEach((start, node) => Object.assign(node, _p.add(start, distance)));
 
     this.throttleUpdate();
     return true;
@@ -227,12 +260,21 @@ function onMouseWheel (this: Render, event: WheelEvent) {
   return false;
 }
 
-function onKeyDown (this: Render, event: KeyboardEvent) {
-  if ((event.target as Element).closest?.('input, select, textarea')) return;
+const isTyping = ({ target }: Event) => !!(target as Element).closest?.('input, select, textarea');
 
-  const { history } = this.config.wrapper;
+function onKeyDown (this: Render, event: KeyboardEvent) {
+  if (isTyping(event)) return;
+
+  const { wrapper } = this.config;
+  const { history } = wrapper;
   const key = event.key?.toLowerCase();
-  if ((event.ctrlKey || event.metaKey) && !event.altKey && ['z', 'y'].includes(key)) {
+  const isShortcut = (event.ctrlKey || event.metaKey) && !event.altKey;
+  if (isShortcut && this.isActive && key === 'a') {
+    event.preventDefault();
+    this.select([...wrapper.nodes]);
+    return;
+  }
+  if (isShortcut && ['z', 'y'].includes(key)) {
     // a wire or node held by the mouse could be gone afterwards
     if (history !== History.latest || this.dragging || this._aux.wire) return;
     event.preventDefault();
@@ -245,8 +287,8 @@ function onKeyDown (this: Render, event: KeyboardEvent) {
     console.debug('Keydown - deleting', this.lastSelected);
 
     // @TODO should remove from state (node, wire, port)
-    if (this.lastSelected instanceof Node) {
-      this.config.wrapper.removeNode(this.lastSelected, true);
+    if (this.selection.length) {
+      wrapper.removeNodes(this.selection);
       // avoid forceUpdate and renew wrapper.nodes array instead
       this.forceUpdate();
     }

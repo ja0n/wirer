@@ -62,7 +62,7 @@ class NodeContainer extends React.Component<Props> {
         gui={node.gui}
         inputs={node.inputs}
         ports={node._ports}
-        selected={this.context?.render.lastSelected === node}
+        selected={this.context?.render.selection.includes(node)}
         x={x}
         y={y}
         offset={offset}

@@ -2,6 +2,7 @@ import React from 'react';
 import _throttle from 'lodash/throttle';
 
 import BaseWire from './BaseWire';
+import Node from './Node';
 import Wirer from './Wirer';
 import Wire from './Wire';
 import { registerEvents } from './eventHandlers'
@@ -17,7 +18,7 @@ import type { SearchItem } from './react/components/SearchList';
 const defaultConfig = { width: 800, height: 600 };
 export type Config = typeof defaultConfig & { wrapper: Wirer };
 
-type MouseDownContext = Position & { offset?: Offset; wrapper?: Position; barePos?: Position; mouse?: Position; };
+type MouseDownContext = Position & { offset?: Offset; nodes?: Map<Node, Position>; barePos?: Position; mouse?: Position; };
 type TemporaryContext = { wire?: BaseWire; lastZoomTime?: number; mouseDown?: MouseDownContext; };
 
 /** Without `items` the picker offers nodes to add. The position is in pixels of the svg. */
@@ -44,7 +45,13 @@ export default class Render {
   gridColor?: string;
   backgroundColor?: string;
   config: Config;
-  lastSelected?: TargetWrappers;
+  /** Every selected node, the last one also being `lastSelected`. */
+  selection: Node[] = [];
+  private _lastSelected?: TargetWrappers;
+  /** The area being selected, in pixels of the svg. */
+  marquee?: { from: Position, to: Position };
+  /** Whether the last click was here, shortcuts depend on it. */
+  isActive = false;
   dragging?: TargetElement;
   _state: null | string;
   _wires: BaseWire[];
@@ -67,6 +74,31 @@ export default class Render {
     // this._p = _p;
 
     return this;
+  }
+
+  get lastSelected () {
+    return this._lastSelected;
+  }
+
+  /** Selects only this. */
+  set lastSelected (target: TargetWrappers | null) {
+    this._lastSelected = target;
+    this.selection = target instanceof Node ? [target] : [];
+  }
+
+  select (nodes: Node[]) {
+    this.lastSelected = nodes[nodes.length - 1] ?? null;
+    this.selection = nodes;
+    this.throttleUpdate();
+  }
+
+  /** The nodes that an area touches, in pixels of the svg. */
+  getNodesInside ({ from, to }: { from: Position, to: Position }) {
+    const [start, end] = [from, to].map(point => this.toCanvas(point));
+    const [left, right] = [start.x, end.x].sort((a, b) => a - b);
+    const [top, bottom] = [start.y, end.y].sort((a, b) => a - b);
+    return this.config.wrapper.nodes.filter(({ x, y, cfg }) =>
+      x < right && x + cfg.width > left && y < bottom && y + cfg.height > top);
   }
 
   get selectedWire() { 

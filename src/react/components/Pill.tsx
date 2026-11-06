@@ -7,7 +7,7 @@ import { Port } from './PortList';
 /** A node small enough to need no header: a name and its output. */
 const Pill = ({ wrapper, title, bgColor }: { wrapper: NodeModel, title: string, bgColor: string }) => {
   const wirer = React.useContext(WirerContext);
-  const isSelected = wirer.render.lastSelected === wrapper;
+  const isSelected = wirer.render.selection.includes(wrapper);
 
   const message = wrapper.problem ?? wrapper.error;
 

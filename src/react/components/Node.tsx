@@ -94,7 +94,7 @@ const Node = (props: Props) => {
   } = props;
   const wirer = React.useContext(WirerContext);
   const themeStyles = wirer.render.themeStyles;
-  const isSelected = wirer.render.lastSelected === wrapper;
+  const isSelected = wirer.render.selection.includes(wrapper);
   const headerStyle = {
     color: wrapper.cfg.color,
     ...themeStyles.nodeHeader,

@@ -65,8 +65,8 @@ export default class Wirer {
     for (let node of nodes) {
       // TODO: use uuid4
       // loaded nodes bring their own ids
-      while (node._id == null || (this.getNode(node._id) && this.getNode(node._id) !== node))
-        node._id = (this._uid++).toString();
+      if (node._id == null || (this.getNode(node._id) && this.getNode(node._id) !== node))
+        node._id = this.getFreeId();
       // this._objects = [...this._objects, node];
       node.wirer = this;
       this._objects.push(node);
@@ -76,6 +76,12 @@ export default class Wirer {
 
     if (this.render.react)
       this.render.react.forceUpdate();
+  }
+
+  private getFreeId () {
+    let id: string;
+    do id = (this._uid++).toString(); while (this.getNode(id));
+    return id;
   }
 
   addNode(node: Node) {
@@ -93,6 +99,8 @@ export default class Wirer {
 
     if (update) {
       const removed = this._objects.splice(index, 1)[0];
+      const { selection } = this.render;
+      if (selection.includes(node)) this.render.select(selection.filter(other => other !== node));
       this.variables.filter(({ source }) => source?.nodeId === node._id)
         .forEach(({ id }) => this.removeVariable(id));
       this.notify('flow');
@@ -113,6 +121,7 @@ export default class Wirer {
     this._objects = [];
     this._wires = [];
     this.variables = [];
+    this.render.lastSelected = null;
     this.notify('variables');
 
     if (start)
@@ -395,6 +404,25 @@ export default class Wirer {
       node.markChanged();
     });
 
+    this.placeNodes(data);
+    const order = data.map(({ id }) => String(id));
+    this._objects = [...this._objects].sort((a, b) => order.indexOf(String(a._id)) - order.indexOf(String(b._id)));
+    // names of outputs are read from nodes that may have been added after
+    this.nodes.filter(node => changed.includes(node) || node.inputs.variable).forEach(node => node.setup());
+    this.connectNodes(data);
+
+    const { lastSelected, selection } = this.render;
+    if (selection.length) this.render.select(selection.filter(node => this.nodes.includes(node)));
+    else if (!this.render._wires.includes(lastSelected as any)) this.render.lastSelected = null;
+    this.nodes.forEach(node => this.redrawPorts(node._id));
+    this.revision++;
+    this.notify('variables');
+    this.notify('flow');
+    // wires need mounted ports, which React may only do after this returns
+    setTimeout(() => this.render.forceUpdate());
+  }
+
+  private placeNodes (data: any[]) {
     for (let node of data) {
       const { refNode, inputs, x, y, id } = node;
       const existing = this.getNode(id);
@@ -404,26 +432,19 @@ export default class Wirer {
       instance.y = y;
       if (!existing) this.addNode(instance);
     }
-    const order = data.map(({ id }) => String(id));
-    this._objects = [...this._objects].sort((a, b) => order.indexOf(String(a._id)) - order.indexOf(String(b._id)));
-    // names of outputs are read from nodes that may have been added after
-    this.nodes.filter(node => changed.includes(node) || node.inputs.variable).forEach(node => node.setup());
+  }
 
-    // loop again to load wires
+  private connectNodes (data: any[]) {
     for (let node of data) {
       const instance = this.getNode(node.id);
       this.loadPorts(instance, node.ports.out, ['out', 'in']);
       this.loadPorts(instance, node.ports.flow_out, ['flow_out', 'flow_in']);
     }
+  }
 
-    const { lastSelected } = this.render;
-    if (![...this.nodes, ...this.render._wires].includes(lastSelected as any)) this.render.lastSelected = null;
-    this.nodes.forEach(node => this.redrawPorts(node._id));
-    this.revision++;
-    this.notify('variables');
-    this.notify('flow');
-    // wires need mounted ports, which React may only do after this returns
-    setTimeout(() => this.render.forceUpdate());
+  removeNodes (nodes: Node[]) {
+    [...nodes].forEach(node => this.removeNode(node, true));
+    this.render.select([]);
   }
 
   reload () {

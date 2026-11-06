@@ -26,6 +26,19 @@ export default class Container extends React.Component<Props> {
     onLoad: null,
   }
 
+  renderMarquee () {
+    const { from, to } = this.canvas.render.marquee ?? {};
+    return from && (
+      <rect
+        className="wirer-marquee"
+        x={Math.min(from.x, to.x)}
+        y={Math.min(from.y, to.y)}
+        width={Math.abs(from.x - to.x)}
+        height={Math.abs(from.y - to.y)}
+      />
+    );
+  }
+
   buildUp (ref) {
     if (!ref)
       return null;
@@ -82,6 +95,7 @@ export default class Container extends React.Component<Props> {
                     offset={canvas.render.offset}
                     zoom={canvas.render.zoom}
                   />
+                  {this.renderMarquee()}
                 </>
               )}
             </svg>

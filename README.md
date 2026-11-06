@@ -64,6 +64,10 @@ Variables are declared in the editor's right panel, or on their own with `<Varia
 
 An `Object` node suggests the fields of the parameter it is connected to. Indexes start at 0, on lists and in loops. Loops run what is connected to `each time` for every pass and wait for it to finish, then continue on `done`. A pass ends where its flow ends, so to skip the rest of one, leave a branch of an `If` unconnected. `break loop` leaves the loop and continues on `done`.
 
+### Selecting and copying
+
+Shift+click adds a node to the selection or takes it out, and Shift+drag on the canvas selects an area. Ctrl+A selects everything. Dragging and Delete act on all selected nodes. From code, use `canvas.render.select(nodes)`.
+
 ### Undo and redo
 
 Ctrl+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes, as do the editor's buttons, `canvas.history.undo()` and `canvas.history.redo()`. It covers nodes, wires, values and variables, but not moving or zooming the view. A running flow goes on. Loading a flow starts a new history.

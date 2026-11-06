@@ -49,6 +49,14 @@
     background-color: var(--wirer-bench);
   }
 
+  .wirer-marquee {
+    fill: var(--wirer-flow);
+    fill-opacity: 0.1;
+    stroke: var(--wirer-flow);
+    stroke-width: 2px;
+    pointer-events: none;
+  }
+
   /* larger than small nodes, so only what is inside takes the mouse */
   .wirer-node-html {
     min-width: 60px;
