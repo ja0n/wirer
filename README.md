@@ -66,7 +66,7 @@ An `Object` node suggests the fields of the parameter it is connected to. Indexe
 
 ### Problems
 
-While a flow runs, its current node is outlined. An error is shown on the node that caused it, and `canvas.run()` still rejects with it. `canvas.listProblems()` returns those and the inputs that still need a value, the editor lists them in its toolbar. Hover a port to see its last value.
+While a flow runs, its current node is outlined. An error is shown on the node that caused it, and `canvas.run()` still rejects with it. `canvas.listProblems()` returns those and the inputs that still need a value, the editor lists them in its toolbar. That includes nodes whose library is not registered: register it with `canvas.registerLibrary()` before loading the flow. Hover a port to see its last value.
 
 ### Wires and types
 

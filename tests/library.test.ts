@@ -218,4 +218,22 @@ describe('library nodes', () => {
     await other.canvas.run();
     expect(other.root.record).toHaveBeenCalledWith(8);
   });
+
+  test('nodes say when their library or member is missing', () => {
+    const { canvas, add } = setup();
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    add('call', RECORD);
+    add('new', { member: 'Fake.Synth(volume)' });
+    add('call');
+    expect(canvas.listProblems()).toEqual([]);
+
+    add('call', { type: 'Fake.Clock', member: 'gone()' });
+    add('call', { type: 'Other.Synth', member: 'play()' });
+    add('new', { member: 'Other.Synth()' });
+    add('lib', { library: 'Other' });
+    expect(canvas.listProblems().map(({ message }) => message)).toEqual([
+      expect.stringContaining('"Fake.Clock.gone()" does not exist'),
+      ...Array(3).fill(expect.stringContaining('"Other" is not registered')),
+    ]);
+  });
 });

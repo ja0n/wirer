@@ -111,6 +111,16 @@ function setDefaultInput (node: Node, id: string, options: string[]) {
   return node.inputs[id];
 }
 
+/** Written as `<library>.<name>`, only checked once the node says what it uses. */
+function findProblem (node: Node, reference: string | undefined, isFound: boolean) {
+  if (!reference || isFound) return undefined;
+  const [library] = reference.split('.');
+  // ports of an unknown member are not created, so their wires are only there after loading again
+  return node.wirer.getLibraries()[library]
+    ? `"${reference.replace(`.${ROOT}`, '')}" does not exist in the registered version of ${library}.`
+    : `The library "${library}" is not registered. Register it, then load the flow again before saving.`;
+}
+
 /** A callback becomes a flow output plus one data output per argument. */
 function setupSignature (node: Node, library: string, signature: Signature | undefined, returns?: string) {
   const { data_in, flow_out } = node.cfg.ports;
@@ -214,6 +224,8 @@ function setupMember (node: Node) {
   const { type } = node.inputs;
   const choices = getChoices(node.wirer, node._refNode, type);
   const options = Object.keys(choices);
+  const { member } = node.inputs;
+  node.problem = findProblem(node, member ? `${type}.${member}` : type, member ? member in choices : isAssignable(node.wirer, type, type));
   Object.assign(node.getPort('in', 0), {
     label: type ? shortName(type) : 'connect an object',
     types: ['object'],
@@ -239,6 +251,7 @@ const nodeMap: Record<string, NodeConfig> = {
       const libraries = Object.entries(node.wirer.getLibraries()).filter(([, { root }]) => root);
       const options = libraries.map(([name]) => name);
       const library = setDefaultInput(node, 'library', options);
+      node.problem = findProblem(node, library, options.includes(library));
       node.gui = { library: select('library', options, library ?? 'none registered') };
       node.setupPorts({ type: 'data', direction: 'out', length: 1 }, 0, [
         { label: library, dataType: library && `${library}.${ROOT}`, types: ['object'] }
@@ -278,6 +291,7 @@ const nodeMap: Record<string, NodeConfig> = {
       const constructors = listConstructors(node.wirer);
       const options = Object.keys(constructors);
       const signature = constructors[setDefaultInput(node, 'member', options)];
+      node.problem = findProblem(node, node.inputs.member, !!signature);
       node.gui = { member: select('class', options, signature && `${signature.library}.${signature.returns}`) };
       if (signature) {
         const { library, returns } = signature;
