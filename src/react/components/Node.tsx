@@ -119,7 +119,7 @@ const Node = (props: Props) => {
       <InputCell key={index} port={port} isMissing={missing.includes(port)} onRemove={wrapper.cfg.rows && (() => wrapper.removeRow(index))} />
     )),
     ...fields.filter(([, { header }]) => !header).map(([id, config]) => (
-      <React.Fragment key={id}>
+      <React.Fragment key={`${id} ${wrapper.revision}`}>
         {fields.length > 1 && <span className="wirer-label">{config.label}</span>}
         <Field id={id} config={config} value={inputs[id]} onChange={onChange} />
       </React.Fragment>

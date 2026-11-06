@@ -66,7 +66,7 @@ const ValueFields = ({ canvas, variable }: { canvas: Wirer, variable: Variable }
           </select>
         ) : (
           <input
-            key={type}
+            key={`${type} ${canvas.revision}`}
             {...fieldProps}
             type={type === 'number' ? 'number' : 'text'}
             step="any"

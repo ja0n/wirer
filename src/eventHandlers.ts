@@ -1,4 +1,5 @@
 import BaseWire from './BaseWire';
+import History from './History';
 import Node from './Node';
 import type Port from './Port';
 import Render from './Render';
@@ -111,6 +112,7 @@ function onMouseDown (this: Render, event: MouseEvent) {
 function onMouseUp (this: Render, event: MouseEvent) {
   let target = event.target as TargetElement;
 
+  if (this.dragging?.type === 'node') this.config.wrapper.notify('flow');
   this.dragging = null;
 
   if (this.isState('attaching')) {
@@ -227,6 +229,17 @@ function onMouseWheel (this: Render, event: WheelEvent) {
 
 function onKeyDown (this: Render, event: KeyboardEvent) {
   if ((event.target as Element).closest?.('input, select, textarea')) return;
+
+  const { history } = this.config.wrapper;
+  const key = event.key?.toLowerCase();
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && ['z', 'y'].includes(key)) {
+    // a wire or node held by the mouse could be gone afterwards
+    if (history !== History.latest || this.dragging || this._aux.wire) return;
+    event.preventDefault();
+    if (key === 'y' || event.shiftKey) history.redo();
+    else history.undo();
+    return;
+  }
 
   if (event.keyCode === 46 || event.code === 'Delete') {
     console.debug('Keydown - deleting', this.lastSelected);

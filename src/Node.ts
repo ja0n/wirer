@@ -139,6 +139,8 @@ export default class Node {
   minWidth?: number;
   gui: GuiConfig; // inputsConfig
   inputs: Record<string, any>;
+  /** Counts the times undo or redo changed its inputs, for fields that keep their own text. */
+  revision = 0;
   /** Why the node cannot run, shown on it. */
   problem?: string;
   /** What went wrong the last time it ran. */

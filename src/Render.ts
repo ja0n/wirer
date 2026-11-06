@@ -9,6 +9,7 @@ import { _p } from './utils/points';
 import { Offset, Position, TargetElement, TargetWrappers, Zoom } from './types';
 import type { ThemeStyles } from './react/themeStyles';
 import type Port from './Port';
+import History from './History';
 import { canWire } from './addable';
 import type { Addable } from './addable';
 import type { SearchItem } from './react/components/SearchList';
@@ -94,6 +95,7 @@ export default class Render {
     this.matchViewBox();
     this.setCanvasSize({ width, height });
     this.registerEvents();
+    this.config.wrapper.history = new History(this.config.wrapper);
   }
 
   matchViewBox() {

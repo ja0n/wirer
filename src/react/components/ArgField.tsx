@@ -58,7 +58,7 @@ const ArgField = ({ port }: { port: PortModel }) => {
       ) : (
         <input
           // a number field cannot show text, so switching types starts a new one
-          key={picked}
+          key={`${picked} ${node.revision}`}
           {...props}
           type={picked === 'number' ? 'number' : 'text'}
           step="any"

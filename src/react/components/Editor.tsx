@@ -12,6 +12,19 @@ type Props = React.ComponentProps<typeof Container> & {
   onStop?: (canvas: Wirer) => void;
 };
 
+const HistoryButtons = ({ canvas }: { canvas: Wirer }) => {
+  const [, update] = React.useReducer((count: number) => count + 1, 0);
+  React.useEffect(() => canvas.subscribe(update, 'history'), [canvas]);
+  const { history } = canvas;
+
+  return (
+    <>
+      <button type="button" title="Undo (Ctrl+Z)" disabled={!history.canUndo} onClick={() => history.undo()}>Undo</button>
+      <button type="button" title="Redo (Ctrl+Shift+Z)" disabled={!history.canRedo} onClick={() => history.redo()}>Redo</button>
+    </>
+  );
+};
+
 const Editor = ({ onLoad, onStop, className, ...props }: Props) => {
   const [canvas, setCanvas] = React.useState<Wirer>(null);
   const [isAdding, setAdding] = React.useState(true);
@@ -33,6 +46,7 @@ const Editor = ({ onLoad, onStop, className, ...props }: Props) => {
         <button type="button" className="is-primary" disabled={!canvas} onClick={run}>Run</button>
         <button type="button" disabled={!canvas} onClick={stop}>Stop</button>
         <button type="button" aria-expanded={hasVariables} onClick={() => setVariables(!hasVariables)}>Variables</button>
+        {canvas && <HistoryButtons canvas={canvas} />}
         {canvas && <ProblemList canvas={canvas} />}
       </div>
       <div className="wirer-workspace">

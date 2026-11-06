@@ -1,6 +1,7 @@
 import _get from 'lodash/get';
 import _isNil from 'lodash/isNil';
 import _find from 'lodash/find';
+import _cloneDeep from 'lodash/cloneDeep';
 
 import Node, { NodeConfig } from './Node';
 import Render from './Render';
@@ -11,6 +12,7 @@ import domCatalog from './nodes/catalogs/dom.json';
 import ioNodes from './nodes/io';
 import { runFrom } from './behaviorRunner';
 import Scope from './Scope';
+import History from './History';
 import { toJSON } from './jsonLoader';
 import { Addable, findPort, listAddable, listVariables } from './addable';
 import type { Variable } from './variables';
@@ -23,7 +25,7 @@ import type Port from './Port';
 import { Position } from './types';
 import { _p } from './utils/points';
 
-type Topic = 'variables' | 'flow';
+type Topic = 'variables' | 'flow' | 'history';
 type NodeRefs = Record<string, NodeConfig>;
 
 export default class Wirer {
@@ -33,7 +35,11 @@ export default class Wirer {
   libraries: Record<string, Library> = {};
   scope?: Scope;
   variables: Variable[] = [];
-  private listeners: Record<Topic, Set<() => void>> = { variables: new Set(), flow: new Set() };
+  /** Undo and redo, only once the canvas is on a page. */
+  history?: History;
+  /** Counts the times `restore` ran, for fields that keep their own text. */
+  revision = 0;
+  private listeners: Record<Topic, Set<() => void>> = { variables: new Set(), flow: new Set(), history: new Set() };
   _uid: number;
   _objects: Node[];
   _wires: BaseWire[];
@@ -185,7 +191,10 @@ export default class Wirer {
 
     // ports can only be measured once React has mounted them
     setTimeout(() => {
-      if (port?._el) Object.assign(node, _p.subtract(node, _p.divide(port, this.render.zoom)));
+      if (port?._el) {
+        Object.assign(node, _p.subtract(node, _p.divide(port, this.render.zoom)));
+        this.notify('flow');
+      }
       this.render.forceUpdate();
     });
     return node;
@@ -340,6 +349,7 @@ export default class Wirer {
             nodey._ports[from][index],
             nodey2._ports[to][conn.id],
           ];
+          if (cps[0].hasConnection(cps[1])) continue;
           if (!this.render.sealOrDiscard(...cps)) throw new Error('Ports are not compatible');
         } catch (error) {
           console.warn(`Failed to load connection from ${nodey} to node ${conn.nodeId}`, error);
@@ -354,19 +364,50 @@ export default class Wirer {
 
   /** Takes what toJSON returns, or only its list of nodes. */
   loadJSON (flow) {
-    const { fluxgram: data, variables = [] } = Array.isArray(flow) ? { fluxgram: flow } as any : flow;
     this.clearCanvas(false);
+    this.restore(Array.isArray(flow) ? { fluxgram: flow } : flow);
+    this.history?.clear();
+  }
+
+  /** Makes the canvas match the flow. Nodes in both are kept, so a run using them goes on. */
+  restore ({ fluxgram: data, variables = [] }: { fluxgram: any[], variables?: Variable[] }) {
+    const saved = new Map(data.map(node => [String(node.id), node]));
+    // old files have numbers as ids
+    const getSaved = (node: Node) => saved.get(String(node._id));
+    this.nodes.filter(node => getSaved(node)?.refNode !== node._refNode)
+      .forEach(node => this.removeNode(node, true));
     this.variables = variables.map(variable => ({ ...variable }));
 
+    // inputs decide the ports, so these nodes get their wires again
+    const changed = this.nodes.filter(node => JSON.stringify(node.inputs) !== JSON.stringify(getSaved(node).inputs));
+    const isSaved = (wire: BaseWire) => {
+      const [from, to] = wire.getPorts().sort((a, b) => b.direction.localeCompare(a.direction));
+      const { ports } = getSaved(from.node);
+      return ports[from.type === 'flow' ? 'flow_out' : 'out'][from.id]
+        ?.some(({ nodeId, id }) => nodeId === to.node._id && id === to.id);
+    };
+    [...this.render._wires]
+      .filter(wire => !isSaved(wire) || wire.getNodes().some(node => changed.includes(node)))
+      .forEach(wire => this.render.removeWire(wire));
+    changed.forEach(node => {
+      node.inputs = _cloneDeep(getSaved(node).inputs);
+      node.revision++;
+      node.markChanged();
+    });
+
     for (let node of data) {
-      const { refNode, inputs, x, y, value, id } = node;
-      const instance = this.createNode(refNode, { inputs });
+      const { refNode, inputs, x, y, id } = node;
+      const existing = this.getNode(id);
+      const instance = existing ?? this.createNode(refNode, { inputs });
       instance._id = id;
       instance.x = x;
       instance.y = y;
-      // instance.value = value;
-      this.addNode(instance);
+      if (!existing) this.addNode(instance);
     }
+    const order = data.map(({ id }) => String(id));
+    this._objects = [...this._objects].sort((a, b) => order.indexOf(String(a._id)) - order.indexOf(String(b._id)));
+    // names of outputs are read from nodes that may have been added after
+    this.nodes.filter(node => changed.includes(node) || node.inputs.variable).forEach(node => node.setup());
 
     // loop again to load wires
     for (let node of data) {
@@ -375,7 +416,12 @@ export default class Wirer {
       this.loadPorts(instance, node.ports.flow_out, ['flow_out', 'flow_in']);
     }
 
+    const { lastSelected } = this.render;
+    if (![...this.nodes, ...this.render._wires].includes(lastSelected as any)) this.render.lastSelected = null;
+    this.nodes.forEach(node => this.redrawPorts(node._id));
+    this.revision++;
     this.notify('variables');
+    this.notify('flow');
     // wires need mounted ports, which React may only do after this returns
     setTimeout(() => this.render.forceUpdate());
   }
