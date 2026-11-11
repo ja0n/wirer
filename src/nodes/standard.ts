@@ -107,12 +107,12 @@ const nodes: Record<string, NodeConfig> = {
     id: 'return',
     fill: 'var(--wirer-statement)',
     ports: { data_in: 1, data_out: 0, flow_in: 1, flow_out: 0 },
-    title: 'return',
+    title: 'return to callback',
     group: 'Flow',
     portMeta: { in: [{ label: 'value', name: 'value', types: ['unknown'], optional: true }] },
     behavior: resumable(function* (this: Node, findById, context) {
       const { callback } = context.scope;
-      if (!callback) throw new Error('Connect this to a callback of a library node, there is nothing to return to here.');
+      if (!callback || callback.isFunction) throw new Error('Connect this to a callback of a library node, there is nothing to return to here.');
       callback.returned = { value: yield this.getInput(0, context) };
     })
   },

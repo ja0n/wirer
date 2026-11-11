@@ -209,8 +209,8 @@ describe('library nodes', () => {
     flow(start, record);
 
     const saved = JSON.stringify(canvas.toJSON());
-    expect(Object.keys(JSON.parse(saved))).toEqual(['fluxgram', 'variables']);
-    expect(saved).not.toMatch(/function|=>/);
+    expect(Object.keys(JSON.parse(saved))).toEqual(['fluxgram', 'variables', 'functions']);
+    expect(saved).not.toMatch(/function\b|=>/);
 
     const other = setup();
     other.canvas.registerNode('double', double);

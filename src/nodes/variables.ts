@@ -1,6 +1,10 @@
 import Node, { NodeConfig } from '../Node';
+import type Scope from '../Scope';
 import { describeVariable, isReadOnly, Variable } from '../variables';
 import { resumable } from '../resumable';
+
+// a function's own variables start over on each call
+const getHolder = ({ wirer }: Node, scope: Scope, id: string) => wirer.ownsVariable(id) ? scope.frame : scope.root;
 
 const getVariable = (node: Node): Variable => node.wirer.getVariable(node.inputs.variable);
 
@@ -26,7 +30,10 @@ const nodeMap: Record<string, NodeConfig> = {
     behavior: resumable(function* (this: Node, findById, context) {
       const { id, name, value, source } = requireVariable(this);
       const { scope } = context;
-      if (!source) return [scope.root.variables.has(id) ? scope.root.variables.get(id) : value];
+      if (!source) {
+        const { variables } = getHolder(this, scope, id);
+        return [variables.has(id) ? variables.get(id) : value];
+      }
 
       const node = findById(source.nodeId);
       // results of a step and callback arguments only exist once it ran
@@ -55,7 +62,7 @@ const nodeMap: Record<string, NodeConfig> = {
     behavior: resumable(function* (this: Node, findById, { scope, ...context }) {
       const { id } = requireVariable(this);
       const value = yield this.getInput(0, { ...context, scope });
-      scope.root.variables.set(id, value);
+      getHolder(this, scope, id).variables.set(id, value);
       scope.set(this, 0, value);
       return 0;
     })

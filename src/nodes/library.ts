@@ -343,7 +343,7 @@ const nodeMap: Record<string, NodeConfig> = {
 
       return [yield context.scope.instance(this, resumable(function* (this: Node) {
         // callbacks outlive the step that built the object
-        const args = yield* collectArgs(this, signature, { ...context, scope: context.scope.root });
+        const args = yield* collectArgs(this, signature, { ...context, scope: context.scope.frame });
         const { root } = this.wirer.getLibraries()[signature.library];
         return new root[signature.returns](...args);
       }).bind(this))];

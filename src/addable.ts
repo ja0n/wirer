@@ -1,6 +1,7 @@
 import type Port from './Port';
 import type { PortMeta } from './Node';
 import type Wirer from './Wirer';
+import { CALL, ENTRY, RETURN } from './functions';
 import { describeVariable, isReadOnly } from './variables';
 import { getChoices, isAssignable, isStatic, listConstructors, qualify, shortName, Signature, ROOT } from './nodes/library';
 
@@ -22,7 +23,7 @@ export type Addable = {
 };
 
 // offered per member or per variable instead
-const HIDDEN_NODES = ['lib', 'new', 'call', 'get', 'set', 'getVariable', 'setVariable'];
+const HIDDEN_NODES = ['lib', 'new', 'call', 'get', 'set', 'getVariable', 'setVariable', CALL, ENTRY, RETURN];
 
 // an object built from fields is not an instance of any class
 function fitsObject (wirer: Wirer, output: PortMeta, input: PortMeta) {
@@ -106,7 +107,7 @@ function listNodes (wirer: Wirer): Addable[] {
 }
 
 export function listVariables (wirer: Wirer): Addable[] {
-  return wirer.variables.flatMap(variable => {
+  return wirer.getVisibleVariables().flatMap(variable => {
     const port = describeVariable(wirer, variable);
     const create = (verb: string, refNode: string, ports: Ports) => ({
       id: `${verb} variable ${variable.id}`,

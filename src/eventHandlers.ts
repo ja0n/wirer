@@ -279,7 +279,7 @@ function onKeyDown (this: Render, event: KeyboardEvent) {
   if (isTyping(event)) return;
 
   const { wrapper } = this.config;
-  const { history } = wrapper;
+  const { history } = wrapper.root;
   const key = event.key?.toLowerCase();
   const isShortcut = (event.ctrlKey || event.metaKey) && !event.altKey;
   if (isShortcut && this.isActive && key === 'a') {

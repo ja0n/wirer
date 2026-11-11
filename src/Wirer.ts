@@ -19,6 +19,8 @@ import { Addable, findPort, listAddable, listVariables } from './addable';
 import type { Variable } from './variables';
 import { getSource, listProblems } from './problems';
 import variableNodes from './nodes/variables';
+import functionNodes from './nodes/functions';
+import { CALL, ENTRY, FunctionDefinition, FunctionSettings, listCalled, Param, RETURN, SavedFunction } from './functions';
 import operationNodes from './nodes/operations';
 import collectionNodes from './nodes/collections';
 import loopNodes from './nodes/loops';
@@ -29,10 +31,21 @@ import { _p } from './utils/points';
 const topics = ['variables', 'flow', 'history', 'selection', 'zoom', 'run'] as const;
 type Topic = typeof topics[number];
 type NodeRefs = Record<string, NodeConfig>;
+type Flow = { fluxgram: any[], variables?: Variable[], functions?: SavedFunction[] };
+type FunctionChanges = Partial<Omit<FunctionSettings, 'inputs' | 'outputs'>> & { inputs?: Partial<Param>[], outputs?: Partial<Param>[] };
 
 const PASTE_OFFSET = 30;
 
 const createId = () => Math.random().toString(36).slice(2, 12);
+
+const createParams = (params: Partial<Param>[], name: string): Param[] =>
+  params.map(param => ({ id: createId(), types: ['unknown'], ...param, name: param.name?.trim() || name }));
+
+function getFreeName (name: string, taken: string[]) {
+  let free = name;
+  for (let count = 2; taken.includes(free); count++) free = `${name} ${count}`;
+  return free;
+}
 
 /** Renames the nodes that wires go to, and drops the wires to nodes without a name. */
 function keepConnections <T extends { fluxgram: any[] }> (flow: T, rename: (id: string) => string | undefined): T {
@@ -54,6 +67,10 @@ export default class Wirer {
   nodeRefs: NodeRefs;
   libraries: Record<string, Library> = {};
   scope?: Scope;
+  /** Set on the canvas of a function, what it shares is found there. */
+  parent?: Wirer;
+  /** Only on the main canvas. */
+  functions: FunctionDefinition[] = [];
   variables: Variable[] = [];
   /** Undo and redo, only once the canvas is on a page. */
   history?: History;
@@ -67,16 +84,31 @@ export default class Wirer {
   _wires: BaseWire[];
   render: Render;
 
-  constructor({ width, height } = { width: 800, height: 600 }) {
+  constructor({ width, height, parent }: { width?: number, height?: number, parent?: Wirer } = { width: 800, height: 600 }) {
+    this.parent = parent;
     this._uid = 0;
     this.nodeRefs = {};
     this._objects = [];
     this._wires = [];
 
     this.render = new Render({ width, height, wrapper: this });
-    this.clearCanvas();
+    this.clearCanvas(!parent);
 
     return this;
+  }
+
+  get root (): Wirer {
+    return this.parent ?? this;
+  }
+
+  /** The function this canvas belongs to. */
+  get definition () {
+    return this.parent?.functions.find(({ canvas }) => canvas === this);
+  }
+
+  /** This one, and those of the functions if this is the main one. */
+  getCanvases (): Wirer[] {
+    return [this, ...this.functions.map(({ canvas }) => canvas)];
   }
 
   get nodes() {
@@ -114,6 +146,8 @@ export default class Wirer {
     let index = this._objects.indexOf(node);
 
     if (index == -1) return;
+    // a function cannot run without it
+    if (update && node._refNode === ENTRY) return;
 
     for (let wire of [...node.wires]) {
       this.render.removeWire(wire);
@@ -143,6 +177,7 @@ export default class Wirer {
     this._objects = [];
     this._wires = [];
     this.variables = [];
+    this.functions = [];
     this.render.lastSelected = null;
     this.notify('variables');
 
@@ -166,7 +201,7 @@ export default class Wirer {
   }
 
   registerNode(name, cfg) {
-    this.nodeRefs[name] = Wirer._formatNodeRef(name, cfg);
+    this.root.nodeRefs[name] = Wirer._formatNodeRef(name, cfg);
   }
 
   static registerNode(name, cfg) {
@@ -177,7 +212,7 @@ export default class Wirer {
    * `root` is the imported module. Register before loading flows that use it.
    */
   registerLibrary (name: string, catalog: Catalog, root?: any) {
-    this.libraries[name] = { catalog, root };
+    this.root.libraries[name] = { catalog, root };
   }
 
   static registerLibrary (name: string, catalog: Catalog, root?: any) {
@@ -185,15 +220,15 @@ export default class Wirer {
   }
 
   getLibraries (): Record<string, Library> {
-    return { ...Wirer._libraries, ...this.libraries };
+    return { ...Wirer._libraries, ...this.root.libraries };
   }
 
   getNodeRefs (): NodeRefs {
-    return { ...Wirer._refNodes, ...this.nodeRefs };
+    return { ...Wirer._refNodes, ...this.root.nodeRefs };
   }
 
   getNodeRef (name) {
-    return this.nodeRefs[name] || Wirer._refNodes[name];
+    return this.root.nodeRefs[name] || Wirer._refNodes[name];
   }
 
   createNode(name, data?: NodeConfig) {
@@ -261,17 +296,19 @@ export default class Wirer {
 
   notify (topic: Topic) {
     this.listeners[topic].forEach(listener => listener());
+    if (topic === 'flow' || topic === 'variables') this.parent?.notify(topic);
   }
 
   /** What keeps the flow from running, or stopped it the last time. */
   listProblems () {
-    return listProblems(this);
+    return listProblems(this.root);
   }
 
   /** Shows the message on the node that caused the error. */
   reportError (error: Error) {
-    getSource(error)?.fail(error.message ?? String(error));
-    this.render.throttleUpdate();
+    const source = getSource(error);
+    source?.fail(error.message ?? String(error));
+    (source?.wirer ?? this).render.throttleUpdate();
   }
 
   /** Selects the node and moves it to the centre. */
@@ -281,22 +318,29 @@ export default class Wirer {
   }
 
   getVariable (id: string) {
-    return this.variables.find(variable => variable.id === id);
+    return this.getVisibleVariables().find(variable => variable.id === id);
+  }
+
+  /** Its own, and the shared ones of the main flow. Named outputs can only be read where their node is. */
+  getVisibleVariables (): Variable[] {
+    const shared = this.parent?.variables.filter(({ source }) => !source) ?? [];
+    return [...this.variables, ...shared];
+  }
+
+  ownsVariable (id: string) {
+    return this.variables.some(variable => variable.id === id);
   }
 
   getVariableNodes (id: string) {
-    return this.nodes.filter(({ inputs }) => inputs.variable === id);
+    return this.getCanvases().flatMap(({ nodes }) => nodes).filter(({ inputs }) => inputs.variable === id);
   }
 
   listVariables () {
     return listVariables(this);
   }
 
-  private getFreeName (name: string, id?: string) {
-    const isTaken = (name: string) => this.variables.some(variable => variable.name === name && variable.id !== id);
-    let free = name;
-    for (let count = 2; isTaken(free); count++) free = `${name} ${count}`;
-    return free;
+  private getFreeVariableName (name: string, id?: string) {
+    return getFreeName(name, this.getVisibleVariables().filter(variable => variable.id !== id).map(({ name }) => name));
   }
 
   private setVariables (variables: Variable[], changedId: string) {
@@ -309,20 +353,22 @@ export default class Wirer {
   addVariable ({ name = 'variable', ...data }: Partial<Variable> = {}) {
     // never reused, nodes of a deleted variable still hold its id
     const id = data.id ?? createId();
-    const variable: Variable = { ...data, id, name: this.getFreeName(name) };
+    const variable: Variable = { ...data, id, name: this.getFreeVariableName(name) };
     this.setVariables([...this.variables, variable], id);
     return variable;
   }
 
   updateVariable (id: string, changes: Partial<Omit<Variable, 'id'>>) {
+    if (this.parent && !this.ownsVariable(id)) return this.parent.updateVariable(id, changes);
     this.setVariables(this.variables.map(variable => {
       if (variable.id !== id) return variable;
-      const name = this.getFreeName(changes.name?.trim() || variable.name, id);
+      const name = this.getFreeVariableName(changes.name?.trim() || variable.name, id);
       return { ...variable, ...changes, name };
     }), id);
   }
 
   removeVariable (id: string) {
+    if (this.parent && !this.ownsVariable(id)) return this.parent.removeVariable(id);
     const { source } = this.getVariable(id) ?? {};
     this.setVariables(this.variables.filter(variable => variable.id !== id), id);
     this.redrawPorts(source?.nodeId);
@@ -352,6 +398,91 @@ export default class Wirer {
     const named = this.variables.filter(({ source }) => source?.nodeId === node._id);
     named.forEach(({ id }) => this.getVariableNodes(id).forEach(user => user.setup()));
     if (named.length) this.notify('variables');
+  }
+
+  getFunction (id: string): FunctionDefinition | undefined {
+    return this.root.functions.find(definition => definition.id === id);
+  }
+
+  /** The nodes that call it, on every canvas. */
+  getFunctionUses (id: string) {
+    return this.root.getCanvases().flatMap(({ nodes }) => nodes)
+      .filter(({ _refNode, inputs }) => _refNode === CALL && inputs.function === id);
+  }
+
+  private createFunction ({ id, name, isStep, inputs, outputs }: Omit<FunctionDefinition, 'canvas'>): FunctionDefinition {
+    const { width, height } = this.render.config;
+    return { id, name, isStep, inputs, outputs, canvas: new Wirer({ width, height, parent: this }) };
+  }
+
+  /** Updates the nodes that call these functions, and the halves inside them. */
+  private setFunctions (functions: FunctionDefinition[], changedIds: string[]) {
+    this.functions = functions;
+    const halves = functions.filter(({ id }) => changedIds.includes(id))
+      .flatMap(({ canvas }) => canvas.nodes.filter(({ _refNode }) => [ENTRY, RETURN].includes(_refNode)));
+    [...halves, ...changedIds.flatMap(id => this.getFunctionUses(id))].forEach(node => {
+      node.setup();
+      node.wirer.render.throttleUpdate();
+    });
+    this.notify('flow');
+  }
+
+  private getFreeFunctionName (name: string, id?: string) {
+    return getFreeName(name, this.functions.filter(definition => definition.id !== id).map(({ name }) => name));
+  }
+
+  /** Adds a function with its two halves, connected if it runs as a step. */
+  addFunction ({ name, isStep = true, inputs = [], outputs = [] }: FunctionChanges = {}): FunctionDefinition {
+    if (this.parent) return this.parent.addFunction({ name, isStep, inputs, outputs });
+    const definition = this.createFunction({
+      id: createId(),
+      name: this.getFreeFunctionName(name?.trim() || 'function'),
+      isStep,
+      inputs: createParams(inputs, 'input'),
+      outputs: createParams(outputs, 'output'),
+    });
+    this.setFunctions([...this.functions, definition], []);
+    const { canvas } = definition;
+    const [entry, end] = [canvas.createNode(ENTRY, { x: 30, y: 30 }), canvas.createNode(RETURN, { x: 400, y: 30 })];
+    canvas.addNodes([entry, end]);
+    if (isStep) canvas.render.sealOrDiscard(entry.getPort('flow_out', 0), end.getPort('flow_in', 0));
+    return definition;
+  }
+
+  /** Changes it everywhere. Inputs and outputs with the same id keep their wires. */
+  updateFunction (id: string, { inputs, outputs, ...changes }: FunctionChanges) {
+    if (this.parent) return this.parent.updateFunction(id, { inputs, outputs, ...changes });
+    this.setFunctions(this.functions.map(definition => definition.id !== id ? definition : {
+      ...definition,
+      ...changes,
+      name: this.getFreeFunctionName(changes.name?.trim() || definition.name, id),
+      inputs: inputs ? createParams(inputs, 'input') : definition.inputs,
+      outputs: outputs ? createParams(outputs, 'output') : definition.outputs,
+    }), [id]);
+  }
+
+  /** The nodes that call it stay, and say that it is gone. */
+  removeFunction (id: string) {
+    this.root.setFunctions(this.root.functions.filter(definition => definition.id !== id), [id]);
+  }
+
+  duplicateFunction (id: string): FunctionDefinition {
+    const [saved] = this.root.saveFunctions([this.getFunction(id)]);
+    const copy = { ...saved, id: createId(), name: this.root.getFreeFunctionName(saved.name) };
+    // a function that calls itself becomes one that calls itself
+    copy.fluxgram.forEach(({ inputs }) => { if (inputs.function === id) inputs.function = copy.id; });
+    this.root.loadFunctions([copy]);
+    return this.getFunction(copy.id);
+  }
+
+  private saveFunctions (functions: FunctionDefinition[]): SavedFunction[] {
+    return _cloneDeep(functions.map(({ canvas, ...settings }) => ({ ...settings, ...toJSON(canvas.nodes, canvas.variables) })));
+  }
+
+  private loadFunctions (saved: SavedFunction[]) {
+    // they can call each other, so all of them have to be known first
+    this.setFunctions([...this.functions, ...saved.map(settings => this.createFunction(settings))], []);
+    saved.forEach(({ id, fluxgram, variables }) => this.getFunction(id).canvas.restore({ fluxgram, variables }));
   }
 
   static createNode(name, data = {}) {
@@ -390,7 +521,8 @@ export default class Wirer {
   }
 
   toJSON () {
-    return toJSON(this._objects, this.variables);
+    const flow = toJSON(this._objects, this.variables);
+    return this.parent ? flow : { ...flow, functions: this.saveFunctions(this.functions) };
   }
 
   /** Takes what toJSON returns, or only its list of nodes. */
@@ -401,12 +533,15 @@ export default class Wirer {
   }
 
   /** Makes the canvas match the flow. Nodes in both are kept, so a run using them goes on. */
-  restore ({ fluxgram: data, variables = [] }: { fluxgram: any[], variables?: Variable[] }) {
+  restore ({ fluxgram: data, variables = [], functions = [] }: Flow) {
+    this.variables = variables.map(variable => ({ ...variable }));
+    if (!this.parent) this.restoreFunctions(functions);
     const saved = new Map(data.map(node => [String(node.id), node]));
     // old files have numbers as ids
     const getSaved = (node: Node) => saved.get(String(node._id));
     this.nodes.filter(node => getSaved(node)?.refNode !== node._refNode)
       .forEach(node => this.removeNode(node, true));
+    // removing a node also removes the names of its outputs
     this.variables = variables.map(variable => ({ ...variable }));
 
     // inputs decide the ports, so these nodes get their wires again
@@ -444,6 +579,17 @@ export default class Wirer {
     setTimeout(() => this.render.forceUpdate());
   }
 
+  private restoreFunctions (saved: SavedFunction[]) {
+    const existing = this.functions;
+    const functions = saved.map(({ fluxgram, variables, ...settings }) => {
+      const known = existing.find(({ id }) => id === settings.id);
+      return known ? { ...settings, canvas: known.canvas } : this.createFunction(settings);
+    });
+    const ids = [...existing, ...functions].map(({ id }) => id);
+    this.setFunctions(functions, [...new Set(ids)]);
+    saved.forEach(({ id, fluxgram, variables }) => this.getFunction(id).canvas.restore({ fluxgram, variables }));
+  }
+
   private placeNodes (data: any[]) {
     for (let node of data) {
       const { refNode, inputs, x, y, id } = node;
@@ -464,20 +610,30 @@ export default class Wirer {
     }
   }
 
-  /** A flow with only these nodes, the wires between them and the variables they use. */
-  copyNodes (nodes = this.render.selection) {
+  /** A flow with only these nodes, the wires between them, and the variables and functions they use. */
+  copyNodes (selected = this.render.selection) {
+    const nodes = selected.filter(({ _refNode }) => _refNode !== ENTRY);
     const ids = nodes.map(({ _id }) => _id);
-    const variables = this.variables.filter(({ id, source }) =>
+    const functions = listCalled(nodes);
+    const variables = this.getVisibleVariables().filter(({ id, source }) =>
       nodes.some(({ inputs }) => inputs.variable === id) && (!source || ids.includes(source.nodeId)));
-    return keepConnections(toJSON(nodes, variables), id => ids.includes(id) ? id : undefined);
+    const shared = this.root.variables.filter(variable => !variables.includes(variable)
+      && functions.some(({ canvas }) => !canvas.ownsVariable(variable.id) && canvas.getVariableNodes(variable.id).length));
+    return {
+      ...keepConnections(toJSON(nodes, variables), id => ids.includes(id) ? id : undefined),
+      functions: this.root.saveFunctions(functions),
+      shared: _cloneDeep(shared),
+    };
   }
 
   /** Adds a copied flow and selects it. The position is its top left corner, next to the original by default. */
-  pasteNodes (flow: { fluxgram: any[], variables?: Variable[] }, position?: Position) {
-    const { fluxgram, variables = [] } = _cloneDeep(flow);
-    const hasStart = this.nodes.some(({ _refNode }) => _refNode === 'start');
-    const nodes = fluxgram.filter(({ refNode }) => !(refNode === 'start' && hasStart));
-    const unknown = nodes.find(({ refNode }) => !this.getNodeRef(refNode));
+  pasteNodes (flow: Flow & { shared?: Variable[] }, position?: Position) {
+    const { fluxgram, variables = [], functions = [], shared = [] } = _cloneDeep(flow);
+    const hasStart = this.parent || this.nodes.some(({ _refNode }) => _refNode === 'start');
+    const excluded = [ENTRY, ...hasStart ? ['start'] : [], ...this.parent ? [] : [RETURN]];
+    const nodes = fluxgram.filter(({ refNode }) => !excluded.includes(refNode));
+    const missing = functions.filter(({ id }) => !this.getFunction(id));
+    const unknown = [nodes, ...missing.map(({ fluxgram }) => fluxgram)].flat().find(({ refNode }) => !this.getNodeRef(refNode));
     if (unknown) throw new Error(`Node '${unknown.refNode}' not registered`);
     if (!nodes.length) return [];
 
@@ -504,6 +660,8 @@ export default class Wirer {
       }),
     }, id => ids.get(id));
 
+    shared.filter(({ id }) => !this.root.getVariable(id)).forEach(variable => this.root.addVariable(variable));
+    this.root.loadFunctions(missing.map(saved => ({ ...saved, name: this.root.getFreeFunctionName(saved.name) })));
     this.placeNodes(data);
     variables.filter(({ id, source }) => !source && !this.getVariable(id)).forEach(variable => this.addVariable(variable));
     named.forEach(({ copyOf, source, ...variable }) =>
@@ -531,7 +689,7 @@ export default class Wirer {
     this.scope = null;
     this.isRunning = false;
     this.notify('run');
-    this.nodes.forEach(node => node.clearRun());
+    this.getCanvases().forEach(({ nodes }) => nodes.forEach(node => node.clearRun()));
     this.render.throttleUpdate();
   }
 
@@ -572,4 +730,5 @@ Wirer._refNodes = {
    ...loopNodes,
    ...libraryNodes,
    ...variableNodes,
+   ...functionNodes,
 };

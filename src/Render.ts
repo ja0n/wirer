@@ -153,7 +153,8 @@ export default class Render {
     this.matchViewBox();
     this.setCanvasSize({ width, height });
     this.registerEvents();
-    this.config.wrapper.history ??= new History(this.config.wrapper);
+    const { root } = this.config.wrapper;
+    root.history ??= new History(root);
   }
 
   /** The canvas can be loaded again later, with everything in it. */
