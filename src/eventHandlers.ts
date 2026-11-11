@@ -14,31 +14,37 @@ const normalizeEvent = (event: MouseEvent) => {
   if (event.y == undefined) event.y = event.clientY;
 };
 
+/** Returns a function that removes the listeners. */
 export function registerEvents (this: Render) {
-  const store = {};
   const svg = this._svg;
+  const removers: (() => void)[] = [];
+  const listen = (target: EventTarget, type: string, listener: (event: any) => void, options?: AddEventListenerOptions) => {
+    target.addEventListener(type, listener, options);
+    removers.push(() => target.removeEventListener(type, listener, options));
+  };
 
-  // register DOM Events
-  svg.addEventListener('mousedown', onMouseDown.bind(this), false);
-  svg.addEventListener('mouseup', onMouseUp.bind(this));
-  svg.addEventListener('mousemove', onMouseMove.bind(this));
-  svg.addEventListener('dblclick', onDoubleClick.bind(this));
-  svg.addEventListener('contextmenu', onContextMenu.bind(this));
-  svg.addEventListener('dragover', event => { if (this.draggedItem) event.preventDefault(); });
-  svg.addEventListener('drop', onDrop.bind(this));
-  window.addEventListener('wheel', onMouseWheel.bind(this));
-  document.addEventListener('keydown', onKeyDown.bind(this), false);
-  document.addEventListener('mousedown', event => {
-    this.isActive = (svg.closest('.wirer-editor') ?? svg.closest('.wirer') ?? svg).contains(event.target as Element);
-  }, true);
-  svg.addEventListener('mouseleave', () => { this.pointer = null; });
-  document.addEventListener('copy', onCopy.bind(this));
-  document.addEventListener('cut', onCopy.bind(this));
-  document.addEventListener('paste', onPaste.bind(this));
+  listen(svg, 'mousedown', onMouseDown.bind(this));
+  listen(svg, 'mouseup', onMouseUp.bind(this));
+  listen(svg, 'mousemove', onMouseMove.bind(this));
+  listen(svg, 'mouseleave', () => { this.pointer = null; });
+  listen(svg, 'dblclick', onDoubleClick.bind(this));
+  listen(svg, 'contextmenu', onContextMenu.bind(this));
+  listen(svg, 'dragover', event => { if (this.draggedItem) event.preventDefault(); });
+  listen(svg, 'drop', onDrop.bind(this));
+  // passive listeners cannot keep the page from scrolling
+  listen(svg, 'wheel', onMouseWheel.bind(this), { passive: false });
+  listen(document, 'keydown', onKeyDown.bind(this));
+  listen(document, 'mousedown', event => {
+    this.isActive = (svg.closest('.wirer-editor') ?? svg.closest('.wirer') ?? svg).contains(event.target);
+  }, { capture: true });
+  listen(document, 'copy', onCopy.bind(this));
+  listen(document, 'cut', onCopy.bind(this));
+  listen(document, 'paste', onPaste.bind(this));
+  // nodes change their width with the font, and wires follow their ports
+  if (document.fonts) listen(document.fonts, 'loadingdone', () => this.throttleUpdate());
 
-  return store;
+  return () => removers.forEach(remove => remove());
 }
-
 
 function onMouseDown (this: Render, event: MouseEvent) {
   console.debug(`Render - mouseDown - inIframe: ${inIframe()}`);
@@ -119,11 +125,7 @@ function onMouseDown (this: Render, event: MouseEvent) {
       x: offset.x - wrapper.x,
       y: offset.y - wrapper.y,
     };
-    this._svg.appendChild(this.dragging);
-
-    wrapper.wires.forEach(
-      wire => wire._el && this._svg.appendChild(wire._el)
-    );
+    this.bringToFront(wrapper);
     this.throttleUpdate();
   }
 }
@@ -244,25 +246,9 @@ function onMouseMove (this: Render, event: MouseEvent) {
 
 const zoomVelocity = 0.05;
 function onMouseWheel (this: Render, event: WheelEvent) {
-  if (!this._svg.contains(event.target as Element))
-    return false;
-
-  if (this.disableZoom && this.dragging)
-    return false;
-
-  if (this._aux.lastZoomTime === null)
-    this._aux.lastZoomTime = Date.now();
-
-  const delta = Math.sign(event.deltaY);
-  const zoomDt = (zoomVelocity * delta);
-  this.setZoom(_p.clamp(0.3, (this.zoom - zoomDt), 3));
-  // svg.style.transform = `scale(${this.zoom})`;
-  console.info('MouseWheel - zoomDt', zoomDt);
-  console.info('MouseWheel - zoom', this.zoom);
-
-  this.forceUpdate();
-  this._aux.lastZoomTime = Date.now();
-  return false;
+  event.preventDefault();
+  if (this.disableZoom && this.dragging) return;
+  this.setZoom(this.zoom - zoomVelocity * Math.sign(event.deltaY), this.toLocal(event));
 }
 
 const isTyping = ({ target }: Event) => !!(target as Element).closest?.('input, select, textarea');

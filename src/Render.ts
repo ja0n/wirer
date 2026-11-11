@@ -16,10 +16,13 @@ import type { Addable } from './addable';
 import type { SearchItem } from './react/components/SearchList';
 
 const defaultConfig = { width: 800, height: 600 };
+const MIN_ZOOM = 0.1;
+const MAX_ZOOM = 4;
+const FIT_MARGIN = 40;
 export type Config = typeof defaultConfig & { wrapper: Wirer };
 
 type MouseDownContext = Position & { offset?: Offset; nodes?: Map<Node, Position>; barePos?: Position; mouse?: Position; };
-type TemporaryContext = { wire?: BaseWire; lastZoomTime?: number; mouseDown?: MouseDownContext; };
+type TemporaryContext = { wire?: BaseWire; mouseDown?: MouseDownContext; };
 
 /** Without `items` the picker offers nodes to add. The position is in pixels of the svg. */
 export type PickerRequest = Position & {
@@ -62,6 +65,9 @@ export default class Render {
   themeStyles: ThemeStyles = {};
   /** What is being dragged from a panel to the canvas. */
   draggedItem?: Addable;
+  private stack = new WeakMap<Node, number>();
+  private stackTop = 0;
+  private removeEvents?: () => void;
   /** Set by QuickAdd while it is mounted. */
   openPicker?: (request: PickerRequest) => void;
 
@@ -86,11 +92,13 @@ export default class Render {
   set lastSelected (target: TargetWrappers | null) {
     this._lastSelected = target;
     this.selection = target instanceof Node ? [target] : [];
+    this.config.wrapper.notify('selection');
   }
 
   select (nodes: Node[]) {
     this.lastSelected = nodes[nodes.length - 1] ?? null;
     this.selection = nodes;
+    this.config.wrapper.notify('selection');
     this.throttleUpdate();
   }
 
@@ -107,6 +115,22 @@ export default class Render {
     return this.lastSelected instanceof BaseWire ? this.lastSelected : null;
   }
 
+  bringToFront (node: Node) {
+    this.stack.set(node, ++this.stackTop);
+    this.throttleUpdate();
+  }
+
+  /** The nodes as they are drawn, the last one on top. Their own order is saved with the flow. */
+  getStack () {
+    const getLevel = (node: Node) => this.stack.get(node) ?? 0;
+    return [...this.config.wrapper.nodes].sort((a, b) => getLevel(a) - getLevel(b));
+  }
+
+  /** The wire being drawn by the mouse. */
+  get looseWire () {
+    return this._aux.wire;
+  }
+
   getConnections () {
     const connections = [...this._wires];
     const { wire } = this._aux;
@@ -119,7 +143,7 @@ export default class Render {
   }
 
   registerEvents () {
-    registerEvents.call(this);
+    this.removeEvents = registerEvents.call(this);
   }
 
   loadContainer (svg: SVGElement) {
@@ -129,7 +153,24 @@ export default class Render {
     this.matchViewBox();
     this.setCanvasSize({ width, height });
     this.registerEvents();
-    this.config.wrapper.history = new History(this.config.wrapper);
+    this.config.wrapper.history ??= new History(this.config.wrapper);
+  }
+
+  /** The canvas can be loaded again later, with everything in it. */
+  unloadContainer () {
+    this.removeEvents?.();
+    this.react = null;
+    this.dragging = null;
+    this.pointer = null;
+    this.isActive = false;
+    this.setState(null);
+    this._aux.wire = null;
+  }
+
+  resize ({ width, height }: { width: number, height: number }) {
+    this.config = { ...this.config, width, height };
+    this.setCanvasSize({ width, height });
+    this.forceUpdate();
   }
 
   matchViewBox() {
@@ -300,11 +341,27 @@ export default class Render {
 
   throttleUpdate = _throttle(this.forceUpdate, 1)
 
-  setZoom (value) {
-    const cameraTarget = this.getCenterPoint();
-    this.zoom = value;
-    this.setCenterPoint(cameraTarget);
+  /** The anchor, in pixels of the svg, is the point that stays in place. */
+  setZoom (value: number, anchor: Position = _p.divide(this.getCanvasSize(), 2)) {
+    const point = this.toCanvas(anchor);
+    this.zoom = _p.clamp(MIN_ZOOM, Number(value), MAX_ZOOM);
+    this.offset = _p.subtract(_p.divide(anchor, this.zoom), point);
+    this.config.wrapper.notify('zoom');
     this.forceUpdate();
+  }
+
+  /** Brings every node into view, without zooming in. */
+  fit () {
+    const { nodes } = this.config.wrapper;
+    if (!nodes.length) return;
+    const start = { x: Math.min(...nodes.map(({ x }) => x)), y: Math.min(...nodes.map(({ y }) => y)) };
+    const end = {
+      x: Math.max(...nodes.map(({ x, cfg }) => x + cfg.width)),
+      y: Math.max(...nodes.map(({ y, cfg }) => y + cfg.height)),
+    };
+    const { x: width, y: height } = _p.subtract(this.getCanvasSize(), 2 * FIT_MARGIN);
+    this.setZoom(Math.min(width / (end.x - start.x), height / (end.y - start.y), 1));
+    this.setCenterPoint(_p.divide(_p.add(start, end), 2));
   }
 
   setOffset (point) {

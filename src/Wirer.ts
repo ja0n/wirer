@@ -26,7 +26,8 @@ import type Port from './Port';
 import { Position } from './types';
 import { _p } from './utils/points';
 
-type Topic = 'variables' | 'flow' | 'history';
+const topics = ['variables', 'flow', 'history', 'selection', 'zoom'] as const;
+type Topic = typeof topics[number];
 type NodeRefs = Record<string, NodeConfig>;
 
 const PASTE_OFFSET = 30;
@@ -58,7 +59,7 @@ export default class Wirer {
   history?: History;
   /** Changes on every `restore`, for fields that keep their own text. */
   revision = 0;
-  private listeners: Record<Topic, Set<() => void>> = { variables: new Set(), flow: new Set(), history: new Set() };
+  private listeners = Object.fromEntries(topics.map(topic => [topic, new Set()])) as Record<Topic, Set<() => void>>;
   _uid: number;
   _objects: Node[];
   _wires: BaseWire[];

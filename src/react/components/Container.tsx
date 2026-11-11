@@ -1,4 +1,5 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 import Wirer from '../../Wirer';
 import { NodeList, Connections } from './index'
 import { classNames } from '../../utils/dom';
@@ -6,6 +7,8 @@ import { classNames } from '../../utils/dom';
 export const WirerContext = React.createContext<Wirer>(null);
 
 interface Props {
+  /** Shows this one instead of creating a canvas. */
+  canvas?: Wirer;
   width?: number;
   height?: number;
   gridSize?: number;
@@ -18,12 +21,41 @@ interface Props {
 
 export default class Container extends React.Component<Props> {
   canvas?: Wirer;
+  private wires = React.createRef<SVGGElement>();
 
   static defaultProps = {
     width: 800,
     height: 600,
     gridSize: '20',
     onLoad: null,
+  }
+
+  componentDidMount () {
+    // the first render had no svg to draw on, and the wires need the nodes of the second one
+    if (this.props.canvas) this.forceUpdate(() => this.forceUpdate());
+  }
+
+  componentDidUpdate ({ width, height }: Props) {
+    const { props } = this;
+    if (width !== props.width || height !== props.height) this.canvas?.render.resize({ width: props.width, height: props.height });
+  }
+
+  componentWillUnmount () {
+    this.canvas?.render.unloadContainer();
+  }
+
+  // measures the ports, so it renders after the nodes, but it is drawn behind them
+  renderWires () {
+    const { render } = this.canvas;
+    const { looseWire } = render;
+    const props = { canvas: this.canvas, offset: render.offset, zoom: render.zoom };
+    const connections = render.getConnections().filter(wire => wire !== looseWire);
+    return (
+      <>
+        {this.wires.current && ReactDOM.createPortal(<Connections {...props} connections={connections} />, this.wires.current)}
+        <Connections {...props} connections={looseWire ? [looseWire] : []} />
+      </>
+    );
   }
 
   renderMarquee () {
@@ -47,7 +79,8 @@ export default class Container extends React.Component<Props> {
       return null;
 
     const { width, height, gridSize, gridColor, backgroundColor } = this.props;
-    const canvas = new Wirer({ width, height });
+    const canvas = this.props.canvas ?? new Wirer({ width, height });
+    Object.assign(canvas.render.config, { width, height });
     canvas.render.loadContainer(ref);
     canvas.render.react = this;
     canvas.render.gridColor = gridColor;
@@ -81,20 +114,16 @@ export default class Container extends React.Component<Props> {
               preserveAspectRatio="xMidYMid meet"
               ref={ref => this.buildUp(ref)}
             >
+              <g ref={this.wires} />
               {canvas && (
                 <>
                   <NodeList
-                    nodes={canvas.nodes}
+                    nodes={canvas.render.getStack()}
                     renderNode={props.renderNode}
                     offset={canvas.render.offset}
                     zoom={canvas.render.zoom}
                   />
-                  <Connections
-                    canvas={canvas}
-                    connections={canvas.render.getConnections()}
-                    offset={canvas.render.offset}
-                    zoom={canvas.render.zoom}
-                  />
+                  {this.renderWires()}
                   {this.renderMarquee()}
                 </>
               )}
