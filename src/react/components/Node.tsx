@@ -8,6 +8,7 @@ import PortModel from '../../Port';
 import { WirerContext } from './Container';
 import { classNames } from '../../utils/dom';
 import { getMissingInputs } from '../../problems';
+import { CALL, ENTRY, RETURN } from '../../functions';
 
 type Props = {
   wrapper: NodeModel;
@@ -136,19 +137,25 @@ const Node = (props: Props) => {
   const rows = Array.from({ length: Math.max(left.length, right.length) }, (_, index) => index);
 
   return (
-    <article style={nodeStyle} className={classNames('wirer-node', isSelected && 'is-selected', message && 'has-error', className)}>
+    <article style={nodeStyle} className={classNames('wirer-node', isSelected && 'is-selected', message && 'has-error',
+      wrapper._refNode === ENTRY && 'is-entry', wrapper._refNode === RETURN && 'is-return', className)}>
       <header style={headerStyle} className="wirer-node-header">
         <span className="wirer-node-title" style={themeStyles.nodeHeaderName}>{title}</span>
         {headerFields.map(([id, config]) => (
           <MemberSelect key={id} id={id} config={config} value={inputs[id]} onChange={onChange} />
         ))}
-        <button
-          type="button"
-          className="wirer-node-delete"
-          aria-label={`Delete ${title}`}
-          style={themeStyles.nodeHeaderDelete}
-          onClick={() => wirer.removeNode(wrapper, true)}
-        >×</button>
+        {wrapper._refNode === CALL && wirer.canOpen && wirer.getFunction(inputs.function) && (
+          <button type="button" className="wirer-node-open" aria-label={`Open ${title}`} onClick={() => wirer.open(inputs.function, wrapper)}>Open</button>
+        )}
+        {wrapper._refNode !== ENTRY && (
+          <button
+            type="button"
+            className="wirer-node-delete"
+            aria-label={`Delete ${title}`}
+            style={themeStyles.nodeHeaderDelete}
+            onClick={() => wirer.removeNode(wrapper, true)}
+          >×</button>
+        )}
       </header>
       <ul className="wirer-rows">
         {rows.map(index => (

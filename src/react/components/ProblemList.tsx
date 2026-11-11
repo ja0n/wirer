@@ -1,7 +1,14 @@
 import React from 'react';
 import _throttle from 'lodash/throttle';
 import Wirer from '../../Wirer';
+import type Node from '../../Node';
+import { ENTRY } from '../../functions';
 import { fullName } from '../../variables';
+
+function describePlace (node: Node) {
+  const { definition } = node.wirer;
+  return definition && node._refNode !== ENTRY ? `${fullName(node)} in ${definition.name}` : fullName(node);
+}
 
 /** Button with the number of problems. It opens the list, and each one leads to its node. */
 const ProblemList = ({ canvas }: { canvas: Wirer }) => {
@@ -36,7 +43,7 @@ const ProblemList = ({ canvas }: { canvas: Wirer }) => {
           {problems.map(({ node, message }, index) => (
             <li key={index}>
               {node
-                ? <button type="button" onClick={() => canvas.showNode(node)}><b>{fullName(node)}</b>{message}</button>
+                ? <button type="button" onClick={() => { setOpen(false); canvas.showNode(node); }}><b>{describePlace(node)}</b>{message}</button>
                 : message}
             </li>
           ))}

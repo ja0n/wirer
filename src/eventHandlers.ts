@@ -1,6 +1,7 @@
 import BaseWire from './BaseWire';
 import History from './History';
 import Node from './Node';
+import { CALL } from './functions';
 import type Port from './Port';
 import Render from './Render';
 import { TargetElement } from './types';
@@ -190,9 +191,14 @@ function onDrop (this: Render, event: DragEvent) {
 }
 
 function onDoubleClick (this: Render, event: MouseEvent) {
-  if ((event.target as TargetElement).type === 'container') {
+  const target = event.target as TargetElement;
+  if (target.type === 'container') {
     this.openPicker?.(this.toLocal(event));
+    return;
   }
+  const node = getParentSvg(target)?.wrapper;
+  if (!(node instanceof Node) || node._refNode !== CALL || target.closest('input, select, button')) return;
+  node.wirer.open(node.inputs.function, node);
 }
 
 function onMouseMove (this: Render, event: MouseEvent) {

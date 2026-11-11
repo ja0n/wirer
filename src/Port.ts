@@ -8,6 +8,8 @@ export type DirectionName = typeof directionTypes[number];
 export type PortName = typeof portTypes[number];
 export type Connection = { nodeId?: string, node?: string, id: string };
 
+const EMPTY_BOX = { x: 0, y: 0, width: 0, height: 0 };
+
 const makeFinder = (node, port) => ({ nodeId, id }) => nodeId === node && id === port;
 
 export default class Port {
@@ -78,7 +80,7 @@ export default class Port {
 
   getBBoxes () {
     if (!this._el) {
-      return [new DOMRect(), new DOMRect()];
+      return [EMPTY_BOX, EMPTY_BOX];
     }
 
     const portSVG = getParentSvg(this._el);

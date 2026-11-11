@@ -13,20 +13,25 @@ const typeLabels: Record<VariableType, string> = {
 const parse = (text: string, type: VariableType) =>
   parseValue(text, type === 'any' ? ['text', 'number'] : [type]);
 
-const NameField = ({ canvas, variable }: { canvas: Wirer, variable: Variable }) => {
-  const [name, setName] = React.useState(variable.name);
-  React.useEffect(() => setName(variable.name), [variable.name]);
+type NameFieldProps = {
+  name: string;
+  label?: string;
+  /** Returns the name it got, which can be the old one or have a number added. */
+  onRename: (name: string) => string;
+  autoFocus?: boolean;
+};
 
-  const rename = () => {
-    canvas.updateVariable(variable.id, { name });
-    // the canvas may keep the old name, or add a number to a taken one
-    setName(canvas.getVariable(variable.id).name);
-  };
+export const NameField = ({ name: current, label = 'Name', onRename, autoFocus }: NameFieldProps) => {
+  const [name, setName] = React.useState(current);
+  React.useEffect(() => setName(current), [current]);
+  const rename = () => { if (name !== current) setName(onRename(name)); };
 
   return (
     <input
       className="wirer-input"
-      aria-label="Name"
+      aria-label={label}
+      autoFocus={autoFocus}
+      onFocus={event => autoFocus && event.target.select()}
       value={name}
       onChange={event => setName(event.target.value)}
       onBlur={rename}
@@ -83,32 +88,47 @@ const ValueFields = ({ canvas, variable }: { canvas: Wirer, variable: Variable }
   );
 };
 
-const VariableEntry = ({ canvas, variable, items }: { canvas: Wirer, variable: Variable, items: Addable[] }) => {
+type EntryProps = {
+  /** Where the variable is declared. */
+  owner: Wirer;
+  /** Where its nodes are added. */
+  canvas: Wirer;
+  variable: Variable;
+  items: Addable[];
+};
+
+const VariableEntry = ({ owner, canvas, variable, items }: EntryProps) => {
   const [isConfirming, setConfirming] = React.useState(false);
   const { id, name, source } = variable;
-  const { types = ['unknown'], from, problem } = describeVariable(canvas, variable);
+  const { types = ['unknown'], from, problem } = describeVariable(owner, variable);
   const shape = (types.length === 1 ? types[0] : 'unknown') as ValueType;
-  const uses = canvas.getVariableNodes(id).length;
+  const uses = owner.getVariableNodes(id).length;
 
   return (
     <li className="wirer-variable">
       <div className="wirer-variable-row">
         <svg className={`wirer-shape wirer-type-${shape}`} viewBox="0 0 18 18"><PortShape type={shape} /></svg>
-        <NameField canvas={canvas} variable={variable} />
+        <NameField
+          name={name}
+          onRename={name => {
+            owner.updateVariable(id, { name });
+            return owner.getVariable(id).name;
+          }}
+        />
         <button
           type="button"
           className="wirer-node-delete"
           aria-label={`Delete ${name}`}
-          onClick={() => uses ? setConfirming(true) : canvas.removeVariable(id)}
+          onClick={() => uses ? setConfirming(true) : owner.removeVariable(id)}
         >×</button>
       </div>
       {source
         ? <p className="wirer-search-note">{problem ?? `Names ${from}`}</p>
-        : <ValueFields canvas={canvas} variable={variable} />}
+        : <ValueFields canvas={owner} variable={variable} />}
       {isConfirming ? (
         <div role="alert" className="wirer-variable-confirm">
           <p>{uses === 1 ? '1 node uses' : `${uses} nodes use`} {name} and will stop working.</p>
-          <button type="button" onClick={() => canvas.removeVariable(id)}>Delete</button>
+          <button type="button" onClick={() => owner.removeVariable(id)}>Delete</button>
           <button type="button" autoFocus onClick={() => setConfirming(false)}>Keep</button>
         </div>
       ) : (
@@ -129,36 +149,44 @@ const VariableEntry = ({ canvas, variable, items }: { canvas: Wirer, variable: V
   );
 };
 
-/** Where variables, constants and named outputs are declared. */
-const VariablesPanel = ({ canvas }: { canvas: Wirer }) => {
+/** The variables of the owner, and buttons to use them on the canvas. */
+export const VariableList = ({ owner, canvas = owner, children }: { owner: Wirer, canvas?: Wirer, children: string }) => {
   const [, update] = React.useReducer((count: number) => count + 1, 0);
-  React.useEffect(() => canvas.subscribe(update), [canvas]);
+  React.useEffect(() => owner.subscribe(update), [owner]);
   const items = canvas.listVariables();
+  // elsewhere, named outputs cannot be read
+  const variables = owner.variables.filter(({ source }) => owner === canvas || !source);
 
   return (
-    <aside className="wirer-variables" aria-label="Variables">
-      <div className="wirer-variables-content">
-        <button type="button" className="wirer-chip" onClick={() => canvas.addVariable({ type: 'number', value: 0 })}>
-          Add variable
-        </button>
-        {!canvas.variables.length && (
-          <p className="wirer-search-note">
-            A variable keeps a value while the flow runs. To name what a node returns, right-click its output.
-          </p>
-        )}
-        <ul>
-          {canvas.variables.map(variable => (
-            <VariableEntry
-              key={variable.id}
-              canvas={canvas}
-              variable={variable}
-              items={items.filter(({ inputs }) => inputs.variable === variable.id)}
-            />
-          ))}
-        </ul>
-      </div>
-    </aside>
+    <>
+      <button type="button" className="wirer-chip" onClick={() => owner.addVariable({ type: 'number', value: 0 })}>
+        Add variable
+      </button>
+      {!variables.length && <p className="wirer-search-note">{children}</p>}
+      <ul>
+        {variables.map(variable => (
+          <VariableEntry
+            key={variable.id}
+            owner={owner}
+            canvas={canvas}
+            variable={variable}
+            items={items.filter(({ inputs }) => inputs.variable === variable.id)}
+          />
+        ))}
+      </ul>
+    </>
   );
 };
+
+/** Where variables, constants and named outputs are declared. */
+const VariablesPanel = ({ canvas }: { canvas: Wirer }) => (
+  <aside className="wirer-variables" aria-label="Variables">
+    <div className="wirer-variables-content">
+      <VariableList owner={canvas}>
+        A variable keeps a value while the flow runs. To name what a node returns, right-click its output.
+      </VariableList>
+    </div>
+  </aside>
+);
 
 export default VariablesPanel;

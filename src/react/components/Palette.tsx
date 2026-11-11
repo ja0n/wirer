@@ -10,7 +10,9 @@ const Palette = ({ canvas }: { canvas: Wirer }) => {
   const refresh = React.useCallback(() => setItems(canvas.listAddable()), [canvas]);
   React.useEffect(() => {
     refresh();
-    return canvas.subscribe(refresh);
+    const { root } = canvas;
+    const unsubscribe = [root.subscribe(refresh), root.subscribe(refresh, 'functions')];
+    return () => unsubscribe.forEach(stop => stop());
   }, [canvas, refresh]);
 
   const groups = React.useMemo(() => {

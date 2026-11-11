@@ -14,6 +14,16 @@ function listChanges (before: any, after: any, path = ''): string[] {
   return [...keys].flatMap(key => listChanges(before?.[key], after?.[key], `${path}/${key}`));
 }
 
+/** The ids of the functions with other contents, undefined being the main flow. */
+function listChangedCanvases (before: any, after: any): (string | undefined)[] {
+  const read = ({ fluxgram, variables }) => JSON.stringify([fluxgram, variables]);
+  const functions = after.functions.filter(saved => {
+    const previous = before.functions.find(({ id }) => id === saved.id);
+    return previous && read(previous) !== read(saved);
+  });
+  return [...read(before) === read(after) ? [] : [undefined], ...functions.map(({ id }) => id)];
+}
+
 /** Undo and redo. Changes made together are one step, and so is typing in one field. */
 export default class History {
   /** The one changed last, which the keyboard acts on. */
@@ -86,7 +96,11 @@ export default class History {
   private move (from: string[], to: string[]) {
     if (!from.length) return;
     to.push(this.present);
-    this.wirer.restore(JSON.parse(from.pop()));
+    const next = JSON.parse(from.pop());
+    const changed = listChangedCanvases(JSON.parse(this.present), next);
+    this.wirer.restore(next);
+    // otherwise nothing would seem to happen
+    if (changed.length && !changed.includes(this.wirer.shown.definition?.id)) this.wirer.open(changed[0]);
     this.present = this.serialize();
     this.typing = undefined;
     History.latest = this;

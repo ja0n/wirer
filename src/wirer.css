@@ -160,6 +160,49 @@
     font-weight: 400;
   }
 
+  /* the two halves of a function's node */
+  .wirer-node.is-entry {
+    border-radius: 14px 0 0 14px;
+  }
+
+  .wirer-node.is-entry > .wirer-node-header {
+    border-radius: 12px 0 0;
+  }
+
+  .wirer-node.is-return {
+    border-radius: 0 14px 14px 0;
+  }
+
+  .wirer-node.is-return > .wirer-node-header {
+    border-radius: 0 12px 0 0;
+  }
+
+  .is-entry > .wirer-error {
+    border-radius: 0 0 0 12px;
+  }
+
+  .is-return > .wirer-error {
+    border-radius: 0 0 12px;
+  }
+
+  .wirer-node-open {
+    margin-left: auto;
+    padding: 0 8px;
+    background: var(--wirer-body);
+    border: 2px solid var(--wirer-ink);
+    border-radius: 10px;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 14px;
+    cursor: pointer;
+  }
+
+  .wirer-node-open + .wirer-node-delete {
+    margin-left: 0;
+  }
+
   .wirer-pill > .wirer-port {
     margin-right: -10px;
   }
@@ -373,6 +416,7 @@
   .wirer-row-add:focus-visible,
   .wirer-row-remove:focus-visible,
   .wirer-node-delete:focus-visible,
+  .wirer-node-open:focus-visible,
   .wirer-member:focus-within,
   .wirer-type-picker:focus-within {
     outline: 2px solid var(--wirer-flow);
@@ -569,6 +613,76 @@
   .wirer-zoom button:hover,
   .wirer-selection button:hover {
     background: var(--wirer-bench);
+  }
+
+  .wirer-tab {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    background: var(--wirer-function);
+    border: 2px solid var(--wirer-ink);
+    border-radius: 14px;
+    font-weight: 700;
+    overflow: hidden;
+  }
+
+  .wirer-tab button {
+    padding: 2px 12px;
+    background: var(--wirer-body);
+    border: 0;
+    border-right: 2px solid var(--wirer-ink);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .wirer-tab button:hover {
+    background: var(--wirer-bench);
+  }
+
+  .wirer-tab span {
+    padding: 2px 14px 2px 12px;
+  }
+
+  .wirer-stage {
+    background: var(--wirer-bench);
+  }
+
+  /* clipped instead of scaled, wires are placed by where ports are on screen */
+  .wirer-view.is-opening {
+    animation: wirer-open 180ms ease-out;
+  }
+
+  .wirer-view {
+    position: relative;
+  }
+
+  .wirer-view.is-leaving::after {
+    position: absolute;
+    inset: 0;
+    background: var(--wirer-function);
+    opacity: 0;
+    pointer-events: none;
+    animation: wirer-leave 180ms ease-out;
+    content: '';
+  }
+
+  @keyframes wirer-open {
+    from { clip-path: inset(var(--wirer-node) round 14px); }
+    to { clip-path: inset(0 round 0); }
+  }
+
+  @keyframes wirer-leave {
+    from { clip-path: inset(0 round 0); opacity: 1; }
+    to { clip-path: inset(var(--wirer-node) round 14px); opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wirer-view.is-opening,
+    .wirer-view.is-leaving::after {
+      animation: none;
+    }
   }
 
   .wirer-hint {
@@ -774,6 +888,7 @@
 
   .wirer-toolbar button:focus-visible,
   .wirer-zoom button:focus-visible,
+  .wirer-tab button:focus-visible,
   .wirer-selection button:focus-visible,
   .wirer-palette summary:focus-visible,
   .wirer-item:focus-visible {
@@ -804,6 +919,45 @@
     padding: 4px 0;
   }
 
+  .wirer-variables section {
+    margin-bottom: 16px;
+  }
+
+  .wirer-variables h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .wirer-variables section > .wirer-row-add {
+    margin: 0;
+    padding: 0;
+  }
+
+  .wirer-function-name {
+    display: flex;
+    margin: -8px -8px 12px;
+    padding: 8px;
+    background: var(--wirer-function);
+    border-bottom: 2px solid var(--wirer-ink);
+  }
+
+  .wirer-function-name .wirer-input {
+    flex: 1;
+    height: 28px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .wirer-function-label {
+    padding: 0 8px;
+    background: var(--wirer-function);
+    border-radius: 10px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .wirer-variable {
     padding: 10px 0;
     border-bottom: 1px solid var(--wirer-grid);
@@ -822,7 +976,7 @@
     height: 24px;
   }
 
-  .wirer-variable-row:first-child .wirer-input {
+  .wirer-variable > .wirer-variable-row:first-child .wirer-input {
     font-size: 14px;
     font-weight: 700;
   }
@@ -864,6 +1018,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     cursor: pointer;
+  }
+
+  .wirer-chip.is-function {
+    background: var(--wirer-function);
   }
 
   .wirer-variable-confirm button {

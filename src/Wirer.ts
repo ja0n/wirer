@@ -28,7 +28,7 @@ import type Port from './Port';
 import { Position } from './types';
 import { _p } from './utils/points';
 
-const topics = ['variables', 'flow', 'history', 'selection', 'zoom', 'run'] as const;
+const topics = ['variables', 'flow', 'history', 'selection', 'zoom', 'run', 'functions', 'view'] as const;
 type Topic = typeof topics[number];
 type NodeRefs = Record<string, NodeConfig>;
 type Flow = { fluxgram: any[], variables?: Variable[], functions?: SavedFunction[] };
@@ -71,6 +71,12 @@ export default class Wirer {
   parent?: Wirer;
   /** Only on the main canvas. */
   functions: FunctionDefinition[] = [];
+  /** The canvas an editor shows, only set on the main one. */
+  shown: Wirer = this;
+  /** The node that led to the shown function. */
+  openedBy?: Node;
+  /** Added by hand a moment ago, so its name is still to be typed. */
+  unnamedId?: string;
   variables: Variable[] = [];
   /** Undo and redo, only once the canvas is on a page. */
   history?: History;
@@ -109,6 +115,25 @@ export default class Wirer {
   /** This one, and those of the functions if this is the main one. */
   getCanvases (): Wirer[] {
     return [this, ...this.functions.map(({ canvas }) => canvas)];
+  }
+
+  /** Whether there is an editor to show functions. */
+  get canOpen () {
+    return this.root.listeners.view.size > 0;
+  }
+
+  /** Shows a function, or the main flow without an id. */
+  open (id?: string, node?: Node) {
+    if (this.parent) return this.parent.open(id, node);
+    const next = this.getFunction(id)?.canvas ?? this;
+    const { shown } = this;
+    if (next === shown) return;
+    const { themeStyles, internalRender } = this.render;
+    Object.assign(next.render, { themeStyles, internalRender, isActive: shown.render.isActive });
+    if (next !== this) this.openedBy = node;
+    this.shown = next;
+    if (!next.render._svg) next.render.fit();
+    this.notify('view');
   }
 
   get nodes() {
@@ -178,6 +203,7 @@ export default class Wirer {
     this._wires = [];
     this.variables = [];
     this.functions = [];
+    this.open();
     this.render.lastSelected = null;
     this.notify('variables');
 
@@ -250,6 +276,13 @@ export default class Wirer {
 
   /** Adds an item of `listAddable`. With `from`, it arrives connected and its port lands on the point. */
   add ({ refNode, inputs }: Pick<Addable, 'refNode' | 'inputs'>, { x, y }: Position, from?: Port) {
+    if (refNode === CALL && !inputs?.function) {
+      const { id } = this.addFunction();
+      const node = this.add({ refNode, inputs: { function: id } }, { x, y }, from);
+      this.root.unnamedId = id;
+      this.open(id, node);
+      return node;
+    }
     const node = this.createNode(refNode, { x, y, inputs });
     this.addNode(node);
     const port = from && findPort(this, from, node._ports);
@@ -313,8 +346,10 @@ export default class Wirer {
 
   /** Selects the node and moves it to the centre. */
   showNode (node: Node) {
-    this.render.lastSelected = node;
-    this.render.setCenterPoint(_p.add(node, [node.cfg.width / 2, node.cfg.height / 2]));
+    const { render, definition } = node.wirer;
+    this.open(definition?.id);
+    render.lastSelected = node;
+    render.setCenterPoint(_p.add(node, [node.cfg.width / 2, node.cfg.height / 2]));
   }
 
   getVariable (id: string) {
@@ -418,12 +453,14 @@ export default class Wirer {
   /** Updates the nodes that call these functions, and the halves inside them. */
   private setFunctions (functions: FunctionDefinition[], changedIds: string[]) {
     this.functions = functions;
+    if (!this.getCanvases().includes(this.shown)) this.open();
     const halves = functions.filter(({ id }) => changedIds.includes(id))
       .flatMap(({ canvas }) => canvas.nodes.filter(({ _refNode }) => [ENTRY, RETURN].includes(_refNode)));
     [...halves, ...changedIds.flatMap(id => this.getFunctionUses(id))].forEach(node => {
       node.setup();
       node.wirer.render.throttleUpdate();
     });
+    this.notify('functions');
     this.notify('flow');
   }
 
