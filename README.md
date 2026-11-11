@@ -54,9 +54,9 @@ import { Editor } from 'wirer/dist/react/components';
 
 The parts also work on their own. `QuickAdd` opens a search on a double click, on a wire dropped on empty space and on a node's method name: `<Container><QuickAdd /></Container>`. `Palette` is the sidebar: `<Palette canvas={canvas} />`.
 
-### Variables
-
 Without a `width` and `height` it fills its parent, which then needs a height. The wheel zooms towards the mouse, and `canvas.render.fit()` shows every node. A `Container` with a `canvas` shows that canvas instead of creating one, so it can be unmounted and shown again.
+
+### Variables
 
 Variables are declared in the editor's right panel, or on their own with `<VariablesPanel canvas={canvas} />`. They go back to their starting value on every run, and callbacks share them. Constants cannot be set. Right-click an output to give it a name and read it anywhere without a wire.
 
@@ -76,7 +76,7 @@ Ctrl+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes, as do the editor's buttons, `ca
 
 ### Callbacks and static members
 
-A callback of a library function is a flow output of its node. When the library uses what the callback gives back, the output says so, as in `on mapping: return number`. End that flow with a `return` node. A value the library needs right away cannot come from a flow that waits, for example with `delay`.
+A callback of a library function is a flow output of its node. When the library uses what the callback gives back, the output says so, as in `on mapping: return number`. End that flow with a `return to callback` node. A value the library needs right away cannot come from a flow that waits, for example with `delay`.
 
 Static members are found by searching for their class, such as `Tone.ToneAudioBuffer.fromUrl`.
 
