@@ -2,6 +2,7 @@ import _get from 'lodash/get';
 import _isNil from 'lodash/isNil';
 import _find from 'lodash/find';
 import _cloneDeep from 'lodash/cloneDeep';
+import _mapValues from 'lodash/mapValues';
 
 import Node, { NodeConfig } from './Node';
 import Render from './Render';
@@ -27,6 +28,24 @@ import { _p } from './utils/points';
 
 type Topic = 'variables' | 'flow' | 'history';
 type NodeRefs = Record<string, NodeConfig>;
+
+const PASTE_OFFSET = 30;
+
+const createId = () => Math.random().toString(36).slice(2, 12);
+
+/** Renames the nodes that wires go to, and drops the wires to nodes without a name. */
+function keepConnections <T extends { fluxgram: any[] }> (flow: T, rename: (id: string) => string | undefined): T {
+  const renameAll = (connections: any[]) => connections
+    .map(connection => ({ ...connection, nodeId: rename(connection.nodeId) }))
+    .filter(({ nodeId }) => nodeId !== undefined);
+  return {
+    ...flow,
+    fluxgram: flow.fluxgram.map(node => ({
+      ...node,
+      ports: _mapValues(node.ports, ports => ports.map(renameAll)),
+    })),
+  };
+}
 
 export default class Wirer {
   static _refNodes: NodeRefs;
@@ -286,7 +305,7 @@ export default class Wirer {
 
   addVariable ({ name = 'variable', ...data }: Partial<Variable> = {}) {
     // never reused, nodes of a deleted variable still hold its id
-    const id = Math.random().toString(36).slice(2, 12);
+    const id = data.id ?? createId();
     const variable: Variable = { ...data, id, name: this.getFreeName(name) };
     this.setVariables([...this.variables, variable], id);
     return variable;
@@ -440,6 +459,58 @@ export default class Wirer {
       this.loadPorts(instance, node.ports.out, ['out', 'in']);
       this.loadPorts(instance, node.ports.flow_out, ['flow_out', 'flow_in']);
     }
+  }
+
+  /** A flow with only these nodes, the wires between them and the variables they use. */
+  copyNodes (nodes = this.render.selection) {
+    const ids = nodes.map(({ _id }) => _id);
+    const variables = this.variables.filter(({ id, source }) =>
+      nodes.some(({ inputs }) => inputs.variable === id) && (!source || ids.includes(source.nodeId)));
+    return keepConnections(toJSON(nodes, variables), id => ids.includes(id) ? id : undefined);
+  }
+
+  /** Adds a copied flow and selects it. The position is its top left corner, next to the original by default. */
+  pasteNodes (flow: { fluxgram: any[], variables?: Variable[] }, position?: Position) {
+    const { fluxgram, variables = [] } = _cloneDeep(flow);
+    const hasStart = this.nodes.some(({ _refNode }) => _refNode === 'start');
+    const nodes = fluxgram.filter(({ refNode }) => !(refNode === 'start' && hasStart));
+    const unknown = nodes.find(({ refNode }) => !this.getNodeRef(refNode));
+    if (unknown) throw new Error(`Node '${unknown.refNode}' not registered`);
+    if (!nodes.length) return [];
+
+    const ids = new Map<string, string>(nodes.map(({ id }) => [id, this.getFreeId()]));
+    // a name belongs to one output, so the copy of a named node gets its own
+    const named = variables.filter(({ source }) => source && ids.has(source.nodeId))
+      .map(variable => ({ ...variable, id: createId(), copyOf: variable.id }));
+
+    const corner = { x: Math.min(...nodes.map(({ x }) => x)), y: Math.min(...nodes.map(({ y }) => y)) };
+    let offset = _p.subtract(position ?? corner, corner);
+    const isTaken = () => nodes.some(({ x, y }) => this.nodes.some(node => node.x === x + offset.x && node.y === y + offset.y));
+    while (isTaken()) offset = _p.add(offset, PASTE_OFFSET);
+
+    const { fluxgram: data } = keepConnections({
+      variables: [],
+      fluxgram: nodes.map(node => {
+        const variable = named.find(({ copyOf }) => copyOf === node.inputs?.variable)?.id;
+        return {
+          ...node,
+          ..._p.add(node, offset),
+          id: ids.get(node.id),
+          inputs: variable ? { ...node.inputs, variable } : node.inputs,
+        };
+      }),
+    }, id => ids.get(id));
+
+    this.placeNodes(data);
+    variables.filter(({ id, source }) => !source && !this.getVariable(id)).forEach(variable => this.addVariable(variable));
+    named.forEach(({ copyOf, source, ...variable }) =>
+      this.addVariable({ ...variable, source: { ...source, nodeId: ids.get(source.nodeId) } }));
+    this.connectNodes(data);
+
+    const pasted = data.map(({ id }) => this.getNode(id));
+    this.render.select(pasted);
+    setTimeout(() => this.render.forceUpdate());
+    return pasted;
   }
 
   removeNodes (nodes: Node[]) {

@@ -66,7 +66,7 @@ An `Object` node suggests the fields of the parameter it is connected to. Indexe
 
 ### Selecting and copying
 
-Shift+click adds a node to the selection or takes it out, and Shift+drag on the canvas selects an area. Ctrl+A selects everything. Dragging and Delete act on all selected nodes. From code, use `canvas.render.select(nodes)`.
+Shift+click adds a node to the selection or takes it out, and Shift+drag on the canvas selects an area. Ctrl+A selects everything. Dragging and Delete act on all selected nodes. Ctrl+C, Ctrl+X, Ctrl+V and Ctrl+D copy, cut, paste and duplicate them with the wires between them, also from one canvas to another. From code, use `canvas.render.select(nodes)`, `canvas.copyNodes()` and `canvas.pasteNodes(flow)`.
 
 ### Undo and redo
 

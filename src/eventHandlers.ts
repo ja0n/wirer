@@ -31,6 +31,10 @@ export function registerEvents (this: Render) {
   document.addEventListener('mousedown', event => {
     this.isActive = (svg.closest('.wirer-editor') ?? svg.closest('.wirer') ?? svg).contains(event.target as Element);
   }, true);
+  svg.addEventListener('mouseleave', () => { this.pointer = null; });
+  document.addEventListener('copy', onCopy.bind(this));
+  document.addEventListener('cut', onCopy.bind(this));
+  document.addEventListener('paste', onPaste.bind(this));
 
   return store;
 }
@@ -193,6 +197,7 @@ function onMouseMove (this: Render, event: MouseEvent) {
   normalizeEvent(event);
 
   const { dragging, zoom } = this;
+  this.pointer = this.toLocal(event);
   const mouse = event;
 
   if (this.isState('attaching')) {
@@ -262,6 +267,28 @@ function onMouseWheel (this: Render, event: WheelEvent) {
 
 const isTyping = ({ target }: Event) => !!(target as Element).closest?.('input, select, textarea');
 
+function onCopy (this: Render, event: ClipboardEvent) {
+  if (!this.isActive || !this.selection.length || isTyping(event)) return;
+  const { wrapper } = this.config;
+  event.clipboardData.setData('text/plain', JSON.stringify(wrapper.copyNodes()));
+  event.preventDefault();
+  if (event.type === 'cut') wrapper.removeNodes(this.selection);
+}
+
+function onPaste (this: Render, event: ClipboardEvent) {
+  if (!this.isActive || isTyping(event)) return;
+  const text = event.clipboardData.getData('text/plain');
+  // anything can be in the clipboard
+  if (!text.includes('"fluxgram"')) return;
+  event.preventDefault();
+  try {
+    const position = this.pointer ? this.toCanvas(this.pointer) : this.getCenterPoint();
+    this.config.wrapper.pasteNodes(JSON.parse(text), position);
+  } catch (error) {
+    console.warn('The clipboard has no flow that can be pasted here.', error);
+  }
+}
+
 function onKeyDown (this: Render, event: KeyboardEvent) {
   if (isTyping(event)) return;
 
@@ -272,6 +299,11 @@ function onKeyDown (this: Render, event: KeyboardEvent) {
   if (isShortcut && this.isActive && key === 'a') {
     event.preventDefault();
     this.select([...wrapper.nodes]);
+    return;
+  }
+  if (isShortcut && this.isActive && key === 'd' && this.selection.length) {
+    event.preventDefault();
+    wrapper.pasteNodes(wrapper.copyNodes());
     return;
   }
   if (isShortcut && ['z', 'y'].includes(key)) {

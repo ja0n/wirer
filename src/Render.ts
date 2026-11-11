@@ -50,6 +50,8 @@ export default class Render {
   private _lastSelected?: TargetWrappers;
   /** The area being selected, in pixels of the svg. */
   marquee?: { from: Position, to: Position };
+  /** Where the mouse is over the canvas, in pixels of the svg. */
+  pointer?: Position;
   /** Whether the last click was here, shortcuts depend on it. */
   isActive = false;
   dragging?: TargetElement;
