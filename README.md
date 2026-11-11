@@ -56,6 +56,8 @@ The parts also work on their own. `QuickAdd` opens a search on a double click, o
 
 ### Variables
 
+Without a `width` and `height` it fills its parent, which then needs a height. The wheel zooms towards the mouse, and `canvas.render.fit()` shows every node. A `Container` with a `canvas` shows that canvas instead of creating one, so it can be unmounted and shown again.
+
 Variables are declared in the editor's right panel, or on their own with `<VariablesPanel canvas={canvas} />`. They go back to their starting value on every run, and callbacks share them. Constants cannot be set. Right-click an output to give it a name and read it anywhere without a wire.
 
 `canvas.toJSON()` includes them. Pass the whole result to `canvas.loadJSON()`; a bare list of nodes, `toJSON().fluxgram`, still loads but has no variables.

@@ -14,6 +14,8 @@ export default class Scope {
   parent?: Scope;
   cancelled = false;
   callback?: Callback;
+  /** Set on the root once a library was used, which can go on after the flow ends. */
+  lasting = false;
   /** Set by a `break` node to leave the loop, undefined outside of a loop body. */
   ended?: boolean;
   /** Changed variables by id, only used on the root so callbacks share them. */

@@ -339,6 +339,7 @@ const nodeMap: Record<string, NodeConfig> = {
     behavior: resumable(function* (this: Node, findById, context: Context) {
       const signature = listConstructors(this.wirer)[this.inputs.member];
       if (!signature) throw new Error(`"${this.inputs.member}" does not exist. Is its library registered?`);
+      context.scope.root.lasting = true;
 
       return [yield context.scope.instance(this, resumable(function* (this: Node) {
         // callbacks outlive the step that built the object
@@ -364,6 +365,7 @@ const nodeMap: Record<string, NodeConfig> = {
     },
     behavior: resumable(function* (this: Node, findById, context: Context) {
       const { member, signature } = getChoice(this);
+      context.scope.root.lasting = true;
       const receiver = yield* getReceiver(this, context);
       const args = yield* collectArgs(this, signature, context);
       const { owner, key } = locate(this.inputs.type, receiver, member);

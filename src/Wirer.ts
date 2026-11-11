@@ -26,7 +26,7 @@ import type Port from './Port';
 import { Position } from './types';
 import { _p } from './utils/points';
 
-const topics = ['variables', 'flow', 'history', 'selection', 'zoom'] as const;
+const topics = ['variables', 'flow', 'history', 'selection', 'zoom', 'run'] as const;
 type Topic = typeof topics[number];
 type NodeRefs = Record<string, NodeConfig>;
 
@@ -59,6 +59,8 @@ export default class Wirer {
   history?: History;
   /** Changes on every `restore`, for fields that keep their own text. */
   revision = 0;
+  /** Also after the flow ended, if it used a library that may still be busy. */
+  isRunning = false;
   private listeners = Object.fromEntries(topics.map(topic => [topic, new Set()])) as Record<Topic, Set<() => void>>;
   _uid: number;
   _objects: Node[];
@@ -527,6 +529,8 @@ export default class Wirer {
   reset () {
     this.scope?.cancel();
     this.scope = null;
+    this.isRunning = false;
+    this.notify('run');
     this.nodes.forEach(node => node.clearRun());
     this.render.throttleUpdate();
   }
@@ -537,12 +541,22 @@ export default class Wirer {
 
   async run (context?) {
     this.reset();
-    this.scope = new Scope();
+    const scope = new Scope();
+    this.scope = scope;
     const start = _find(this._objects, { _refNode: 'start' });
     if (!start) throw new Error('Start node not found');
 
-    await this.runFrom(start, { ...context, scope: this.scope });
-    return { context };
+    this.isRunning = true;
+    this.notify('run');
+    try {
+      await this.runFrom(start, { ...context, scope });
+      return { context };
+    } finally {
+      if (this.scope === scope && !scope.lasting) {
+        this.isRunning = false;
+        this.notify('run');
+      }
+    }
   }
 
   __compile () {

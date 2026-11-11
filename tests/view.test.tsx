@@ -1,7 +1,7 @@
 import React from 'react';
 import { mount } from 'enzyme';
 import Wirer from '../src/Wirer';
-import { Container, NodeContainer } from '../src/react/components';
+import { Container, Editor, NodeContainer } from '../src/react/components';
 
 const mountCanvas = (props = {}) => {
   let canvas: Wirer;
@@ -85,5 +85,36 @@ test('a clicked node is drawn on top without changing the saved order', () => {
   canvas.render.bringToFront(first);
   expect(canvas.render.getStack().map(({ _id }) => _id)).toEqual([second._id, first._id]);
   expect(canvas.nodes.map(({ _id }) => _id)).toEqual([first._id, second._id]);
+  wrapper.unmount();
+});
+
+test('the editor offers stop only during a run', async () => {
+  let canvas: Wirer;
+  const wrapper = mount(<Editor width={800} height={600} onLoad={ref => { canvas = ref; ref.clearCanvas(); }} />);
+  wrapper.update();
+  const button = (text: string) => wrapper.update().find('button').filterWhere(item => item.text() === text);
+  expect(button('Stop').prop('disabled')).toBe(true);
+
+  const start = canvas.nodes[0];
+  const delay = addNode(canvas, 'delay', 200, 0);
+  canvas.render.sealOrDiscard(start.getPort('flow_out', 0), delay.getPort('flow_in', 0));
+  const run = canvas.run();
+  expect(button('Stop').prop('disabled')).toBe(false);
+  canvas.reset();
+  expect(button('Stop').prop('disabled')).toBe(true);
+  await Promise.race([run, new Promise(resolve => setTimeout(resolve, 50))]);
+  wrapper.unmount();
+});
+
+test('the hint and the selection bar follow the nodes', () => {
+  let canvas: Wirer;
+  const wrapper = mount(<Editor width={800} height={600} onLoad={ref => { canvas = ref; ref.clearCanvas(); }} />);
+  expect(wrapper.update().find('.wirer-hint')).toHaveLength(1);
+  addNode(canvas, 'Alert', 0, 0);
+  canvas.notify('flow');
+  expect(wrapper.update().find('.wirer-hint')).toHaveLength(0);
+  expect(wrapper.find('.wirer-selection')).toHaveLength(0);
+  canvas.render.select([...canvas.nodes]);
+  expect(wrapper.update().find('.wirer-selection').text()).toContain('2 selected');
   wrapper.unmount();
 });
