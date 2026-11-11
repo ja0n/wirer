@@ -31,7 +31,7 @@ const nodeMap: Record<string, NodeConfig> = {
     onSetup (node) {
       const rows = node.getRows();
       // rows keep their name when others are removed, so their value stays with them
-      node.setupPorts({ type: 'data', direction: 'in', length: rows.length }, 0,
+      node.setupNamedPorts('in',
         rows.map((name, index) => ({ label: String(index), name, types: ['unknown'], optional: true })));
     },
     behavior: resumable(function* (this: Node, findById, context) {
@@ -54,7 +54,7 @@ const nodeMap: Record<string, NodeConfig> = {
     onSetup (node) {
       const fields = getTargetFields(node);
       const rows = node.getRows();
-      node.setupPorts({ type: 'data', direction: 'in', length: rows.length }, 0, rows.map(name => {
+      node.setupNamedPorts('in', rows.map(name => {
         const { types = ['unknown'], type, options, fields: nested } = fields.find(field => field.name === name) ?? {};
         return { label: name, name, types, dataType: type, options, fields: nested, optional: true };
       }));

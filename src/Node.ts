@@ -300,18 +300,9 @@ export default class Node {
   }
 
   removeRow (index: number) {
-    const ports = this._ports.in.slice(index);
-    // ports are numbered, so the wires below move up one
-    const following = ports.slice(1).map(({ connections: [connection] }) => connection);
-    this.removePorts(ports);
-
-    this.setArg(this.getRows()[index], undefined);
+    const { [this.getRows()[index]]: removed, ...args } = this.inputs.args ?? {};
+    this.inputs = { ...this.inputs, args };
     this.onChange({ id: 'rows', value: this.getRows().filter((_, row) => row !== index) });
-    following.forEach((connection, offset) => {
-      if (!connection) return;
-      const from = this.wirer.getNode(connection.nodeId).getPort('out', connection.id);
-      this.wirer.render.sealOrDiscard(from, this.getPort('in', index + offset));
-    });
   }
 
   /** The outputs, or the one with the id. A promise only if something had to wait. */
@@ -387,6 +378,21 @@ export default class Node {
       Object.assign(this._ports[key][index + offset], { label, dataType, name, types, options, fields, optional });
     });
     this._ports = { ...this._ports };
+  }
+
+  /** Sets all data ports of one side. Ports are numbered, so wires move along with the name of theirs. */
+  setupNamedPorts (direction: 'in' | 'out', meta: PortMeta[]) {
+    const ports = this._ports[direction];
+    const changed = ports.findIndex(({ name }, index) => name !== meta[index]?.name);
+    const moving = changed === -1 ? [] : ports.slice(changed);
+    const wires = moving.flatMap(({ name, connections }) => connections.map(({ nodeId, id }) =>
+      ({ name, other: this.wirer.getNode(nodeId).getPort(direction === 'in' ? 'out' : 'in', id) })));
+    this.removePorts(moving);
+    this.setupPorts({ type: 'data', direction, length: meta.length }, 0, meta);
+    wires.forEach(({ name, other }) => {
+      const port = this._ports[direction].find(port => port.name === name);
+      if (port) this.wirer.render.sealOrDiscard(...(direction === 'in' ? [other, port] : [port, other]));
+    });
   }
 
   setupPort ({ id, type, direction }: { id: number, type: string, direction: string }, hard = false) {
