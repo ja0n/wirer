@@ -63,7 +63,6 @@ describe('history', () => {
       // the wire to the second input has nowhere to go
       () => { call.onChange({ id: 'member', value: 'tone(note)' }); },
       () => { canvas.render.removeWire(number.wires[0]); },
-      // takes its name and wires with it
       () => { canvas.removeNode(call, true); },
       () => { canvas.removeVariable(variable.id); },
       () => { canvas.clearCanvas(); },

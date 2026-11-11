@@ -56,7 +56,7 @@ export default class Wirer {
   variables: Variable[] = [];
   /** Undo and redo, only once the canvas is on a page. */
   history?: History;
-  /** Counts the times `restore` ran, for fields that keep their own text. */
+  /** Changes on every `restore`, for fields that keep their own text. */
   revision = 0;
   private listeners: Record<Topic, Set<() => void>> = { variables: new Set(), flow: new Set(), history: new Set() };
   _uid: number;

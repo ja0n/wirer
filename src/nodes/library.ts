@@ -204,7 +204,7 @@ function createCallback (node: Node, port: Port, output: number, param: Pick<Par
 
     const pending = run();
     if (!isPromise(pending)) return getReturned();
-    // nothing says whether the library can wait for an unknown value, so it gets the chance to
+    // the library may or may not wait for an unknown value, so let it try
     if (returns.async || returns.types.includes('unknown')) return pending.then(getReturned);
 
     // nobody is left to use what the rest of the callback does

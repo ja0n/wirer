@@ -13,7 +13,6 @@ export default class Scope {
   root: Scope;
   parent?: Scope;
   cancelled = false;
-  /** The callback this runs in, if any. */
   callback?: Callback;
   /** Set by a `break` node to leave the loop, undefined outside of a loop body. */
   ended?: boolean;

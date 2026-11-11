@@ -16,7 +16,7 @@ function listChanges (before: any, after: any, path = ''): string[] {
 
 /** Undo and redo. Changes made together are one step, and so is typing in one field. */
 export default class History {
-  /** The one changed last, which is what the keyboard acts on when a page has several. */
+  /** The one changed last, which the keyboard acts on. */
   static latest?: History;
   private wirer: Wirer;
   private done: string[] = [];
@@ -46,7 +46,6 @@ export default class History {
     this.move(this.undone, this.done);
   }
 
-  /** Forgets every step and starts from the flow as it is. */
   clear () {
     this.done = [];
     this.undone = [];
