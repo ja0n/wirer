@@ -1,7 +1,7 @@
 import React from 'react';
 import { uid } from 'react-uid';
 import Wirer from '../../Wirer';
-import Container from './Container';
+import Container, { EditorContext } from './Container';
 import Details from './Details';
 import Palette from './Palette';
 import ProblemList from './ProblemList';
@@ -149,23 +149,25 @@ const Editor = ({ onLoad, onStop, className, width, height, ...props }: Props) =
         {isAdding && canvas && <Palette canvas={shown} />}
         <div ref={ref} className="wirer-stage">
           <div key={!shown || shown === canvas ? 'main' : uid(shown)} className={classNames('wirer-view', motion?.className)} style={motion?.style}>
-            <Container
-              {...props}
-              {...size}
-              canvas={shown ?? props.canvas}
-              onLoad={loaded => {
-                // also called when the main flow is shown again
-                if (canvas) return;
-                onLoad?.(loaded);
-                setCanvas(loaded);
-              }}
-            >
-              {shown && <EmptyHint canvas={shown} hasPalette={isAdding} />}
-              {shown && <FunctionTab canvas={shown} />}
-              <SelectionBar />
-              <ZoomControls />
-              <QuickAdd />
-            </Container>
+            <EditorContext.Provider value>
+              <Container
+                {...props}
+                {...size}
+                canvas={shown ?? props.canvas}
+                onLoad={loaded => {
+                  // also called when the main flow is shown again
+                  if (canvas) return;
+                  onLoad?.(loaded);
+                  setCanvas(loaded);
+                }}
+              >
+                {shown && <EmptyHint canvas={shown} hasPalette={isAdding} />}
+                {shown && <FunctionTab canvas={shown} />}
+                <SelectionBar />
+                <ZoomControls />
+                <QuickAdd />
+              </Container>
+            </EditorContext.Provider>
           </div>
         </div>
         {hasDetails && canvas && <Details canvas={canvas} />}

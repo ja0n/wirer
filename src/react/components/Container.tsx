@@ -5,6 +5,8 @@ import { NodeList, Connections } from './index'
 import { classNames } from '../../utils/dom';
 
 export const WirerContext = React.createContext<Wirer>(null);
+/** Whether there is an editor around the canvas, which can open functions. */
+export const EditorContext = React.createContext(false);
 
 interface Props {
   /** Shows this one instead of creating a canvas. */
@@ -32,7 +34,13 @@ export default class Container extends React.Component<Props> {
 
   componentDidMount () {
     // the first render had no svg to draw on, and the wires need the nodes of the second one
-    if (this.props.canvas) this.forceUpdate(() => this.forceUpdate());
+    if (!this.props.canvas) return;
+    this.forceUpdate(() => {
+      const { render } = this.canvas;
+      if (render.shouldFit) render.fit();
+      render.shouldFit = false;
+      this.forceUpdate();
+    });
   }
 
   componentDidUpdate ({ width, height }: Props) {

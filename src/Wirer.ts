@@ -132,7 +132,8 @@ export default class Wirer {
     Object.assign(next.render, { themeStyles, internalRender, isActive: shown.render.isActive });
     if (next !== this) this.openedBy = node;
     this.shown = next;
-    if (!next.render._svg) next.render.fit();
+    // nodes have no size before they are on the page
+    if (!next.render._svg) next.render.shouldFit = true;
     this.notify('view');
   }
 

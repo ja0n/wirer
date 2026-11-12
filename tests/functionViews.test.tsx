@@ -164,3 +164,12 @@ test('a function that goes away while it is open leads to the main flow', () => 
   expect(tab()).toHaveLength(0);
   expect(canvas.shown).toBe(canvas);
 });
+
+test('functions of a flow loaded right away can be opened', () => {
+  addStrum();
+  const flow = JSON.parse(JSON.stringify(canvas.toJSON()));
+  wrapper.unmount();
+  wrapper = mount(<Editor width={800} height={600} onLoad={ref => { canvas = ref; ref.loadJSON(flow); }} />);
+  click('Open strum', '.wirer-node');
+  expect(tab().text()).toContain('strum');
+});

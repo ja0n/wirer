@@ -5,7 +5,7 @@ import { Port } from './PortList';
 import ArgField from './ArgField';
 import NodeModel, { GuiConfig } from '../../Node'
 import PortModel from '../../Port';
-import { WirerContext } from './Container';
+import { EditorContext, WirerContext } from './Container';
 import { classNames } from '../../utils/dom';
 import { getMissingInputs } from '../../problems';
 import { CALL, ENTRY, RETURN } from '../../functions';
@@ -94,6 +94,7 @@ const Node = (props: Props) => {
     className
   } = props;
   const wirer = React.useContext(WirerContext);
+  const hasEditor = React.useContext(EditorContext);
   const themeStyles = wirer.render.themeStyles;
   const isSelected = wirer.render.selection.includes(wrapper);
   const headerStyle = {
@@ -144,7 +145,7 @@ const Node = (props: Props) => {
         {headerFields.map(([id, config]) => (
           <MemberSelect key={id} id={id} config={config} value={inputs[id]} onChange={onChange} />
         ))}
-        {wrapper._refNode === CALL && wirer.canOpen && wirer.getFunction(inputs.function) && (
+        {wrapper._refNode === CALL && hasEditor && wirer.getFunction(inputs.function) && (
           <button type="button" className="wirer-node-open" aria-label={`Open ${title}`} onClick={() => wirer.open(inputs.function, wrapper)}>Open</button>
         )}
         {wrapper._refNode !== ENTRY && (

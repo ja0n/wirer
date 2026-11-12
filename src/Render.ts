@@ -51,6 +51,8 @@ export default class Render {
   /** Every selected node, the last one also being `lastSelected`. */
   selection: Node[] = [];
   private _lastSelected?: TargetWrappers;
+  /** Set until the canvas is first shown. */
+  shouldFit = false;
   /** The area being selected, in pixels of the svg. */
   marquee?: { from: Position, to: Position };
   /** Where the mouse is over the canvas, in pixels of the svg. */
