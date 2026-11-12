@@ -4,12 +4,21 @@ import { uid } from 'react-uid';
 import Line from './Line';
 import Wire from './Wire';
 
+// the svg of the port, its own element is larger than what is drawn
+const getAnchor = point => _get(point, '_el.parentNode', point);
 
 const Connections = ({ connections, canvas, ...props }) => {
   if (canvas.render.internalRender)
     return connections.map((wire) => {
       return (
-        <Wire key={uid(wire)} wrapper={wire} zoom={canvas.render.zoom} offset={canvas.render.offset} />
+        <Wire
+          key={uid(wire)}
+          wrapper={wire}
+          zoom={canvas.render.zoom}
+          offset={canvas.render.offset}
+          isSelected={wire === canvas.render.selectedWire}
+          isLoose={wire === canvas.render.looseWire}
+        />
       );
     });
 
@@ -19,8 +28,8 @@ const Connections = ({ connections, canvas, ...props }) => {
       return (
         <Line
           key={uid(wire)}
-          start={_get(sourcePort, '_el', sourcePort)}
-          end={_get(targetPort, '_el', targetPort)}
+          start={getAnchor(sourcePort)}
+          end={getAnchor(targetPort)}
           size={4 * canvas.render.zoom}
           onLoad={(line) => {
             const { svg } = line.getProps();

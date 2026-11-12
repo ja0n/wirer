@@ -1,15 +1,42 @@
 import React from 'react';
-import _get from 'lodash/get';
 import BaseWire from '../../BaseWire';
-import { Offset, Zoom } from '../../types';
+import { Offset, Position, Zoom } from '../../types';
 import Port from '../../Port';
+import { classNames } from '../../utils/dom';
 import { getShownType } from '../../values';
 
 type Props = {
   wrapper: BaseWire;
   zoom: Zoom;
   offset: Offset;
+  isSelected?: boolean;
+  /** Still being drawn by the mouse. */
+  isLoose?: boolean;
 }
+
+const MIN_REACH = 40;
+const MAX_REACH = 160;
+
+/** How far the curve goes sideways at both ends. The direction is -1 when it is drawn from an input. */
+function getReach (from: Position, to: Position, direction: number, zoom: number) {
+  const forward = (to.x - from.x) * direction;
+  const limit = forward < 0 ? MAX_REACH * zoom : Infinity;
+  return Math.min(
+    Math.max(MIN_REACH * zoom, Math.abs(forward) / 2),
+    limit,
+    Math.hypot(to.x - from.x, to.y - from.y) / 2,
+  ) * direction;
+}
+
+export function describeCurve (from: Position, to: Position, direction = 1, zoom = 1) {
+  const reach = getReach(from, to, direction, zoom);
+  return ['M', from.x, from.y, 'C', from.x + reach, from.y, to.x - reach, to.y, to.x, to.y].join(' ');
+}
+
+const getWireType = (points: (Port | Position)[]) => {
+  const types = points.filter((point): point is Port => point instanceof Port).map(getShownType);
+  return types.find(type => type !== 'unknown') ?? 'unknown';
+};
 
 export default class Wire extends React.Component<Props> {
   setupInstance (ref: SVGElement) {
@@ -20,14 +47,12 @@ export default class Wire extends React.Component<Props> {
   }
 
   render() {
-    const { wrapper, offset, zoom } = this.props;
-    const [p1, p2] = wrapper.getControlPoints();
-    // handle port position or an arbitrary one
-    const sourcePoint = p1 instanceof Port ? getEdge(p1, offset, zoom) : p1;
-    const targetPoint = p2 instanceof Port ? getEdge(p2, offset, zoom) : p2;
+    const { wrapper, offset, zoom, isSelected, isLoose } = this.props;
+    const points = wrapper.getControlPoints();
+    const [from, to] = points.map(point => point instanceof Port ? point.getPoint(offset, zoom) : point);
+    const type = getWireType(points);
     const direction = wrapper._inverted ? -1 : 1;
-    const jointOffset = dt2p(sourcePoint.x, sourcePoint.y, targetPoint.x, targetPoint.y)/2;
-    const d = describeJoint(sourcePoint.x, sourcePoint.y, targetPoint.x, targetPoint.y, jointOffset * direction);
+    const d = describeCurve(from, to, direction, zoom);
     const setupRef = (ref) => {
       if (ref) {
         ref.wrapper = wrapper;
@@ -35,29 +60,16 @@ export default class Wire extends React.Component<Props> {
       }
     }
     return (
-      <g className={`wirer-wire wirer-wire-${getWireType([p1, p2])}`} ref={ref => this.setupInstance(ref)}>
-        {['wirer-wire-cable', 'wirer-wire-stripe'].map(name => (
+      <g
+        className={classNames('wirer-wire', `wirer-wire-${type}`, `wirer-type-${type}`, isSelected && 'is-selected', isLoose && 'is-loose')}
+        style={{ '--wirer-zoom': zoom } as React.CSSProperties}
+        ref={ref => this.setupInstance(ref)}
+      >
+        {/* the ring is what takes the mouse */}
+        {['wirer-wire-ring', 'wirer-wire-cable', 'wirer-wire-core'].map(name => (
           <path key={name} className={name} d={d} type="wire" ref={setupRef} />
         ))}
       </g>
     );
   }
 }
-
-// stops beside the port, whose shape tells the type
-const getEdge = (port: Port, offset: Offset, zoom: Zoom) => {
-  const { x, y } = port.getPoint(offset, zoom);
-  return { x: x + (port.direction === 'out' ? 10 : -11) * zoom, y };
-};
-
-const getWireType = (points: (Port | {})[]) => {
-  const types = points.filter((point): point is Port => point instanceof Port).map(getShownType);
-  return types.find(type => type !== 'unknown') ?? 'unknown';
-};
-
-const describeJoint = (x1: any, y1: any, x2: number, y2: any, offset: number) =>
-  [ "M", x1, y1,
-    "C", x1 + offset, y1, x2 - offset, y2, x2, y2
-  ].join(" ");
-
-const dt2p = (x1: number, y1: number, x2: number, y2: number) => Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));

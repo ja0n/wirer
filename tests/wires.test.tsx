@@ -1,0 +1,65 @@
+import React from 'react';
+import { mount } from 'enzyme';
+import type Wirer from '../src/Wirer';
+import { Container } from '../src/react/components';
+import { describeCurve } from '../src/react/components/Wire';
+
+let canvas: Wirer;
+let wrapper;
+
+beforeEach(() => {
+  jest.spyOn(console, 'debug').mockImplementation(() => {});
+  wrapper = mount(<Container onLoad={ref => { canvas = ref; }} />);
+  canvas.clearCanvas(false);
+});
+
+afterEach(() => wrapper.unmount());
+
+const add = (name: string, inputs = {}) => {
+  const node = canvas.createNode(name, { inputs });
+  canvas.addNode(node);
+  return node;
+};
+const fire = (target: Element, type: string, options = {}) =>
+  target.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, ...options }));
+const isOpen = port => !!port._el.parentNode.querySelector('.wirer-port-hole');
+
+test('a port is a socket until something is plugged in', () => {
+  const [source, alert] = [add('SourceString'), add('Alert')];
+  const ports = [source.getPort('out', 0), alert.getPort('in', 0)];
+  expect(ports.map(isOpen)).toEqual([true, true]);
+  const wire = canvas.render.sealOrDiscard(...ports);
+  expect(ports.map(isOpen)).toEqual([false, false]);
+  canvas.render.removeWire(wire);
+  canvas.render.forceUpdate();
+  expect(ports.map(isOpen)).toEqual([true, true]);
+});
+
+test('a wire that is clicked shows that it is selected', () => {
+  const wire = canvas.render.sealOrDiscard(add('SourceString').getPort('out', 0), add('Alert').getPort('in', 0));
+  const group = () => wrapper.update().find('g.wirer-wire');
+  expect(group().hasClass('is-selected')).toBe(false);
+  fire(wire._el.querySelector('.wirer-wire-ring'), 'mousedown');
+  canvas.render.forceUpdate();
+  expect(group().hasClass('is-selected')).toBe(true);
+});
+
+describe('the curve of a wire', () => {
+  const getReach = (x: number, y: number, direction?: number, zoom?: number) =>
+    Number(describeCurve({ x: 0, y: 0 }, { x, y }, direction, zoom).split(' ')[4]);
+
+  test('goes halfway when the ports face each other', () => expect(getReach(400, 100)).toBe(200));
+  test('leaves the port sideways when the other one is below', () => expect(getReach(0, 300)).toBe(40));
+  test('stays close to the nodes when it goes back', () => expect(getReach(-1000, 0)).toBe(160));
+  test('is short between ports that are close', () => expect(getReach(10, 0)).toBe(5));
+  test('turns around when drawn from an input', () => expect(getReach(-400, 0, -1)).toBe(-200));
+  test('grows with the zoom', () => expect(getReach(0, 900, 1, 2)).toBe(80));
+});
+
+test('a flow port is a socket until it is connected', () => {
+  const [first, second] = [add('Alert'), add('Alert')];
+  const ports = [first.getPort('flow_out', 0), second.getPort('flow_in', 0)];
+  expect(ports.map(isOpen)).toEqual([true, true]);
+  canvas.render.sealOrDiscard(...ports);
+  expect(ports.map(isOpen)).toEqual([false, false]);
+});

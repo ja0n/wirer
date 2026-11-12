@@ -26,7 +26,7 @@
     --wirer-list: #3AB7C9;
     --wirer-unknown: #9AA0A6;
 
-    --wirer-cable: #505050;
+    --wirer-cable: #000;
     --wirer-font: 'Recursive', 'Work Sans', sans-serif;
     --wirer-font-code: 'Recursive', ui-monospace, monospace;
   }
@@ -112,7 +112,6 @@
   }
 
   [data-blocked] {
-    opacity: 0.2;
     cursor: not-allowed;
   }
 
@@ -484,13 +483,32 @@
     fill: var(--wirer-port-color, var(--wirer-type));
     stroke: var(--wirer-ink);
     stroke-linejoin: round;
-    stroke-width: 2.5;
+    stroke-width: 2;
   }
 
-  .wirer-port-dot {
-    fill: var(--wirer-ink);
+  .wirer-port-target {
+    fill: transparent;
     stroke: none;
+  }
+
+  .wirer-port-shape {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 100ms ease-out;
     pointer-events: none;
+  }
+
+  .wirer-port-target:not([data-blocked]):hover + .wirer-port-shape {
+    transform: scale(1.25);
+  }
+
+  .wirer-port-target[data-blocked] + .wirer-port-shape {
+    opacity: 0.2;
+  }
+
+  .wirer-port-hole {
+    fill: var(--wirer-body);
+    stroke: none;
   }
 
   .wirer-type-flow { --wirer-type: var(--wirer-flow); }
@@ -500,40 +518,69 @@
   .wirer-type-object { --wirer-type: var(--wirer-object); }
   .wirer-type-list { --wirer-type: var(--wirer-list); }
 
-  .wirer-type-unknown {
-    --wirer-type: var(--wirer-body);
-    stroke: var(--wirer-unknown);
-  }
+  .wirer-type-unknown { --wirer-type: var(--wirer-unknown); }
 
-  .wirer-wire { --wirer-stripe: #fff; }
-  .wirer-wire-number { --wirer-stripe: var(--wirer-number); }
-  .wirer-wire-text { --wirer-stripe: var(--wirer-text); }
-  .wirer-wire-boolean { --wirer-stripe: #FF9F80; }
-  .wirer-wire-object { --wirer-stripe: #CDBDF6; }
-  .wirer-wire-list { --wirer-stripe: var(--wirer-list); }
+  .wirer-wire {
+    --wirer-wire-width: 5px;
+    --wirer-core-width: 3px;
+  }
 
   .wirer-wire path {
     fill: none;
-    stroke: var(--wirer-cable);
-    stroke-width: 6;
     stroke-linecap: round;
+    pointer-events: none;
   }
 
-  .wirer-wire .wirer-wire-stripe {
-    stroke: var(--wirer-stripe);
-    stroke-width: 2.5;
-    stroke-dasharray: 6 7;
+  .wirer-wire .wirer-wire-ring {
+    stroke: transparent;
+    stroke-width: calc((var(--wirer-wire-width) + 8px) * var(--wirer-zoom, 1));
+    pointer-events: stroke;
   }
 
-  .wirer-wire-flow .wirer-wire-cable {
+  .wirer-wire .wirer-wire-cable {
+    stroke: var(--wirer-cable);
+    stroke-width: calc(var(--wirer-wire-width) * var(--wirer-zoom, 1));
+  }
+
+  .wirer-wire .wirer-wire-core {
+    stroke: var(--wirer-type);
+    stroke-width: calc(var(--wirer-core-width) * var(--wirer-zoom, 1));
+  }
+
+  .wirer-wire:hover .wirer-wire-ring {
+    stroke: var(--wirer-body);
+  }
+
+  /* the same double ring as a selected node */
+  .wirer-wire.is-selected .wirer-wire-ring {
     stroke: var(--wirer-ink);
-    stroke-width: 8;
+    stroke-width: calc((var(--wirer-wire-width) + 10px) * var(--wirer-zoom, 1));
   }
 
-  .wirer-wire-flow .wirer-wire-stripe {
-    stroke: var(--wirer-flow);
-    stroke-width: 4;
-    stroke-dasharray: none;
+  .wirer-wire.is-selected .wirer-wire-cable {
+    stroke: var(--wirer-body);
+    stroke-width: calc((var(--wirer-wire-width) + 6px) * var(--wirer-zoom, 1));
+  }
+
+  .wirer-wire.is-selected .wirer-wire-core {
+    stroke-width: calc(var(--wirer-wire-width) * var(--wirer-zoom, 1));
+  }
+
+  /* lets the mouse find the port below its end */
+  .wirer-wire.is-loose .wirer-wire-ring {
+    stroke: none;
+    pointer-events: none;
+  }
+
+  .wirer-wire.is-loose .wirer-wire-core {
+    stroke-linecap: butt;
+    stroke-dasharray: calc(10px * var(--wirer-zoom, 1)) calc(8px * var(--wirer-zoom, 1));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wirer-port-shape {
+      transition: none;
+    }
   }
 
   .wirer-editor {

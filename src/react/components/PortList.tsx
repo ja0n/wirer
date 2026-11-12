@@ -37,8 +37,9 @@ export const Port = ({ port }: { port: PortModel }) => {
   return (
     <svg className={`wirer-port wirer-port-${port.type} wirer-type-${shown}`} style={style} viewBox="0 0 18 18" onMouseEnter={refresh}>
       {description && <title>{description}</title>}
-      {/* the element changes with the type, and the port has to follow it */}
-      <PortShape key={shown} type={shown} style={themeStyles.nodePortCircle} ref={ref => ref && port.setupInstance(ref)} />
+      {/* larger than the shape, to be easy to hit */}
+      <circle className="wirer-port-target" cx="9" cy="9" r="14" ref={ref => ref && port.setupInstance(ref)} />
+      <PortShape type={shown} isOpen={!port.connections.length} style={themeStyles.nodePortCircle} />
     </svg>
   );
 };
