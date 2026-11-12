@@ -1,0 +1,488 @@
+{
+  "fluxgram": [
+    {
+      "refNode": "start",
+      "inputs": {},
+      "id": "0",
+      "x": 30,
+      "y": 30,
+      "ports": {
+        "in": [],
+        "out": [],
+        "flow_in": [
+          []
+        ],
+        "flow_out": [
+          [
+            {
+              "nodeId": "2",
+              "id": 0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "refNode": "new",
+      "inputs": {
+        "member": "Tone.PolySynth(options)"
+      },
+      "id": "1",
+      "x": 30,
+      "y": 200,
+      "ports": {
+        "in": [
+          []
+        ],
+        "out": [
+          [
+            {
+              "nodeId": "2",
+              "id": 0
+            },
+            {
+              "nodeId": "7",
+              "id": 0
+            },
+            {
+              "nodeId": "9",
+              "id": 0
+            }
+          ]
+        ],
+        "flow_in": [],
+        "flow_out": []
+      }
+    },
+    {
+      "refNode": "call",
+      "inputs": {
+        "member": "toDestination()",
+        "type": "Tone.PolySynth"
+      },
+      "id": "2",
+      "x": 300,
+      "y": 30,
+      "ports": {
+        "in": [
+          [
+            {
+              "nodeId": "1",
+              "id": 0
+            }
+          ]
+        ],
+        "out": [
+          []
+        ],
+        "flow_in": [
+          [
+            {
+              "nodeId": "0",
+              "id": 0
+            }
+          ]
+        ],
+        "flow_out": [
+          [
+            {
+              "nodeId": "7",
+              "id": 0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "refNode": "list",
+      "inputs": {
+        "rows": [
+          "0",
+          "1",
+          "2"
+        ],
+        "args": {
+          "0": "C4",
+          "1": "E4",
+          "2": "G4"
+        }
+      },
+      "id": "3",
+      "x": 60,
+      "y": 360,
+      "ports": {
+        "in": [
+          [],
+          [],
+          []
+        ],
+        "out": [
+          [
+            {
+              "nodeId": "7",
+              "id": 1
+            }
+          ]
+        ],
+        "flow_in": [],
+        "flow_out": []
+      }
+    },
+    {
+      "refNode": "callFunction",
+      "inputs": {
+        "function": "fc0tdajauu"
+      },
+      "id": "7",
+      "x": 620,
+      "y": 30,
+      "ports": {
+        "in": [
+          [
+            {
+              "nodeId": "1",
+              "id": 0
+            }
+          ],
+          [
+            {
+              "nodeId": "3",
+              "id": 0
+            }
+          ]
+        ],
+        "out": [],
+        "flow_in": [
+          [
+            {
+              "nodeId": "2",
+              "id": 0
+            }
+          ]
+        ],
+        "flow_out": [
+          [
+            {
+              "nodeId": "8",
+              "id": 0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "refNode": "delay",
+      "inputs": {
+        "args": {
+          "ms": 400
+        }
+      },
+      "id": "8",
+      "x": 820,
+      "y": 30,
+      "ports": {
+        "in": [
+          []
+        ],
+        "out": [],
+        "flow_in": [
+          [
+            {
+              "nodeId": "7",
+              "id": 0
+            }
+          ]
+        ],
+        "flow_out": [
+          [
+            {
+              "nodeId": "9",
+              "id": 0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "refNode": "callFunction",
+      "inputs": {
+        "function": "fc0tdajauu"
+      },
+      "id": "9",
+      "x": 1100,
+      "y": 30,
+      "ports": {
+        "in": [
+          [
+            {
+              "nodeId": "1",
+              "id": 0
+            }
+          ],
+          [
+            {
+              "nodeId": "10",
+              "id": 0
+            }
+          ]
+        ],
+        "out": [],
+        "flow_in": [
+          [
+            {
+              "nodeId": "8",
+              "id": 0
+            }
+          ]
+        ],
+        "flow_out": [
+          []
+        ]
+      }
+    },
+    {
+      "refNode": "list",
+      "inputs": {
+        "rows": [
+          "0",
+          "1",
+          "2"
+        ],
+        "args": {
+          "0": "A3",
+          "1": "C4",
+          "2": "E4"
+        }
+      },
+      "id": "10",
+      "x": 560,
+      "y": 360,
+      "ports": {
+        "in": [
+          [],
+          [],
+          []
+        ],
+        "out": [
+          [
+            {
+              "nodeId": "9",
+              "id": 1
+            }
+          ]
+        ],
+        "flow_in": [],
+        "flow_out": []
+      }
+    }
+  ],
+  "variables": [],
+  "functions": [
+    {
+      "id": "fc0tdajauu",
+      "name": "strum",
+      "isStep": true,
+      "inputs": [
+        {
+          "id": "otwftzttte",
+          "types": [
+            "object"
+          ],
+          "name": "synth",
+          "dataType": "Tone.PolySynth"
+        },
+        {
+          "id": "l41x08hnpl",
+          "types": [
+            "list"
+          ],
+          "name": "notes"
+        }
+      ],
+      "outputs": [],
+      "fluxgram": [
+        {
+          "refNode": "functionInputs",
+          "inputs": {},
+          "id": "0",
+          "x": 30,
+          "y": 30,
+          "ports": {
+            "in": [],
+            "out": [
+              [
+                {
+                  "nodeId": "3",
+                  "id": 0
+                }
+              ],
+              [
+                {
+                  "nodeId": "2",
+                  "id": 0
+                }
+              ]
+            ],
+            "flow_in": [],
+            "flow_out": [
+              [
+                {
+                  "nodeId": "2",
+                  "id": 0
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "refNode": "functionReturn",
+          "inputs": {},
+          "id": "1",
+          "x": 1125,
+          "y": 30,
+          "ports": {
+            "in": [],
+            "out": [],
+            "flow_in": [
+              [
+                {
+                  "nodeId": "2",
+                  "id": 1
+                }
+              ]
+            ],
+            "flow_out": []
+          }
+        },
+        {
+          "refNode": "forEach",
+          "inputs": {},
+          "id": "2",
+          "x": 210,
+          "y": 30,
+          "ports": {
+            "in": [
+              [
+                {
+                  "nodeId": "0",
+                  "id": 1
+                }
+              ]
+            ],
+            "out": [
+              [
+                {
+                  "nodeId": "3",
+                  "id": 1
+                }
+              ],
+              []
+            ],
+            "flow_in": [
+              [
+                {
+                  "nodeId": "0",
+                  "id": 0
+                }
+              ]
+            ],
+            "flow_out": [
+              [
+                {
+                  "nodeId": "3",
+                  "id": 0
+                }
+              ],
+              [
+                {
+                  "nodeId": "1",
+                  "id": 0
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "refNode": "call",
+          "inputs": {
+            "member": "triggerAttackRelease(notes, duration, time, velocity)",
+            "type": "Tone.PolySynth",
+            "args": {
+              "duration": "8n"
+            }
+          },
+          "id": "3",
+          "x": 470,
+          "y": 120,
+          "ports": {
+            "in": [
+              [
+                {
+                  "nodeId": "0",
+                  "id": 0
+                }
+              ],
+              [
+                {
+                  "nodeId": "2",
+                  "id": 0
+                }
+              ],
+              [],
+              [],
+              []
+            ],
+            "out": [
+              []
+            ],
+            "flow_in": [
+              [
+                {
+                  "nodeId": "2",
+                  "id": 0
+                }
+              ]
+            ],
+            "flow_out": [
+              [
+                {
+                  "nodeId": "4",
+                  "id": 0
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "refNode": "delay",
+          "inputs": {
+            "args": {
+              "ms": 90
+            }
+          },
+          "id": "4",
+          "x": 830,
+          "y": 120,
+          "ports": {
+            "in": [
+              []
+            ],
+            "out": [],
+            "flow_in": [
+              [
+                {
+                  "nodeId": "3",
+                  "id": 0
+                }
+              ]
+            ],
+            "flow_out": [
+              []
+            ]
+          }
+        }
+      ],
+      "variables": []
+    }
+  ]
+}
