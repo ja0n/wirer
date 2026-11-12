@@ -16,6 +16,7 @@ type Props = {
 
 const MIN_REACH = 40;
 const MAX_REACH = 160;
+const MIN_ARROW_LENGTH = 120;
 
 /** How far the curve goes sideways at both ends. The direction is -1 when it is drawn from an input. */
 function getReach (from: Position, to: Position, direction: number, zoom: number) {
@@ -31,6 +32,15 @@ function getReach (from: Position, to: Position, direction: number, zoom: number
 export function describeCurve (from: Position, to: Position, direction = 1, zoom = 1) {
   const reach = getReach(from, to, direction, zoom);
   return ['M', from.x, from.y, 'C', from.x + reach, from.y, to.x - reach, to.y, to.x, to.y].join(' ');
+}
+
+/** The middle of the curve, and where it goes there, in degrees. Nothing when the wire is short. */
+export function getMiddle (from: Position, to: Position, direction = 1, zoom = 1) {
+  const [x, y] = [to.x - from.x, to.y - from.y];
+  if (Math.hypot(x, y) < MIN_ARROW_LENGTH * zoom) return undefined;
+  const reach = getReach(from, to, direction, zoom);
+  const angle = Math.atan2(y * direction, (x - reach) * direction) * 180 / Math.PI;
+  return { x: from.x + x / 2, y: from.y + y / 2, angle };
 }
 
 const getWireType = (points: (Port | Position)[]) => {
@@ -53,6 +63,7 @@ export default class Wire extends React.Component<Props> {
     const type = getWireType(points);
     const direction = wrapper._inverted ? -1 : 1;
     const d = describeCurve(from, to, direction, zoom);
+    const middle = type === 'flow' && getMiddle(from, to, direction, zoom);
     const setupRef = (ref) => {
       if (ref) {
         ref.wrapper = wrapper;
@@ -69,6 +80,13 @@ export default class Wire extends React.Component<Props> {
         {['wirer-wire-ring', 'wirer-wire-cable', 'wirer-wire-core'].map(name => (
           <path key={name} className={name} d={d} type="wire" ref={setupRef} />
         ))}
+        {middle && (
+          <path
+            className="wirer-wire-arrow"
+            d="M-5 -7 L7 0 L-5 7 Z"
+            transform={`translate(${middle.x} ${middle.y}) rotate(${middle.angle}) scale(${zoom})`}
+          />
+        )}
       </g>
     );
   }

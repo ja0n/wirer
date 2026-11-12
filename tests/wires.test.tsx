@@ -2,7 +2,7 @@ import React from 'react';
 import { mount } from 'enzyme';
 import type Wirer from '../src/Wirer';
 import { Container } from '../src/react/components';
-import { describeCurve } from '../src/react/components/Wire';
+import { describeCurve, getMiddle } from '../src/react/components/Wire';
 
 let canvas: Wirer;
 let wrapper;
@@ -75,4 +75,22 @@ test('a flow port is a socket until it is connected', () => {
   expect(ports.map(isOpen)).toEqual([true, true]);
   canvas.render.sealOrDiscard(...ports);
   expect(ports.map(isOpen)).toEqual([false, false]);
+});
+
+describe('the arrow halfway a flow wire', () => {
+  const middle = (x: number, y: number, direction?: number) => getMiddle({ x: 0, y: 0 }, { x, y }, direction);
+
+  test('points to the next step', () => expect(middle(400, 0)).toEqual({ x: 200, y: 0, angle: 0 }));
+  test('points back when the next step is behind', () => expect(Math.abs(middle(-400, 0).angle)).toBe(180));
+  test('points the same way when drawn from the input', () => {
+    expect(middle(-400, -100, -1).angle).toBeCloseTo(middle(400, 100).angle);
+  });
+  test('is left out of a short wire', () => expect(middle(60, 40)).toBeUndefined());
+  test('is only on flow wires', () => {
+    const [source, first, second] = [add('SourceString'), add('Alert'), add('Alert')];
+    [source, first, second].forEach((node, index) => Object.assign(node, { x: index * 400 }));
+    canvas.render.sealOrDiscard(source.getPort('out', 0), first.getPort('in', 0));
+    canvas.render.sealOrDiscard(first.getPort('flow_out', 0), second.getPort('flow_in', 0));
+    expect(wrapper.update().find('.wirer-wire').map(wire => wire.find('.wirer-wire-arrow').length)).toEqual([0, 1]);
+  });
 });

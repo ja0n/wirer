@@ -547,6 +547,13 @@
     stroke-width: calc(var(--wirer-core-width) * var(--wirer-zoom, 1));
   }
 
+  .wirer-wire .wirer-wire-arrow {
+    fill: var(--wirer-cable);
+    stroke: var(--wirer-cable);
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
   .wirer-wire:hover .wirer-wire-ring {
     stroke: var(--wirer-body);
   }
