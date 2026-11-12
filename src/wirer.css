@@ -16,6 +16,8 @@
     --wirer-variable: #19B5A5;
     --wirer-function: #F58FBC;
 
+    --wirer-active: #2549E4;
+
     --wirer-flow: #2549E4;
     --wirer-number: #B8D430;
     --wirer-text: #F2A33A;
@@ -53,9 +55,9 @@
   }
 
   .wirer-marquee {
-    fill: var(--wirer-flow);
+    fill: var(--wirer-active);
     fill-opacity: 0.1;
-    stroke: var(--wirer-flow);
+    stroke: var(--wirer-active);
     stroke-width: 2px;
     pointer-events: none;
   }
@@ -94,7 +96,7 @@
 
   [data-running] > foreignObject > .wirer-node,
   [data-running] > foreignObject > .wirer-pill {
-    box-shadow: 0 0 0 5px var(--wirer-flow);
+    box-shadow: 0 0 0 5px var(--wirer-active);
     animation: wirer-running 0.8s ease-in-out infinite alternate;
   }
 
@@ -429,7 +431,7 @@
   .wirer-node-open:focus-visible,
   .wirer-member:focus-within,
   .wirer-type-picker:focus-within {
-    outline: 2px solid var(--wirer-flow);
+    outline: 2px solid var(--wirer-active);
     outline-offset: 1px;
   }
 
@@ -739,7 +741,7 @@
   }
 
   .wirer-toolbar button.is-primary {
-    background: var(--wirer-flow);
+    background: var(--wirer-active);
     color: #fff;
   }
 
@@ -919,7 +921,7 @@
   .wirer-selection button:focus-visible,
   .wirer-palette summary:focus-visible,
   .wirer-item:focus-visible {
-    outline: 2px solid var(--wirer-flow);
+    outline: 2px solid var(--wirer-active);
     outline-offset: -2px;
   }
 
@@ -1015,7 +1017,7 @@
 
   .wirer-variable-constant input {
     margin: 0;
-    accent-color: var(--wirer-flow);
+    accent-color: var(--wirer-active);
   }
 
   .wirer-variable-confirm {
@@ -1076,7 +1078,7 @@
 
   .wirer-chip:focus-visible,
   .wirer-variable-confirm button:focus-visible {
-    outline: 2px solid var(--wirer-flow);
+    outline: 2px solid var(--wirer-active);
     outline-offset: 1px;
   }
 }

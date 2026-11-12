@@ -27,7 +27,7 @@ Import the stylesheet once (the browser bundle already includes it):
 import 'wirer/dist/wirer.css';
 ```
 
-Colours and fonts are CSS variables on `.wirer`, such as `--wirer-bench`, `--wirer-ink`, `--wirer-flow` and `--wirer-font`. The parts have stable class names: `wirer-canvas`, `wirer-node`, `wirer-node-header`, `wirer-port`, `wirer-input` and `wirer-wire`.
+Colours and fonts are CSS variables on `.wirer`, such as `--wirer-bench`, `--wirer-ink` and `--wirer-font`. `--wirer-active` marks what runs, is focused or is the main button, `--wirer-flow` the flow ports and wires, and `--wirer-cable` outlines the wires. The parts have stable class names: `wirer-canvas`, `wirer-node`, `wirer-node-header`, `wirer-port`, `wirer-input` and `wirer-wire`.
 ```css
 .wirer { --wirer-bench: #fff; }
 .wirer-node { border-radius: 4px; }
