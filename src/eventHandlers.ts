@@ -298,6 +298,12 @@ function onKeyDown (this: Render, event: KeyboardEvent) {
     wrapper.pasteNodes(wrapper.copyNodes());
     return;
   }
+  // without an editor there is no way to open it
+  if (isShortcut && this.isActive && key === 'g' && this.selection.length && wrapper.canOpen) {
+    event.preventDefault();
+    wrapper.groupSelection();
+    return;
+  }
   if (isShortcut && ['z', 'y'].includes(key)) {
     // a wire or node held by the mouse could be gone afterwards
     if (history !== History.latest || this.dragging || this._aux.wire) return;

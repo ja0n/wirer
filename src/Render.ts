@@ -53,6 +53,8 @@ export default class Render {
   private _lastSelected?: TargetWrappers;
   /** Set until the canvas is first shown. */
   shouldFit = false;
+  /** Why the selection could not become a function. */
+  selectionProblem?: string;
   /** The area being selected, in pixels of the svg. */
   marquee?: { from: Position, to: Position };
   /** Where the mouse is over the canvas, in pixels of the svg. */
@@ -93,6 +95,7 @@ export default class Render {
   /** Selects only this. */
   set lastSelected (target: TargetWrappers | null) {
     this._lastSelected = target;
+    this.selectionProblem = undefined;
     this.selection = target instanceof Node ? [target] : [];
     this.config.wrapper.notify('selection');
   }

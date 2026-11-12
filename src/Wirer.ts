@@ -16,6 +16,7 @@ import Scope from './Scope';
 import History from './History';
 import { toJSON } from './jsonLoader';
 import { Addable, findPort, listAddable, listVariables } from './addable';
+import { makeFunction } from './makeFunction';
 import type { Variable } from './variables';
 import { getSource, listProblems } from './problems';
 import variableNodes from './nodes/variables';
@@ -511,6 +512,24 @@ export default class Wirer {
     copy.fluxgram.forEach(({ inputs }) => { if (inputs.function === id) inputs.function = copy.id; });
     this.root.loadFunctions([copy]);
     return this.getFunction(copy.id);
+  }
+
+  /** Moves the nodes into a new function, and returns the node that calls it. Throws when that would change what they do. */
+  makeFunction (nodes = this.render.selection): Node {
+    const call = makeFunction(this, nodes);
+    this.root.unnamedId = call.inputs.function;
+    this.root.notify('functions');
+    return call;
+  }
+
+  /** Like `makeFunction`, but shows the problem instead of throwing. */
+  groupSelection () {
+    try {
+      this.makeFunction();
+    } catch (error) {
+      this.render.selectionProblem = error.message;
+      this.notify('selection');
+    }
   }
 
   private saveFunctions (functions: FunctionDefinition[]): SavedFunction[] {

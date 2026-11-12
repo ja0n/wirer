@@ -1,6 +1,7 @@
 import Node, { NodeConfig } from '../Node';
 import type Scope from '../Scope';
 import { describeVariable, isReadOnly, Variable } from '../variables';
+import { CALL } from '../functions';
 import { resumable } from '../resumable';
 
 // a function's own variables start over on each call
@@ -37,7 +38,7 @@ const nodeMap: Record<string, NodeConfig> = {
 
       const node = findById(source.nodeId);
       // results of a step and callback arguments only exist once it ran
-      const isProduced = node._ports.flow_in.length > 0 || Number(source.port) > 0;
+      const isProduced = node._ports.flow_in.length > 0 || (Number(source.port) > 0 && node._refNode !== CALL);
       if (isProduced && !scope.has(node, source.port)) {
         const { from } = describeVariable(this.wirer, getVariable(this));
         throw new Error(`"${name}" was read before it had a value. It comes from ${from}, which has to run first.`);

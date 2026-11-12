@@ -3,7 +3,7 @@ import type Node from './Node';
 import type { PortMeta } from './Node';
 
 /** An input or output. The id stays when it is renamed, so wires and typed values do too. */
-export type Param = Pick<PortMeta, 'types' | 'dataType'> & { id: string, name: string };
+export type Param = Pick<PortMeta, 'types' | 'dataType' | 'optional'> & { id: string, name: string };
 
 export type FunctionSettings = {
   name: string;
@@ -33,7 +33,7 @@ export function getDefinition ({ _refNode, wirer, inputs }: Node): FunctionDefin
 }
 
 export const toPorts = (params: Param[]): PortMeta[] =>
-  params.map(({ id, name, types, dataType }) => ({ name: id, label: name, types, dataType }));
+  params.map(({ id, name, types, dataType, optional }) => ({ name: id, label: name, types, dataType, optional }));
 
 /** The functions that the nodes call, and the ones that those call. */
 export function listCalled (nodes: Node[], found: FunctionDefinition[] = []): FunctionDefinition[] {

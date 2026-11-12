@@ -62,6 +62,17 @@ Variables are declared in the editor's right panel, or on their own with `<Varia
 
 `canvas.toJSON()` includes them. Pass the whole result to `canvas.loadJSON()`; a bare list of nodes, `toJSON().fluxgram`, still loads but has no variables.
 
+### Functions
+
+A function is a group of nodes used like one node, in as many places as you need. Select some nodes and press Ctrl+G, or start with `New function`. Double-click its node to open it: what comes in is on the left, `return` is on the right. Changes apply everywhere it is used.
+
+- Its inputs and outputs are edited in the Details panel.
+- A function that runs as a step continues the flow when it reaches `return`. The other kind has no flow, and computes its value each time one is read.
+- Its own variables start over on each call, those of the main flow are shared.
+- An object made with `new` is made once for each place the function is used, with the inputs of the first call.
+
+From code, use `canvas.makeFunction(nodes)`, `canvas.addFunction({ name, inputs, outputs })`, `canvas.updateFunction(id, changes)` and `canvas.open(id)`. `canvas.toJSON()` includes the functions.
+
 ### Lists, objects and loops
 
 An `Object` node suggests the fields of the parameter it is connected to. Indexes start at 0, on lists and in loops. Loops run what is connected to `each time` for every pass and wait for it to finish, then continue on `done`. A pass ends where its flow ends, so to skip the rest of one, leave a branch of an `If` unconnected. `break loop` leaves the loop and continues on `done`.

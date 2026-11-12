@@ -24,14 +24,19 @@ type NameFieldProps = {
 export const NameField = ({ name: current, label = 'Name', onRename, autoFocus }: NameFieldProps) => {
   const [name, setName] = React.useState(current);
   React.useEffect(() => setName(current), [current]);
+  const ref = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    if (!autoFocus) return;
+    ref.current.focus();
+    ref.current.select();
+  }, [autoFocus]);
   const rename = () => { if (name !== current) setName(onRename(name)); };
 
   return (
     <input
       className="wirer-input"
       aria-label={label}
-      autoFocus={autoFocus}
-      onFocus={event => autoFocus && event.target.select()}
+      ref={ref}
       value={name}
       onChange={event => setName(event.target.value)}
       onBlur={rename}

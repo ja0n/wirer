@@ -51,24 +51,34 @@ const ParamList = ({ label, params, onChange }: ParamListProps) => {
   );
 };
 
-const FunctionSettings = ({ canvas, definition }: { canvas: Wirer, definition: FunctionDefinition }) => {
-  const { id, name, isStep, inputs, outputs } = definition;
+/** Whether to ask for the name, once. */
+function useUnnamed (canvas: Wirer, id: string) {
   const isUnnamed = canvas.unnamedId === id;
-  React.useEffect(() => { canvas.unnamedId = undefined; }, [canvas, id]);
+  React.useEffect(() => { if (isUnnamed) canvas.unnamedId = undefined; }, [canvas, isUnnamed]);
+  return isUnnamed;
+}
+
+const FunctionName = ({ canvas, definition: { id, name }, autoFocus }: { canvas: Wirer, definition: FunctionDefinition, autoFocus: boolean }) => (
+  <div className="wirer-function-name">
+    <NameField
+      name={name}
+      label="Name of the function"
+      autoFocus={autoFocus}
+      onRename={name => {
+        canvas.updateFunction(id, { name });
+        return canvas.getFunction(id).name;
+      }}
+    />
+  </div>
+);
+
+const FunctionSettings = ({ canvas, definition }: { canvas: Wirer, definition: FunctionDefinition }) => {
+  const { id, isStep, inputs, outputs } = definition;
+  const isUnnamed = useUnnamed(canvas, id);
 
   return (
     <>
-      <div className="wirer-function-name">
-        <NameField
-          name={name}
-          label="Name of the function"
-          autoFocus={isUnnamed}
-          onRename={name => {
-            canvas.updateFunction(id, { name });
-            return canvas.getFunction(id).name;
-          }}
-        />
-      </div>
+      <FunctionName canvas={canvas} definition={definition} autoFocus={isUnnamed} />
       <ParamList label="Input" params={inputs} onChange={inputs => canvas.updateFunction(id, { inputs })} />
       <ParamList label="Output" params={outputs} onChange={outputs => canvas.updateFunction(id, { outputs })} />
       <section>
@@ -84,17 +94,17 @@ const FunctionSettings = ({ canvas, definition }: { canvas: Wirer, definition: F
   );
 };
 
-const FunctionEntry = ({ canvas, definition: { id, name } }: { canvas: Wirer, definition: FunctionDefinition }) => {
+const FunctionEntry = ({ canvas, definition }: { canvas: Wirer, definition: FunctionDefinition }) => {
   const [isConfirming, setConfirming] = React.useState(false);
+  const { id, name } = definition;
+  const isUnnamed = useUnnamed(canvas, id);
   const uses = canvas.getFunctionUses(id).length;
   const places = `${uses} place${uses === 1 ? '' : 's'}`;
 
   return (
     <li className="wirer-variable">
-      <div className="wirer-variable-row">
-        <span className="wirer-function-label">{name}</span>
-        <span className="wirer-search-note">{uses ? `used in ${places}` : 'not used yet'}</span>
-      </div>
+      <FunctionName canvas={canvas} definition={definition} autoFocus={isUnnamed} />
+      <p className="wirer-search-note">{uses ? `Used in ${places}` : 'Not used yet'}</p>
       {isConfirming ? (
         <div role="alert" className="wirer-variable-confirm">
           <p>{name} is used in {places}. Delete it and those nodes stop working.</p>

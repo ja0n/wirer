@@ -585,8 +585,25 @@
     right: 10px;
   }
 
-  .wirer-selection {
+  .wirer-selection-area {
+    position: absolute;
+    bottom: 10px;
     left: 10px;
+  }
+
+  .wirer-selection {
+    position: static;
+    width: max-content;
+  }
+
+  .wirer-selection-problem {
+    box-sizing: border-box;
+    max-width: 380px;
+    margin: 0 0 8px;
+    padding: 6px 12px;
+    background: #FBE4E6;
+    border: 2px solid var(--wirer-ink);
+    border-radius: 14px;
   }
 
   .wirer-selection > span {
@@ -936,10 +953,17 @@
 
   .wirer-function-name {
     display: flex;
+    padding: 4px;
+    background: var(--wirer-function);
+    border: 2px solid var(--wirer-ink);
+    border-radius: 10px;
+  }
+
+  .wirer-variables-content > .wirer-function-name {
     margin: -8px -8px 12px;
     padding: 8px;
-    background: var(--wirer-function);
-    border-bottom: 2px solid var(--wirer-ink);
+    border-width: 0 0 2px;
+    border-radius: 0;
   }
 
   .wirer-function-name .wirer-input {
@@ -947,15 +971,6 @@
     height: 28px;
     font-size: 14px;
     font-weight: 700;
-  }
-
-  .wirer-function-label {
-    padding: 0 8px;
-    background: var(--wirer-function);
-    border-radius: 10px;
-    font-weight: 700;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .wirer-variable {
@@ -993,8 +1008,15 @@
     accent-color: var(--wirer-flow);
   }
 
+  .wirer-variable-confirm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
   .wirer-variable-confirm p {
-    margin: 0 0 6px;
+    flex-basis: 100%;
+    margin: 0 0 4px;
   }
 
   .wirer-shape {
@@ -1025,7 +1047,7 @@
   }
 
   .wirer-variable-confirm button {
-    margin-right: 6px;
+    padding: 1px 8px;
     background: var(--wirer-body);
   }
 
