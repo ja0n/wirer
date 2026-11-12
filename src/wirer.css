@@ -351,6 +351,16 @@
     text-underline-offset: 3px;
   }
 
+  .wirer-adder {
+    color: var(--wirer-muted);
+  }
+
+  .wirer-adder:hover {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .wirer-row-form .wirer-row-add {
     margin-left: 0;
   }

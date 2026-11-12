@@ -87,6 +87,17 @@ const InputCell = ({ port, isMissing, onRemove }: { port: PortModel, isMissing?:
   </>
 );
 
+/** Takes a wire to add an input or output, a click adds an empty one. */
+const Adder = ({ port }: { port: PortModel }) => {
+  const { definition } = port.node.wirer;
+  const isInput = port.direction === 'out';
+  const add = () => port.node.wirer.updateFunction(definition.id, isInput
+    ? { inputs: [...definition.inputs, {}] }
+    : { outputs: [...definition.outputs, {}] });
+  const button = <button type="button" className="wirer-row-remove wirer-adder" aria-label={`Add ${port.label}`} onClick={add}>+ {port.label}</button>;
+  return isInput ? <>{button}<Port port={port} /></> : <><Port port={port} />{button}</>;
+};
+
 const Node = (props: Props) => {
   const {
     title, bgColor, gui,
@@ -135,6 +146,7 @@ const Node = (props: Props) => {
       <Port port={port} />
     </React.Fragment>
   ));
+  if (wrapper.adder) (wrapper.adder.direction === 'in' ? left : right).push(<Adder key="add" port={wrapper.adder} />);
   const rows = Array.from({ length: Math.max(left.length, right.length) }, (_, index) => index);
 
   return (

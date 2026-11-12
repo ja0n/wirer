@@ -43,7 +43,7 @@ const QuickAdd = () => {
     () => {
       if (!request) return null;
       const { items, from } = request;
-      const canName = from?.type === 'data' && from.direction === 'out';
+      const canName = from?.type === 'data' && from.direction === 'out' && !from.isAdder;
       return items ?? [...wirer.listAddable(from), ...canName ? [NAME_OUTPUT] : []];
     },
     [request, wirer]

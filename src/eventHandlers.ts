@@ -178,7 +178,7 @@ function onMouseUp (this: Render, event: MouseEvent) {
 
 function onContextMenu (this: Render, event: MouseEvent) {
   const { type, wrapper: port } = event.target as any;
-  if (type !== 'port' || port.type !== 'data' || port.direction !== 'out' || !this.openPicker) return;
+  if (type !== 'port' || port.type !== 'data' || port.direction !== 'out' || port.isAdder || !this.openPicker) return;
   event.preventDefault();
   this.openPicker({ ...this.toLocal(event), naming: port });
 }

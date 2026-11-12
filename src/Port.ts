@@ -28,6 +28,8 @@ export default class Port {
   options?: string[];
   fields?: string;
   optional?: boolean;
+  /** Adds an input or output to the function when something is wired to it. */
+  isAdder?: boolean;
   /** What the output gave in the current run, wrapped because it can be undefined. */
   last?: { value: any };
 

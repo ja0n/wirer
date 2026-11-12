@@ -66,7 +66,7 @@ Variables are declared in the editor's right panel, or on their own with `<Varia
 
 A function is a group of nodes used like one node, in as many places as you need. Select some nodes and press Ctrl+G, or start with `New function`. Double-click its node to open it: what comes in is on the left, `return` is on the right. Changes apply everywhere it is used.
 
-- Its inputs and outputs are edited in the Details panel.
+- Drop a wire on `+ input` or `+ output` to add one with the same name and type, or use the Details panel.
 - A function that runs as a step continues the flow when it reaches `return`. The other kind has no flow, and computes its value each time one is read.
 - Its own variables start over on each call, those of the main flow are shared.
 - An object made with `new` is made once for each place the function is used, with the inputs of the first call.

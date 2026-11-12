@@ -63,7 +63,7 @@ export function findPort<T extends PortMeta> (wirer: Wirer, from: Port, ports: R
 
 /** Whether a person can draw this wire, false only when the types clearly do not match. */
 export function canWire (wirer: Wirer, from: Port, to: Port) {
-  if (!from.canAttach(to)) return false;
+  if (!from.canAttach(to) || (from.isAdder && to.isAdder)) return false;
   const [output, input] = from.direction === 'out' ? [from, to] : [to, from];
   return from.type === 'flow' || fits(wirer, output, input, mayFitObject);
 }

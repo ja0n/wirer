@@ -1,6 +1,7 @@
 import Node, { NodeConfig } from '../Node';
 import type Scope from '../Scope';
 import { CALL, ENTRY, getDefinition, INSIDE_FAILED, RETURN, toPorts } from '../functions';
+import { DataPort } from '../ports';
 import { getSource } from '../problems';
 import { resumable } from '../resumable';
 
@@ -12,6 +13,10 @@ const NO_PORTS = { data_in: 0, data_out: 0, flow_in: 0, flow_out: 0 };
 function requireDefinition (node: Node) {
   if (node.problem) throw new Error(node.problem);
   return getDefinition(node);
+}
+
+function setupAdder (node: Node, direction: 'in' | 'out', label: string) {
+  node.adder ??= Object.assign(new DataPort({ node, id: 'add', direction }), { isAdder: true, label });
 }
 
 const setupFlow = (node: Node, direction: string, hasFlow: boolean) =>
@@ -72,6 +77,7 @@ const nodeMap: Record<string, NodeConfig> = {
       const { name, isStep, inputs } = getDefinition(node);
       node.cfg.title = name;
       node.setupNamedPorts('out', toPorts(inputs));
+      setupAdder(node, 'out', 'input');
       setupFlow(node, 'out', isStep);
     },
     behavior: () => 0
@@ -84,6 +90,7 @@ const nodeMap: Record<string, NodeConfig> = {
     onSetup (node) {
       const { isStep, outputs } = getDefinition(node);
       node.setupNamedPorts('in', toPorts(outputs));
+      setupAdder(node, 'in', 'output');
       setupFlow(node, 'in', isStep);
     },
     behavior: resumable(function* (this: Node, findById, context: Context) {

@@ -227,7 +227,9 @@ export default class Render {
       this._aux['wire'] = null;
       wire.setTarget(port.wrapper);
       const [from] = wire.getPorts();
-      const success = canWire(this.config.wrapper, from, port.wrapper) && this.addWire(wire);
+      const { wrapper } = this.config;
+      const success = canWire(wrapper, from, port.wrapper)
+        && this.sealOrDiscard(wrapper.resolvePort(from, port.wrapper), wrapper.resolvePort(port.wrapper, from));
       console.debug('Adding Wire - success', success, wire);
 
       if (!success && this.internalRender) {
@@ -240,7 +242,7 @@ export default class Render {
   blockPorts (from?: Port) {
     const { wrapper } = this.config;
     // set on the elements, nodes do not render while a wire is drawn
-    wrapper.nodes.flatMap(node => Object.values(node._ports).flat()).forEach(port => {
+    wrapper.nodes.flatMap(node => [...Object.values(node._ports).flat(), ...node.adder ? [node.adder] : []]).forEach(port => {
       port._el?.toggleAttribute('data-blocked', Boolean(from) && port !== from && !canWire(wrapper, from, port));
     });
   }

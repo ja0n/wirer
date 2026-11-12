@@ -1,7 +1,7 @@
 import Wirer from '../src/Wirer';
 import History from '../src/History';
 import type Node from '../src/Node';
-import { CALL } from '../src/functions';
+import { CALL, RETURN } from '../src/functions';
 
 const catalog = {
   name: 'Fake',
@@ -235,4 +235,34 @@ test('is one undo step', async () => {
   expect(canvas.history.canUndo).toBe(false);
   canvas.history.redo();
   expect(sort(canvas.toJSON())).toBe(after);
+});
+
+test('a wire to the extra port adds an input or output', () => {
+  const { canvas } = setup();
+  const definition = canvas.addFunction({ name: 'f' });
+  const { canvas: inside } = definition;
+  const [entry, end] = inside.nodes;
+  const connect = (from, to) => {
+    inside.render.startAttach({ wrapper: from });
+    inside.render.endAttach({ wrapper: to });
+  };
+  const sum = inside.createNode('Operation', { inputs: { op: '-' } });
+  inside.addNode(sum);
+  connect(entry.adder, sum.getPort('in', 0));
+  connect(sum.getPort('out', 0), end.adder);
+  connect(entry.adder, end.adder);
+  const { inputs, outputs } = canvas.getFunction(definition.id);
+  expect(inputs).toMatchObject([{ name: 'a', types: ['number'] }]);
+  expect(outputs).toMatchObject([{ name: 'result', types: ['number'] }]);
+  expect(entry.getPort('out', 0).connections).toHaveLength(1);
+  expect(end.getPort('in', 0).connections).toHaveLength(1);
+
+  inside.add({ refNode: 'Alert', inputs: {} }, { x: 0, y: 200 }, entry.adder);
+  expect(canvas.getFunction(definition.id).inputs.map(({ name }) => name)).toEqual(['a', 'message']);
+  const call = inside.createNode('console');
+  inside.addNode(call);
+  connect(entry.adder, call.getPort('in', 0));
+  expect(canvas.getFunction(definition.id).inputs[2]).toMatchObject({ name: 'action', optional: true });
+  expect(JSON.stringify(canvas.toJSON())).not.toContain('"add"');
+  expect(end._refNode).toBe(RETURN);
 });

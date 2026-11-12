@@ -134,6 +134,8 @@ export default class Node {
   x: number;
   y: number;
   wires: BaseWire[];
+  /** An extra port of a function's halves, never saved. */
+  adder?: Port;
   behavior: Function; // run
   cfg: NodeConfig; // config
   minWidth?: number;

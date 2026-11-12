@@ -288,7 +288,10 @@ export default class Wirer {
     const node = this.createNode(refNode, { x, y, inputs });
     this.addNode(node);
     const port = from && findPort(this, from, node._ports);
-    if (port) this.render.sealOrDiscard(...(from.direction === 'out' ? [from, port] : [port, from]));
+    if (port) {
+      const source = this.resolvePort(from, port);
+      this.render.sealOrDiscard(...(from.direction === 'out' ? [source, port] : [port, source]));
+    }
 
     // ports can only be measured once React has mounted them
     setTimeout(() => {
@@ -530,6 +533,20 @@ export default class Wirer {
       this.render.selectionProblem = error.message;
       this.notify('selection');
     }
+  }
+
+  /** The port itself, or a new input or output of the function if it is there to add one. */
+  resolvePort (port: Port, other: Port): Port {
+    if (!port.isAdder) return port;
+    const { id, inputs, outputs } = this.definition;
+    const param = {
+      name: this.getNamedOutput(other)?.name ?? other.label,
+      types: other.types ?? ['unknown'],
+      dataType: other.dataType,
+      optional: port.direction === 'out' && other.optional,
+    };
+    this.updateFunction(id, port.direction === 'out' ? { inputs: [...inputs, param] } : { outputs: [...outputs, param] });
+    return port.node.getPorts(port.direction).slice(-1)[0];
   }
 
   private saveFunctions (functions: FunctionDefinition[]): SavedFunction[] {

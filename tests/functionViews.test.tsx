@@ -49,7 +49,7 @@ test('opening a function shows its halves, and the tab leads back', () => {
   click('Open strum', '.wirer-node');
   expect(tab().text()).toBe('Main flowstrum');
   expect(titles()).toEqual(['strum', 'return']);
-  expect(wrapper.find('.wirer-node.is-entry button')).toHaveLength(0);
+  expect(wrapper.find('.wirer-node.is-entry .wirer-node-delete')).toHaveLength(0);
   click('Main flow');
   expect(tab()).toHaveLength(0);
   expect(titles()).toEqual(['Start', 'strum']);
