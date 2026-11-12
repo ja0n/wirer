@@ -44,6 +44,19 @@ test('a wire that is clicked shows that it is selected', () => {
   expect(group().hasClass('is-selected')).toBe(true);
 });
 
+test('a wire being drawn snaps into the ports that accept it', () => {
+  const [source, alert] = [add('SourceString'), add('Alert')];
+  const [from, to, flow] = [source.getPort('out', 0), alert.getPort('in', 0), alert.getPort('flow_in', 0)];
+  fire(from._el, 'mousedown');
+  const getEnd = () => canvas.render.looseWire.getControlPoints()[1];
+  fire(to._el, 'mousemove', { clientX: 5, clientY: 6 });
+  expect(getEnd()).toBe(to);
+  fire(flow._el, 'mousemove', { clientX: 5, clientY: 6 });
+  expect(getEnd()).toEqual({ x: 5, y: 6 });
+  fire(to._el, 'mouseup');
+  expect(to.connections).toHaveLength(1);
+});
+
 describe('the curve of a wire', () => {
   const getReach = (x: number, y: number, direction?: number, zoom?: number) =>
     Number(describeCurve({ x: 0, y: 0 }, { x, y }, direction, zoom).split(' ')[4]);

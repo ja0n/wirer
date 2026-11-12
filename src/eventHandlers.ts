@@ -1,4 +1,5 @@
 import BaseWire from './BaseWire';
+import { canWire } from './addable';
 import History from './History';
 import Node from './Node';
 import { CALL } from './functions';
@@ -213,11 +214,10 @@ function onMouseMove (this: Render, event: MouseEvent) {
     const SVGbox = this._svg.getBoundingClientRect();
 
     if (this.internalRender) {
-      // offset the wire away so we can detect the event on port
-      // this is due the wire is rendered on top of node
-      const padding = wire._inverted ? 4 : -4;
-      const vMouse = _p.add(_p.subtract(mouse, [SVGbox.left, SVGbox.top]), padding);
-      wire.setTarget(vMouse);
+      const [from] = wire.getControlPoints() as Port[];
+      const { type, wrapper: port } = event.target as any;
+      const isFitting = type === 'port' && canWire(this.config.wrapper, from, port);
+      wire.setTarget(isFitting ? port : _p.subtract(mouse, [SVGbox.left, SVGbox.top]));
       this.throttleUpdate();
     } else {
       const vMouse =_p.subtract(mouse, [SVGbox.left, SVGbox.top]);
