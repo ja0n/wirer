@@ -74,6 +74,7 @@
   }
 
   .wirer-node {
+    position: relative;
     box-sizing: border-box;
     width: max-content;
     min-width: 120px;
@@ -126,7 +127,7 @@
     width: 0;
     min-width: 100%;
     margin: 0;
-    padding: 6px 14px 8px;
+    padding: 8px 16px;
     background: #FBE4E6;
     border-top: 2px solid var(--wirer-ink);
     border-radius: 0 0 12px 12px;
@@ -142,7 +143,7 @@
     box-sizing: border-box;
     width: max-content;
     height: 32px;
-    padding-left: 14px;
+    padding-left: 16px;
     background: var(--wirer-node-color);
     border: 2px solid var(--wirer-ink);
     border-radius: 16px;
@@ -186,8 +187,25 @@
     border-radius: 0 0 12px;
   }
 
+  /* a header with nothing below it is the whole node */
+  .wirer-node > .wirer-node-header:last-child {
+    border-bottom: 0;
+    border-radius: 12px;
+  }
+
+  .is-entry > .wirer-node-header:last-child {
+    border-radius: 12px 0 0 12px;
+  }
+
+  .is-return > .wirer-node-header:last-child {
+    border-radius: 0 12px 12px 0;
+  }
+
+  .wirer-node-header + .wirer-error {
+    border-top: 0;
+  }
+
   .wirer-node-open {
-    margin-left: auto;
     padding: 0 8px;
     background: var(--wirer-body);
     border: 2px solid var(--wirer-ink);
@@ -200,53 +218,8 @@
     cursor: pointer;
   }
 
-  .wirer-node-open + .wirer-node-delete {
-    margin-left: 0;
-  }
-
   .wirer-pill > .wirer-port {
     margin-right: -10px;
-  }
-
-  .wirer-pill .wirer-node-delete {
-    position: absolute;
-    top: -12px;
-    left: -8px;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    background: var(--wirer-body);
-    border: 2px solid var(--wirer-ink);
-    border-radius: 10px;
-    line-height: 14px;
-    opacity: 0;
-  }
-
-  .wirer-pill:hover .wirer-node-delete,
-  .wirer-pill.is-selected .wirer-node-delete,
-  .wirer-pill .wirer-node-delete:focus-visible {
-    opacity: 1;
-  }
-
-  .wirer-name {
-    padding: 0 8px;
-    background: var(--wirer-variable);
-    border-radius: 10px;
-    font-weight: 700;
-  }
-
-  .wirer-node-header {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 4px 8px 4px 14px;
-    background: var(--wirer-node-color);
-    border-bottom: 2px solid var(--wirer-ink);
-    border-radius: 12px 12px 0 0;
-  }
-
-  .wirer-node-title {
-    font-weight: 800;
   }
 
   .wirer-node-delete {
@@ -258,6 +231,59 @@
     font: inherit;
     font-weight: 700;
     cursor: pointer;
+  }
+
+  /* on the edge, so it takes no room and stays clear of the ports */
+  .wirer-node-header > .wirer-node-delete,
+  .wirer-pill > .wirer-node-delete {
+    position: absolute;
+    top: -12px;
+    right: 16px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    background: var(--wirer-body);
+    border: 2px solid var(--wirer-ink);
+    border-radius: 10px;
+    color: var(--wirer-ink);
+    line-height: 14px;
+  }
+
+  @media (hover: hover) {
+    :is(.wirer-node, .wirer-pill):not(:hover, .is-selected) .wirer-node-delete:not(:focus-visible) {
+      opacity: 0;
+    }
+  }
+
+  .wirer-name {
+    padding: 0 8px;
+    background: var(--wirer-variable);
+    border-radius: 10px;
+    font-weight: 700;
+  }
+
+  .wirer-node-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 16px;
+    background: var(--wirer-node-color);
+    border-bottom: 2px solid var(--wirer-ink);
+    border-radius: 12px 12px 0 0;
+  }
+
+  /* on the edge of the node, past the padding */
+  .wirer-node-header > .wirer-port:first-child {
+    margin-left: -26px;
+  }
+
+  .wirer-node-header > .wirer-port:last-child {
+    margin: 0 -26px 0 auto;
+  }
+
+  .wirer-node-title {
+    font-weight: 800;
   }
 
   .wirer-member,
@@ -306,57 +332,79 @@
     cursor: pointer;
   }
 
+  /* port, label, field, remove button, and the output, which takes what is left */
   .wirer-rows {
+    display: grid;
+    grid-template-columns: 8px auto auto auto 1fr;
     margin: 0;
-    padding: 6px 0;
+    padding: 4px 0;
     list-style: none;
   }
 
+  /* without subgrid the columns of each row have their own width */
   .wirer-row {
-    display: flex;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 8px auto auto auto 1fr;
+    grid-template-columns: subgrid;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
     min-height: 28px;
   }
 
-  .wirer-cell-in,
-  .wirer-cell-out {
-    display: flex;
+  .wirer-cell-in {
+    display: grid;
+    grid-column: 1 / span 4;
+    grid-template-columns: 8px auto auto auto;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: 8px;
   }
 
-  .wirer-cell-in {
-    flex: 1;
+  .wirer-cell-in > * {
+    grid-row: 1;
+    grid-column: 2;
+    margin-left: 8px;
   }
 
   .wirer-cell-in > .wirer-port {
+    grid-column: 1;
     margin-left: -10px;
   }
 
-  /* as wide as a port, so rows with and without one line up */
+  .wirer-cell-in > .wirer-arg,
+  .wirer-cell-in > .wirer-input {
+    grid-column: 3;
+  }
+
+  .wirer-cell-in > .wirer-input {
+    margin-left: 8px;
+  }
+
+  .wirer-cell-in > .wirer-row-remove:not(.wirer-adder) {
+    grid-column: 4;
+    margin-left: 4px;
+  }
+
   .wirer-cell-out {
-    min-width: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-left: 16px;
   }
 
   .wirer-cell-out > .wirer-port {
     margin-right: -10px;
   }
 
-  .wirer-cell-in > .wirer-input:first-child {
-    margin-left: 12px;
-  }
-
   .wirer-row-form {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding-right: 12px;
+    padding-right: 16px;
   }
 
   .wirer-row-form .wirer-input {
-    margin: 0 0 8px 12px;
+    margin: 0 0 8px 16px;
   }
 
   .wirer-row-add,
@@ -370,7 +418,7 @@
   }
 
   .wirer-row-add {
-    margin: 0 0 8px 8px;
+    margin: 0 0 8px 12px;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -389,26 +437,25 @@
     margin-left: 0;
   }
 
-  .wirer-label {
-    flex: 1;
-  }
-
   .wirer-label.is-optional {
     color: var(--wirer-muted);
   }
 
   .wirer-arg {
+    position: relative;
     display: flex;
-    align-items: center;
-    gap: 4px;
+  }
+
+  .wirer-arg.has-type > .wirer-input {
+    padding-right: 34px;
   }
 
   .wirer-input {
     box-sizing: border-box;
-    width: 96px;
-    height: 22px;
+    width: 104px;
+    height: 24px;
     margin: 0;
-    padding: 0 6px;
+    padding: 0 8px;
     background: var(--wirer-body);
     border: 1px solid #7B7F8A;
     border-radius: 4px;
@@ -422,18 +469,17 @@
   }
 
   .wirer-type-picker {
-    position: relative;
+    position: absolute;
+    inset: 0 0 0 auto;
     display: flex;
     align-items: center;
-    height: 22px;
-    padding: 0 12px 0 3px;
-    border: 1px solid #7B7F8A;
+    padding: 0 14px 0 6px;
     border-radius: 4px;
   }
 
   .wirer-type-picker::after {
     position: absolute;
-    right: 3px;
+    right: 5px;
     border: 3px solid transparent;
     border-top: 4px solid currentColor;
     border-bottom: 0;

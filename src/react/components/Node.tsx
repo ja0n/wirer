@@ -129,12 +129,14 @@ const Node = (props: Props) => {
   const fields = Object.entries(gui).filter(([, config]) => isField(config));
   const headerFields = fields.filter(([, { header }]) => header);
   const { in: inputPorts, out, flow_in, flow_out } = wrapper._ports;
+  // what goes on without a choice is in the header, so steps line up
+  const [headerIn, headerOut] = [flow_in[0], flow_out[0]].map(port => port && !port.label ? port : undefined);
 
   const missing = getMissingInputs(wrapper);
   const message = wrapper.problem ?? wrapper.error;
 
   const left = [
-    ...flow_in.map((port, index) => <InputCell key={`flow ${index}`} port={port} />),
+    ...flow_in.filter(port => port !== headerIn).map((port, index) => <InputCell key={`flow ${index}`} port={port} />),
     ...inputPorts.map((port, index) => (
       <InputCell key={index} port={port} isMissing={missing.includes(port)} onRemove={wrapper.cfg.rows && (() => wrapper.removeRow(index))} />
     )),
@@ -145,7 +147,7 @@ const Node = (props: Props) => {
       </React.Fragment>
     )),
   ];
-  const right = [...flow_out, ...out].map((port, index) => (
+  const right = [...flow_out.filter(port => port !== headerOut), ...out].map((port, index) => (
     <React.Fragment key={index}>
       {wirer.getNamedOutput(port)
         ? <span className="wirer-name">{wirer.getNamedOutput(port).name}</span>
@@ -160,6 +162,7 @@ const Node = (props: Props) => {
     <article style={nodeStyle} className={classNames('wirer-node', isSelected && 'is-selected', message && 'has-error',
       wrapper._refNode === ENTRY && 'is-entry', wrapper._refNode === RETURN && 'is-return', className)}>
       <header style={headerStyle} className="wirer-node-header">
+        {headerIn && <Port port={headerIn} />}
         <span className="wirer-node-title" style={themeStyles.nodeHeaderName}>{title}</span>
         {headerFields.map(([id, config]) => (
           <MemberSelect key={id} id={id} config={config} value={inputs[id]} onChange={onChange} />
@@ -176,15 +179,18 @@ const Node = (props: Props) => {
             onClick={() => wirer.removeNode(wrapper, true)}
           >×</button>
         )}
+        {headerOut && <Port port={headerOut} />}
       </header>
-      <ul className="wirer-rows">
-        {rows.map(index => (
-          <li key={index} className="wirer-row">
-            <span className="wirer-cell-in">{left[index]}</span>
-            <span className="wirer-cell-out">{right[index]}</span>
-          </li>
-        ))}
-      </ul>
+      {rows.length > 0 && (
+        <ul className="wirer-rows">
+          {rows.map(index => (
+            <li key={index} className="wirer-row">
+              <span className="wirer-cell-in">{left[index]}</span>
+              <span className="wirer-cell-out">{right[index]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {wrapper.cfg.rows && <RowAdder node={wrapper} />}
       {message && <p className="wirer-error">{message}</p>}
     </article>

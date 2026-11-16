@@ -3,6 +3,7 @@ import PortModel from '../../Port';
 import { getTypeable, getShownType, parseValue, ValueType } from '../../values';
 import { WirerContext } from './Container';
 import PortShape from './PortShape';
+import { classNames } from '../../utils/dom';
 
 const typeLabels = { text: 'Text', number: 'Number', boolean: 'True or false' };
 
@@ -46,10 +47,11 @@ const ArgField = ({ port }: { port: PortModel }) => {
     style: themeStyles.nodeInput,
     onChange: event => node.setArg(name, parseValue(event.target.value, typeable, picked)),
   };
+  const canPickType = typeable.length > 1 && !options;
   const choices = options ?? (picked === 'boolean' && ['true', 'false']);
 
   return (
-    <span className="wirer-arg">
+    <span className={classNames('wirer-arg', canPickType && 'has-type')}>
       {choices ? (
         <select {...props} value={value === undefined ? '' : String(value)}>
           <option value="">{hint}</option>
@@ -66,7 +68,7 @@ const ArgField = ({ port }: { port: PortModel }) => {
           placeholder={hint}
         />
       )}
-      {typeable.length > 1 && !options && <TypePicker port={port} />}
+      {canPickType && <TypePicker port={port} />}
     </span>
   );
 };

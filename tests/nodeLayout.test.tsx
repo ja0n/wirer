@@ -21,6 +21,18 @@ const add = (name: string, inputs = {}) => {
   return { node, find };
 };
 
+test('the flow goes through the header, and choices keep their rows', () => {
+  const { find } = add('If');
+  expect(find('header svg.wirer-port-flow')).toHaveLength(1);
+  expect(find('.wirer-rows svg.wirer-port-flow')).toHaveLength(2);
+});
+
+test('a node with nothing but its flow is a single header', () => {
+  const { find } = add('start');
+  expect(find('header svg.wirer-port-flow')).toHaveLength(2);
+  expect(find('.wirer-rows')).toHaveLength(0);
+});
+
 describe('the name of an operation', () => {
   const setup = () => {
     const { node, find } = add('Operation', { op: '*' });
