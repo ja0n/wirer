@@ -286,6 +286,11 @@
     font-weight: 800;
   }
 
+  .wirer-input {
+    font-family: inherit;
+    font-variation-settings: inherit;
+  }
+
   .wirer-member,
   .wirer-input-code {
     font-family: var(--wirer-font-code);
@@ -694,7 +699,7 @@
   .wirer-toolbar {
     display: flex;
     gap: 8px;
-    padding: 8px;
+    padding: 8px 12px;
     border-bottom: 1px solid var(--wirer-ink);
   }
 
@@ -707,7 +712,7 @@
   .wirer-zoom,
   .wirer-selection {
     position: absolute;
-    bottom: 10px;
+    bottom: 12px;
     display: flex;
     align-items: center;
     background: var(--wirer-body);
@@ -717,13 +722,13 @@
   }
 
   .wirer-zoom {
-    right: 10px;
+    right: 12px;
   }
 
   .wirer-selection-area {
     position: absolute;
-    bottom: 10px;
-    left: 10px;
+    bottom: 12px;
+    left: 12px;
   }
 
   .wirer-selection {
@@ -735,7 +740,7 @@
     box-sizing: border-box;
     max-width: 380px;
     margin: 0 0 8px;
-    padding: 6px 12px;
+    padding: 8px 12px;
     background: #FBE4E6;
     border: 2px solid var(--wirer-ink);
     border-radius: 14px;
@@ -769,8 +774,8 @@
 
   .wirer-tab {
     position: absolute;
-    top: 10px;
-    left: 10px;
+    top: 12px;
+    left: 12px;
     display: flex;
     background: var(--wirer-function);
     border: 2px solid var(--wirer-ink);
@@ -891,8 +896,8 @@
     box-sizing: border-box;
     width: 320px;
     max-height: 320px;
-    margin: 6px 0 0;
-    padding: 6px 0;
+    margin: 8px 0 0;
+    padding: 8px 0;
     overflow-y: auto;
     background: var(--wirer-body);
     border: 2px solid var(--wirer-ink);
@@ -964,14 +969,14 @@
     flex: none;
     width: auto;
     height: 28px;
-    margin: 8px;
+    margin: 12px;
     font-size: 14px;
   }
 
   .wirer-search-results {
     flex: 1;
     min-height: 0;
-    padding-bottom: 8px;
+    padding-bottom: 12px;
     overflow-y: auto;
   }
 
@@ -982,7 +987,7 @@
   }
 
   .wirer-search-results summary {
-    padding: 4px 8px;
+    padding: 4px 12px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -1000,7 +1005,7 @@
     gap: 8px;
     box-sizing: border-box;
     width: 100%;
-    padding: 3px 12px;
+    padding: 4px 12px;
     background: none;
     border: 0;
     color: inherit;
@@ -1063,7 +1068,7 @@
   .wirer-variables-content {
     position: absolute;
     inset: 0;
-    padding: 8px;
+    padding: 12px;
     overflow-y: auto;
   }
 
@@ -1082,7 +1087,7 @@
   }
 
   .wirer-variables h3 {
-    margin: 0 0 6px;
+    margin: 0 0 8px;
     font-size: 14px;
     font-weight: 700;
   }
@@ -1101,8 +1106,8 @@
   }
 
   .wirer-variables-content > .wirer-function-name {
-    margin: -8px -8px 12px;
-    padding: 8px;
+    margin: -12px -12px 12px;
+    padding: 8px 12px;
     border-width: 0 0 2px;
     border-radius: 0;
   }
@@ -1115,15 +1120,15 @@
   }
 
   .wirer-variable {
-    padding: 10px 0;
+    padding: 12px 0;
     border-bottom: 1px solid var(--wirer-grid);
   }
 
   .wirer-variable-row {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 6px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
   .wirer-variable-row .wirer-input {
@@ -1140,8 +1145,8 @@
   .wirer-variable-constant {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 6px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
   .wirer-variable-constant input {
@@ -1194,7 +1199,7 @@
 
   .wirer-name-prompt {
     flex: 1;
-    padding: 10px;
+    padding: 12px;
   }
 
   .wirer-name-prompt .wirer-input {
