@@ -28,7 +28,13 @@ export function registerEvents (this: Render) {
   listen(svg, 'mousedown', onMouseDown.bind(this));
   listen(svg, 'mouseup', onMouseUp.bind(this));
   listen(svg, 'mousemove', onMouseMove.bind(this));
-  listen(svg, 'mouseleave', () => { this.pointer = null; });
+  listen(svg, 'mouseover', ({ target }) => {
+    if (!this.isState('attaching')) this.tracePort(target.type === 'port' ? target.wrapper : undefined);
+  });
+  listen(svg, 'mouseleave', () => {
+    this.pointer = null;
+    this.tracePort();
+  });
   listen(svg, 'dblclick', onDoubleClick.bind(this));
   listen(svg, 'contextmenu', onContextMenu.bind(this));
   listen(svg, 'dragover', event => { if (this.draggedItem) event.preventDefault(); });

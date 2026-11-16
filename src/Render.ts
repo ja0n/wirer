@@ -79,6 +79,7 @@ export default class Render {
   private stack = new WeakMap<Node, number>();
   private stackTop = 0;
   private removeEvents?: () => void;
+  private traced: Element[] = [];
   /** Set by QuickAdd while it is mounted. Closes the picker when there is no request. */
   openPicker?: (request: PickerRequest | null) => void;
 
@@ -222,6 +223,7 @@ export default class Render {
     const from = moved?.getPorts().find(other => other !== port) ?? port;
     const wire = new Wire({ controlPoints: [from], render: this });
     wire._inverted = from.direction === 'in';
+    this.tracePort();
     this._aux.moved = moved;
     this.setState('attaching');
     this.blockPorts(from);
@@ -261,6 +263,15 @@ export default class Render {
     wrapper.nodes.flatMap(node => [...Object.values(node._ports).flat(), ...node.adder ? [node.adder] : []]).forEach(port => {
       port._el?.toggleAttribute('data-blocked', Boolean(from) && port !== from && !canWire(wrapper, from, port, this._aux.moved));
     });
+  }
+
+  /** Marks the wires of this port and the ports at their other end. */
+  tracePort (port?: Port) {
+    this.traced.forEach(element => element.removeAttribute('data-traced'));
+    const wires = port ? this._wires.filter(wire => wire.getPorts().includes(port)) : [];
+    this.traced = wires.flatMap(wire => [wire, ...wire.getPorts()]).map(({ _el }) => _el).filter(Boolean);
+    // set on the elements, so moving the mouse renders nothing
+    this.traced.forEach(element => element.setAttribute('data-traced', ''));
   }
 
   /** Stops drawing. A wire that was being moved goes back to its place. */

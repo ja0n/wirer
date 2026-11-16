@@ -572,6 +572,7 @@
     pointer-events: none;
   }
 
+  .wirer-port-target[data-traced] + .wirer-port-shape,
   .wirer-port-target:not([data-blocked]):hover + .wirer-port-shape {
     transform: scale(1.25);
   }
@@ -628,7 +629,8 @@
     stroke-width: 2;
   }
 
-  .wirer-wire:hover .wirer-wire-ring {
+  .wirer-wire:hover .wirer-wire-ring,
+  .wirer-wire[data-traced] .wirer-wire-ring {
     stroke: var(--wirer-body);
   }
 

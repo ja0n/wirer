@@ -167,6 +167,17 @@ describe('moving a wire', () => {
   });
 });
 
+test('hovering a port marks its wires and where they go', () => {
+  const [source, first, second] = [add('SourceString'), add('Alert'), add('Alert')];
+  const [out, to, other] = [source.getPort('out', 0), first.getPort('in', 0), second.getPort('in', 0)];
+  const wire = canvas.render.sealOrDiscard(out, to);
+  const areTraced = () => [out, to, other, wire].map(({ _el }) => _el.hasAttribute('data-traced'));
+  fire(out._el, 'mouseover');
+  expect(areTraced()).toEqual([true, true, false, true]);
+  fire(canvas.render._svg, 'mouseover');
+  expect(areTraced()).toEqual([false, false, false, false]);
+});
+
 test('a wire drawn from an input starts at the output', () => {
   const [out, to] = [add('SourceString').getPort('out', 0), add('Alert').getPort('in', 0)];
   fire(to._el, 'mousedown');
