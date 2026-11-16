@@ -39,6 +39,9 @@ export function registerEvents (this: Render) {
   listen(document, 'mousedown', event => {
     this.isActive = (svg.closest('.wirer-editor') ?? svg.closest('.wirer') ?? svg).contains(event.target);
   }, { capture: true });
+  listen(document, 'mouseup', event => {
+    if (this.isState('attaching') && !svg.contains(event.target)) this.discardWire();
+  });
   listen(document, 'copy', onCopy.bind(this));
   listen(document, 'cut', onCopy.bind(this));
   listen(document, 'paste', onPaste.bind(this));
@@ -164,9 +167,13 @@ function onMouseUp (this: Render, event: MouseEvent) {
     if (target.type === 'port') {
       this.endAttach(target);
     } else {
-      const [from] = this._aux.wire.getControlPoints() as Port[];
+      const { wire, moved } = this._aux;
+      const [from] = wire.getControlPoints() as Port[];
       this.setState(null);
-      if (this.openPicker && target.type === 'container' && from.available) {
+      if (moved) {
+        if (target.type === 'container') this.removeWire(moved);
+        this.discardWire();
+      } else if (this.openPicker && target.type === 'container' && from.available) {
         // the wire stays visible until the picker closes
         this.openPicker({ ...this.toLocal(event), from });
       } else {
@@ -216,7 +223,7 @@ function onMouseMove (this: Render, event: MouseEvent) {
     if (this.internalRender) {
       const [from] = wire.getControlPoints() as Port[];
       const { type, wrapper: port } = event.target as any;
-      const isFitting = type === 'port' && canWire(this.config.wrapper, from, port);
+      const isFitting = type === 'port' && canWire(this.config.wrapper, from, port, this._aux.moved);
       wire.setTarget(isFitting ? port : _p.subtract(mouse, [SVGbox.left, SVGbox.top]));
       this.throttleUpdate();
     } else {
@@ -282,6 +289,10 @@ function onPaste (this: Render, event: ClipboardEvent) {
 }
 
 function onKeyDown (this: Render, event: KeyboardEvent) {
+  if (event.key === 'Escape' && this.isState('attaching')) {
+    this.discardWire();
+    return;
+  }
   if (isTyping(event)) return;
 
   const { wrapper } = this.config;

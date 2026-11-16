@@ -1,3 +1,4 @@
+import type BaseWire from './BaseWire';
 import type Port from './Port';
 import type { PortMeta } from './Node';
 import type Wirer from './Wirer';
@@ -61,9 +62,10 @@ export function findPort<T extends PortMeta> (wirer: Wirer, from: Port, ports: R
     : ports.out.find(port => fits(wirer, port, from));
 }
 
-/** Whether a person can draw this wire, false only when the types clearly do not match. */
-export function canWire (wirer: Wirer, from: Port, to: Port) {
-  if (!from.canAttach(to) || (from.isAdder && to.isAdder)) return false;
+/** Whether a person can draw this wire, false only when the types clearly do not match. The ports of a moved wire count as free. */
+export function canWire (wirer: Wirer, from: Port, to: Port, moved?: BaseWire) {
+  const hasRoom = (port: Port) => port.available || moved?.getPorts().includes(port);
+  if (!from.isCompatible(to) || !hasRoom(from) || !hasRoom(to) || (from.isAdder && to.isAdder)) return false;
   const [output, input] = from.direction === 'out' ? [from, to] : [to, from];
   return from.type === 'flow' || fits(wirer, output, input, mayFitObject);
 }

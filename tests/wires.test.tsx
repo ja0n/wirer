@@ -95,6 +95,78 @@ describe('the arrow halfway a flow wire', () => {
   });
 });
 
+describe('moving a wire', () => {
+  const setup = () => {
+    const nodes = [add('SourceString'), add('Alert'), add('Alert')];
+    const [out, first, second] = [nodes[0].getPort('out', 0), nodes[1].getPort('in', 0), nodes[2].getPort('in', 0)];
+    const wire = canvas.render.sealOrDiscard(out, first);
+    return { nodes, out, first, second, wire };
+  };
+  const drag = (from, to: Element) => {
+    fire(from._el, 'mousedown');
+    fire(to, 'mousemove');
+    fire(to, 'mouseup');
+  };
+
+  test('takes it to another port', () => {
+    const { out, first, second } = setup();
+    drag(first, second._el);
+    expect([out, first, second].map(port => port.connections.length)).toEqual([1, 0, 1]);
+    expect(canvas.render._wires).toHaveLength(1);
+  });
+
+  test('is one step to undo', () => {
+    jest.useFakeTimers();
+    const { nodes, first, second } = setup();
+    jest.runOnlyPendingTimers();
+    const before = JSON.stringify(canvas.toJSON());
+    canvas.history.clear();
+    jest.runOnlyPendingTimers();
+    drag(first, second._el);
+    jest.runOnlyPendingTimers();
+    expect(JSON.stringify(canvas.toJSON())).not.toBe(before);
+    canvas.history.undo();
+    expect(JSON.stringify(canvas.toJSON())).toBe(before);
+    expect(nodes).toHaveLength(3);
+    jest.useRealTimers();
+  });
+
+  test('removes it on empty space', () => {
+    const { first } = setup();
+    drag(first, canvas.render._svg);
+    expect(canvas.render._wires).toHaveLength(0);
+    expect(first.connections).toHaveLength(0);
+  });
+
+  test('changes nothing on its own port, on a port that refuses it or outside of the canvas', () => {
+    const { nodes, first, wire } = setup();
+    [first._el, nodes[2].getPort('flow_in', 0)._el, document.body].forEach(target => {
+      drag(first, target);
+      expect(canvas.render._wires).toEqual([wire]);
+      expect(canvas.render.looseWire).toBeNull();
+      expect(canvas.render.getConnections()).toEqual([wire]);
+    });
+  });
+
+  test('hides it until Escape puts it back', () => {
+    const { first, wire } = setup();
+    fire(first._el, 'mousedown');
+    expect(canvas.render.getConnections()).not.toContain(wire);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(canvas.render.getConnections()).toEqual([wire]);
+    fire(canvas.render._svg, 'mouseup');
+    expect(canvas.render._wires).toEqual([wire]);
+  });
+
+  test('works from the output of a step too', () => {
+    const steps = [add('Alert'), add('Alert'), add('Alert')];
+    canvas.render.sealOrDiscard(steps[0].getPort('flow_out', 0), steps[2].getPort('flow_in', 0));
+    drag(steps[0].getPort('flow_out', 0), steps[1].getPort('flow_out', 0)._el);
+    const [wire] = canvas.render._wires;
+    expect(wire.getPorts()).toEqual([steps[1].getPort('flow_out', 0), steps[2].getPort('flow_in', 0)]);
+  });
+});
+
 test('a wire drawn from an input starts at the output', () => {
   const [out, to] = [add('SourceString').getPort('out', 0), add('Alert').getPort('in', 0)];
   fire(to._el, 'mousedown');

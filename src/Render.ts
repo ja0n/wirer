@@ -23,7 +23,12 @@ const FIT_MARGIN = 40;
 export type Config = typeof defaultConfig & { wrapper: Wirer };
 
 type MouseDownContext = Position & { offset?: Offset; nodes?: Map<Node, Position>; barePos?: Position; mouse?: Position; };
-type TemporaryContext = { wire?: BaseWire; mouseDown?: MouseDownContext; };
+type TemporaryContext = {
+  wire?: BaseWire;
+  /** Hidden while `wire` stands in for it, and only replaced by a drop. */
+  moved?: BaseWire;
+  mouseDown?: MouseDownContext;
+};
 
 /** Without `items` the picker offers nodes to add. The position is in pixels of the svg. */
 export type PickerRequest = Position & {
@@ -139,8 +144,8 @@ export default class Render {
   }
 
   getConnections () {
-    const connections = [...this._wires];
-    const { wire } = this._aux;
+    const { wire, moved } = this._aux;
+    const connections = this._wires.filter(wire => wire !== moved);
 
     // float connection
     if (wire)
@@ -173,6 +178,7 @@ export default class Render {
     this.isActive = false;
     this.setState(null);
     this._aux.wire = null;
+    this._aux.moved = null;
   }
 
   resize ({ width, height }: { width: number, height: number }) {
@@ -209,12 +215,16 @@ export default class Render {
     // this.addElement(wire._el);
   }
 
-  startAttach (port) {
-    const controlPoints = [port.wrapper];
-    const wire = new Wire({ controlPoints, render: this });
-    wire._inverted = port.wrapper.direction === 'in';
+  /** Draws a wire from this port. Without room for one, it takes that end of the wire that is there. */
+  startAttach (target) {
+    const port: Port = target.wrapper;
+    const moved = port.available ? null : this._wires.find(wire => wire.getPorts().includes(port));
+    const from = moved?.getPorts().find(other => other !== port) ?? port;
+    const wire = new Wire({ controlPoints: [from], render: this });
+    wire._inverted = from.direction === 'in';
+    this._aux.moved = moved;
     this.setState('attaching');
-    this.blockPorts(port.wrapper);
+    this.blockPorts(from);
     this._aux['wire'] = wire;
 
     if (this.internalRender) {
@@ -225,12 +235,16 @@ export default class Render {
   endAttach (port) {
     if (this.isState('attaching')) {
       this.setState(null);
-      const { wire } = this._aux;
-      this._aux['wire'] = null;
+      const { wire, moved } = this._aux;
+      this._aux.wire = null;
+      this._aux.moved = null;
+      if (moved?.getPorts().includes(port.wrapper)) return;
       wire.setTarget(port.wrapper);
       const [from] = wire.getPorts();
       const { wrapper } = this.config;
-      const success = canWire(wrapper, from, port.wrapper)
+      const canAttach = canWire(wrapper, from, port.wrapper, moved);
+      if (canAttach && moved) this.removeWire(moved);
+      const success = canAttach
         && this.sealOrDiscard(wrapper.resolvePort(from, port.wrapper), wrapper.resolvePort(port.wrapper, from));
       console.debug('Adding Wire - success', success, wire);
 
@@ -245,12 +259,15 @@ export default class Render {
     const { wrapper } = this.config;
     // set on the elements, nodes do not render while a wire is drawn
     wrapper.nodes.flatMap(node => [...Object.values(node._ports).flat(), ...node.adder ? [node.adder] : []]).forEach(port => {
-      port._el?.toggleAttribute('data-blocked', Boolean(from) && port !== from && !canWire(wrapper, from, port));
+      port._el?.toggleAttribute('data-blocked', Boolean(from) && port !== from && !canWire(wrapper, from, port, this._aux.moved));
     });
   }
 
+  /** Stops drawing. A wire that was being moved goes back to its place. */
   discardWire () {
+    if (this.isState('attaching')) this.setState(null);
     this._aux.wire = null;
+    this._aux.moved = null;
     this.throttleUpdate();
   }
 
