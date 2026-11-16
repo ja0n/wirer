@@ -30,6 +30,7 @@ export type PickerRequest = Position & {
   items?: SearchItem[];
   label?: string;
   onPick?: (id: string) => void;
+  onClose?: () => void;
   /** Asks for a name for this output instead of showing a list. */
   naming?: Port;
 };
@@ -72,8 +73,8 @@ export default class Render {
   private stack = new WeakMap<Node, number>();
   private stackTop = 0;
   private removeEvents?: () => void;
-  /** Set by QuickAdd while it is mounted. */
-  openPicker?: (request: PickerRequest) => void;
+  /** Set by QuickAdd while it is mounted. Closes the picker when there is no request. */
+  openPicker?: (request: PickerRequest | null) => void;
 
   constructor (config: Config) {
     this.config = { ...defaultConfig, ...config };

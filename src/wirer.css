@@ -266,10 +266,33 @@
     font-variation-settings: 'MONO' 1, 'CASL' 0;
   }
 
+  /* the margin takes back the padding, so the name lines up at rest */
   .wirer-member {
     position: relative;
-    text-decoration: underline dotted;
-    text-underline-offset: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 -4px;
+    padding: 0 4px;
+    border-radius: 6px;
+  }
+
+  .wirer-member::after {
+    border: 4px solid transparent;
+    border-top: 5px solid currentColor;
+    border-bottom: 0;
+    content: '';
+  }
+
+  .wirer-member:hover,
+  .wirer-member.is-open {
+    background: var(--wirer-body);
+    box-shadow: 0 0 0 2px var(--wirer-ink);
+    color: var(--wirer-ink);
+  }
+
+  .wirer-member.is-open::after {
+    transform: rotate(180deg);
   }
 
   /* the select keeps its keyboard and menu, only its look is replaced */
@@ -967,6 +990,12 @@
 
   .wirer-item-detail {
     color: var(--wirer-muted);
+  }
+
+  .wirer-item-current {
+    margin-left: auto;
+    color: var(--wirer-muted);
+    font-size: 12px;
   }
 
   .wirer-toolbar button:focus-visible,

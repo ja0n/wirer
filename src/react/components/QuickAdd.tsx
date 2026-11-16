@@ -33,11 +33,13 @@ const QuickAdd = () => {
 
   React.useEffect(() => {
     render.openPicker = request => {
-      previousFocus.current = document.activeElement;
+      if (request) previousFocus.current = document.activeElement;
+      else (previousFocus.current as HTMLElement)?.focus?.();
       setRequest(request);
     };
     return () => { render.openPicker = null; };
   }, [render]);
+  React.useEffect(() => request?.onClose, [request]);
 
   const items = React.useMemo(
     () => {

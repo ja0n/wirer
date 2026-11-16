@@ -11,6 +11,7 @@ export type SearchItem = {
   detail?: string;
   fill?: string;
   searchOnly?: boolean;
+  isCurrent?: boolean;
 };
 
 /** Lets an element be dragged to the canvas to add the item there. */
@@ -102,6 +103,7 @@ const SearchList = <T extends SearchItem>({ items, label, onPick, autoFocus, chi
                 onClick={() => onPick(item)}
               >
                 <ItemLabel item={item} />
+                {item.isCurrent && <span className="wirer-item-current">current</span>}
               </li>
             ))}
           </ul>

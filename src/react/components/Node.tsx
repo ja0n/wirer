@@ -22,25 +22,32 @@ type Props = {
 
 const MemberSelect = ({ id, config, value, onChange }) => {
   const { render } = React.useContext(WirerContext);
+  const [isOpen, setOpen] = React.useState(false);
 
   // the search list takes the place of the menu when there is one
   const openPicker = (event: React.SyntheticEvent) => {
     if (!render.openPicker) return;
     event.preventDefault();
+    if (isOpen) return render.openPicker(null);
+    setOpen(true);
     const { left, bottom } = event.currentTarget.getBoundingClientRect();
     render.openPicker({
-      ...render.toLocal({ clientX: left, clientY: bottom }),
+      ...render.toLocal({ clientX: left, clientY: bottom + 4 }),
       label: `Search ${config.label}`,
-      items: config.options.map(option => ({ id: option, label: option })),
-      onPick: value => onChange({ id, value }),
+      items: [...config.options]
+        .sort((a, b) => Number(b === value) - Number(a === value))
+        .map(option => ({ id: option, label: option, isCurrent: option === value })),
+      onPick: picked => picked !== value && onChange({ id, value: picked }),
+      onClose: () => setOpen(false),
     });
   };
 
   return (
-    <span className="wirer-member">
+    <span className={classNames('wirer-member', isOpen && 'is-open')}>
       {config.header}
       <select
         aria-label={config.label}
+        title={`${value ?? config.header}\nClick to choose another`}
         value={value}
         onChange={event => onChange({ event, id, value: event.target.value })}
         onMouseDown={openPicker}
