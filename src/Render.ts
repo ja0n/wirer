@@ -1,4 +1,5 @@
 import React from 'react';
+import _sortBy from 'lodash/sortBy';
 import _throttle from 'lodash/throttle';
 
 import BaseWire from './BaseWire';
@@ -287,8 +288,9 @@ export default class Render {
     };
   }
 
-  sealOrDiscard (...controlPoints) {
-    const wire = new Wire({ controlPoints, render: this });
+  sealOrDiscard (...ports) {
+    // the output comes first, whichever end was drawn from
+    const wire = new Wire({ controlPoints: _sortBy(ports, port => port.direction === 'in'), render: this });
 
     if (this.addWire(wire))
       return wire;

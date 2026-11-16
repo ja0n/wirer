@@ -94,3 +94,10 @@ describe('the arrow halfway a flow wire', () => {
     expect(wrapper.update().find('.wirer-wire').map(wire => wire.find('.wirer-wire-arrow').length)).toEqual([0, 1]);
   });
 });
+
+test('a wire drawn from an input starts at the output', () => {
+  const [out, to] = [add('SourceString').getPort('out', 0), add('Alert').getPort('in', 0)];
+  fire(to._el, 'mousedown');
+  fire(out._el, 'mouseup');
+  expect(canvas.render._wires[0].getPorts()).toEqual([out, to]);
+});
