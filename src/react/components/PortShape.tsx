@@ -12,6 +12,8 @@ const shapes: Record<ValueType | 'flow', JSX.Element> = {
 };
 
 const HOLE = 0.5;
+// white is hard to see on the yellow of the flow
+const FLOW_HOLE = 0.62;
 
 type Props = {
   type: ValueType | 'flow',
@@ -25,7 +27,7 @@ const PortShape = ({ type, isOpen, style }: Props) => (
     {React.cloneElement(shapes[type], { style })}
     {isOpen && React.cloneElement(shapes[type], {
       className: 'wirer-port-hole',
-      transform: `translate(9 9) scale(${HOLE}) translate(-9 -9)`,
+      transform: `translate(9 9) scale(${type === 'flow' ? FLOW_HOLE : HOLE}) translate(-9 -9)`,
     })}
   </g>
 );

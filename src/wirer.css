@@ -18,13 +18,13 @@
 
     --wirer-active: #2549E4;
 
-    --wirer-flow: #2549E4;
-    --wirer-number: #B8D430;
-    --wirer-text: #F2A33A;
-    --wirer-boolean: #E4572E;
-    --wirer-object: #8E6FD8;
-    --wirer-list: #3AB7C9;
-    --wirer-unknown: #9AA0A6;
+    --wirer-flow: #FFC400;
+    --wirer-number: #2FB4FF;
+    --wirer-text: #0E8F3C;
+    --wirer-boolean: #FF3B6B;
+    --wirer-object: #8B4DFF;
+    --wirer-list: #7FE0D6;
+    --wirer-unknown: #858B94;
 
     --wirer-cable: #000;
     --wirer-font: 'Recursive', 'Work Sans', sans-serif;
