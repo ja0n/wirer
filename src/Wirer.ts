@@ -15,6 +15,7 @@ import { runFrom } from './behaviorRunner';
 import Scope from './Scope';
 import History from './History';
 import { toJSON } from './jsonLoader';
+import arrange from './arrange';
 import { Addable, findPort, listAddable, listVariables } from './addable';
 import { makeFunction } from './makeFunction';
 import type { Variable } from './variables';
@@ -324,6 +325,13 @@ export default class Wirer {
       .map(offset => _p.add(center, offset))
       .find(isFree);
     return spot ?? center;
+  }
+
+  /** Lines up the nodes from left to right, by their size on the screen. */
+  arrange (nodes: Node[] = this.nodes) {
+    arrange(nodes).forEach((place, node) => Object.assign(node, place));
+    this.notify('flow');
+    this.render.forceUpdate();
   }
 
   /** Calls the listener on changes, `flow` being nodes, wires and errors. Returns a function that stops it. */
