@@ -178,6 +178,19 @@ test('hovering a port marks its wires and where they go', () => {
   expect(areTraced()).toEqual([false, false, false, false]);
 });
 
+test('only the wires into a running node move', () => {
+  const [source, first, second] = [add('SourceString'), add('Alert'), add('Alert')];
+  const wires = [
+    canvas.render.sealOrDiscard(source.getPort('out', 0), first.getPort('in', 0)),
+    canvas.render.sealOrDiscard(first.getPort('flow_out', 0), second.getPort('flow_in', 0)),
+  ];
+  const areMoving = () => wires.map(({ _el }) => _el.hasAttribute('data-running'));
+  first.startStep();
+  expect(areMoving()).toEqual([true, false]);
+  first.clearRun();
+  expect(areMoving()).toEqual([false, false]);
+});
+
 test('a wire drawn from an input starts at the output', () => {
   const [out, to] = [add('SourceString').getPort('out', 0), add('Alert').getPort('in', 0)];
   fire(to._el, 'mousedown');

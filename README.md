@@ -93,7 +93,7 @@ Static members are found by searching for their class, such as `Tone.ToneAudioBu
 
 ### Problems
 
-While a flow runs, its current node is outlined. An error is shown on the node that caused it, and `canvas.run()` still rejects with it. `canvas.listProblems()` returns those and the inputs that still need a value, the editor lists them in its toolbar. That includes nodes whose library is not registered: register it with `canvas.registerLibrary()` before loading the flow. Hover a port to see its last value.
+While a flow runs, its current node is outlined and the wires into it move. An error is shown on the node that caused it, and `canvas.run()` still rejects with it. `canvas.listProblems()` returns those and the inputs that still need a value, the editor lists them in its toolbar. That includes nodes whose library is not registered: register it with `canvas.registerLibrary()` before loading the flow. Hover a port to see its last value.
 
 ### Wires and types
 

@@ -649,6 +649,31 @@
     stroke-width: calc(var(--wirer-wire-width) * var(--wirer-zoom, 1));
   }
 
+  /* the ring becomes the black edge and the cable the gaps between the dashes */
+  .wirer-wire[data-running] .wirer-wire-ring {
+    stroke: var(--wirer-cable);
+    stroke-width: calc((var(--wirer-wire-width) + 2px) * var(--wirer-zoom, 1));
+  }
+
+  .wirer-wire[data-running] .wirer-wire-cable {
+    stroke: var(--wirer-body);
+  }
+
+  .wirer-wire-flow[data-running] .wirer-wire-cable {
+    stroke: var(--wirer-active);
+  }
+
+  .wirer-wire[data-running] .wirer-wire-core {
+    stroke-width: calc(var(--wirer-wire-width) * var(--wirer-zoom, 1));
+    stroke-linecap: butt;
+    stroke-dasharray: calc(8px * var(--wirer-zoom, 1));
+    animation: wirer-moving 0.4s linear infinite;
+  }
+
+  @keyframes wirer-moving {
+    to { stroke-dashoffset: calc(-16px * var(--wirer-zoom, 1)); }
+  }
+
   /* lets the mouse find the port below its end */
   .wirer-wire.is-loose .wirer-wire-ring {
     stroke: none;
@@ -663,6 +688,10 @@
   @media (prefers-reduced-motion: reduce) {
     .wirer-port-shape {
       transition: none;
+    }
+
+    .wirer-wire[data-running] .wirer-wire-core {
+      animation: none;
     }
   }
 

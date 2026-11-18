@@ -352,7 +352,8 @@ export default class Node {
 
   // set on the element, rendering on every step would slow loops down
   private showRunning (isRunning: boolean) {
-    this._el?.toggleAttribute('data-running', isRunning);
+    const incoming = this.wires.filter(wire => wire.getPorts().some(({ node, direction }) => node === this && direction === 'in'));
+    for (const { _el } of [this, ...incoming]) _el?.toggleAttribute('data-running', isRunning);
   }
 
   removePorts (ports: Port[]) {
