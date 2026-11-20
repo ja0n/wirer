@@ -81,6 +81,10 @@ An `Object` node suggests the fields of the parameter it is connected to. Indexe
 
 Shift+click adds a node to the selection or takes it out, and Shift+drag on the canvas selects an area. Ctrl+A selects everything. Dragging and Delete act on all selected nodes. Ctrl+C, Ctrl+X, Ctrl+V and Ctrl+D copy, cut, paste and duplicate them with the wires between them, also from one canvas to another. From code, use `canvas.render.select(nodes)`, `canvas.copyNodes()` and `canvas.pasteNodes(flow)`.
 
+### Tidying up
+
+`Tidy up`, next to the zoom, lines up the nodes from left to right: steps in one line, branches below in the order of their ports, and values below the steps that use them. With several nodes selected it only moves those, and they can end up on top of others. From code, use `canvas.arrange()` or `canvas.arrange(nodes)`. The nodes have to be drawn first, because it goes by their size.
+
 ### Undo and redo
 
 Ctrl+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes, as do the editor's buttons, `canvas.history.undo()` and `canvas.history.redo()`. It covers nodes, wires, values and variables, but not moving or zooming the view. A running flow goes on. Loading a flow starts a new history.
