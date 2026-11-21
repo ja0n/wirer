@@ -13,6 +13,8 @@ import { classNames } from '../../utils/dom';
 import { _p } from '../../utils/points';
 
 type Props = React.ComponentProps<typeof Container> & {
+  /** Called before a run, returns what `context value` nodes can read. */
+  onRun?: (canvas: Wirer) => Record<string, any> | void;
   /** Called after a run is stopped, for what the flow started outside of it. */
   onStop?: (canvas: Wirer) => void;
 };
@@ -30,7 +32,7 @@ const HistoryButtons = ({ canvas }: { canvas: Wirer }) => {
   );
 };
 
-const RunButtons = ({ canvas, onStop }: { canvas: Wirer, onStop?: Props['onStop'] }) => {
+const RunButtons = ({ canvas, onRun, onStop }: { canvas: Wirer } & Pick<Props, 'onRun' | 'onStop'>) => {
   const [, update] = React.useReducer((count: number) => count + 1, 0);
   React.useEffect(() => canvas.subscribe(update, 'run'), [canvas]);
 
@@ -40,7 +42,7 @@ const RunButtons = ({ canvas, onStop }: { canvas: Wirer, onStop?: Props['onStop'
   };
   const run = () => {
     stop();
-    canvas.run().catch(console.error);
+    canvas.run(onRun?.(canvas)).catch(console.error);
   };
 
   return (
@@ -125,7 +127,7 @@ function useSize (width?: number, height?: number) {
 }
 
 /** Fills its parent, or gives the canvas the `width` and `height`. */
-const Editor = ({ onLoad, onStop, className, width, height, ...props }: Props) => {
+const Editor = ({ onLoad, onRun, onStop, className, width, height, ...props }: Props) => {
   const [canvas, setCanvas] = React.useState<Wirer>(null);
   const [isAdding, setAdding] = React.useState(true);
   const [hasDetails, setDetails] = React.useState(true);
@@ -138,7 +140,7 @@ const Editor = ({ onLoad, onStop, className, width, height, ...props }: Props) =
         <button type="button" aria-expanded={isAdding} onClick={() => setAdding(!isAdding)}>Add</button>
         {canvas && (
           <>
-            <div className="wirer-toolbar-group"><RunButtons canvas={canvas} onStop={onStop} /></div>
+            <div className="wirer-toolbar-group"><RunButtons canvas={canvas} onRun={onRun} onStop={onStop} /></div>
             <div className="wirer-toolbar-group"><HistoryButtons canvas={canvas} /></div>
             <ProblemList canvas={canvas} />
           </>

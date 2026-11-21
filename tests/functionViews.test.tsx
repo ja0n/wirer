@@ -173,3 +173,15 @@ test('functions of a flow loaded right away can be opened', () => {
   click('Open strum', '.wirer-node');
   expect(tab().text()).toContain('strum');
 });
+
+test('Run gives the flow what onRun returns', async () => {
+  wrapper.unmount();
+  const ctx = {};
+  const onRun = jest.fn(() => ({ ctx }));
+  wrapper = mount(<Editor width={800} height={600} onLoad={onLoad} onRun={onRun} />);
+  wrapper.update();
+  const run = jest.spyOn(canvas, 'run').mockResolvedValue({ context: {} });
+  wrapper.find('button.is-primary').simulate('click');
+  expect(onRun).toHaveBeenCalledWith(canvas);
+  expect(run).toHaveBeenCalledWith({ ctx });
+});

@@ -56,6 +56,8 @@ The parts also work on their own. `QuickAdd` opens a search on a double click, o
 
 Without a `width` and `height` it fills its parent, which then needs a height. The wheel zooms towards the mouse, and `canvas.render.fit()` shows every node. A `Container` with a `canvas` shows that canvas instead of creating one, so it can be unmounted and shown again.
 
+What a flow should reach on your page goes in `onRun`. It is called before each run, and `context value` nodes read what it returns by name: `onRun={() => ({ ctx: element.getContext('2d') })}`. `onStop` is called after a run is stopped.
+
 ### Variables
 
 Variables are declared in the editor's right panel, or on their own with `<VariablesPanel canvas={canvas} />`. They go back to their starting value on every run, and callbacks share them. Constants cannot be set. Right-click an output to give it a name and read it anywhere without a wire.
