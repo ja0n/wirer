@@ -1,0 +1,1284 @@
+{
+ "fluxgram": [
+  {
+   "refNode": "start",
+   "inputs": {},
+   "id": "0",
+   "x": 30,
+   "y": 30,
+   "ports": {
+    "in": [],
+    "out": [],
+    "flow_in": [
+     []
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "2",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "contextValue",
+   "inputs": {
+    "key": "ctx",
+    "type": "dom.CanvasRenderingContext2D"
+   },
+   "id": "1",
+   "x": 30,
+   "y": 96,
+   "ports": {
+    "in": [],
+    "out": [
+     [
+      {
+       "nodeId": "2",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "call",
+   "inputs": {
+    "type": "dom.CanvasRenderingContext2D",
+    "member": "translate(x, y)",
+    "args": {
+     "x": 230,
+     "y": 440
+    }
+   },
+   "id": "2",
+   "x": 482,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "1",
+       "id": 0
+      }
+     ],
+     [],
+     []
+    ],
+    "out": [
+     []
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "0",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "3",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "callFunction",
+   "inputs": {
+    "function": "0npfo63ncc",
+    "args": {
+     "length": 100
+    }
+   },
+   "id": "3",
+   "x": 944,
+   "y": 30,
+   "ports": {
+    "in": [
+     []
+    ],
+    "out": [],
+    "flow_in": [
+     [
+      {
+       "nodeId": "2",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     []
+    ]
+   }
+  }
+ ],
+ "variables": [
+  {
+   "type": "number",
+   "value": 0.45,
+   "id": "dequt7p0bv",
+   "name": "angle"
+  },
+  {
+   "type": "number",
+   "value": 0.74,
+   "id": "zinhruex69",
+   "name": "shrink"
+  }
+ ],
+ "functions": [
+  {
+   "id": "anoxfobj00",
+   "name": "grow",
+   "isStep": true,
+   "inputs": [
+    {
+     "id": "length",
+     "types": [
+      "number"
+     ],
+     "name": "length"
+    }
+   ],
+   "outputs": [],
+   "fluxgram": [
+    {
+     "refNode": "functionInputs",
+     "inputs": {},
+     "id": "0",
+     "x": 30,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        },
+        {
+         "nodeId": "7",
+         "id": 0
+        },
+        {
+         "nodeId": "8",
+         "id": 0
+        },
+        {
+         "nodeId": "9",
+         "id": 0
+        },
+        {
+         "nodeId": "11",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "functionReturn",
+     "inputs": {},
+     "id": "1",
+     "x": 2876,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "contextValue",
+     "inputs": {
+      "key": "ctx",
+      "type": "dom.CanvasRenderingContext2D"
+     },
+     "id": "2",
+     "x": 770,
+     "y": 94,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        },
+        {
+         "nodeId": "10",
+         "id": 0
+        },
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "set",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "fillStyle"
+     },
+     "id": "3",
+     "x": 1222,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "10",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {
+       "b": 3
+      }
+     },
+     "id": "4",
+     "x": 214,
+     "y": 226,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {
+       "a": "hsl("
+      }
+     },
+     "id": "5",
+     "x": 492,
+     "y": 226,
+     "ports": {
+      "in": [
+       [],
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {
+       "b": " 75% 50%)"
+      }
+     },
+     "id": "6",
+     "x": 770,
+     "y": 226,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "/",
+      "args": {
+       "b": -20
+      }
+     },
+     "id": "7",
+     "x": 1222,
+     "y": 162,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "10",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "/",
+      "args": {
+       "b": 10
+      }
+     },
+     "id": "8",
+     "x": 1222,
+     "y": 294,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "10",
+         "id": 3
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {
+       "b": -1
+      }
+     },
+     "id": "9",
+     "x": 1222,
+     "y": 426,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "10",
+         "id": 4
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "fillRect(x, y, w, h)",
+      "args": {
+       "y": 0
+      }
+     },
+     "id": "10",
+     "x": 1653,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ],
+       [],
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {
+       "b": -1
+      }
+     },
+     "id": "11",
+     "x": 1653,
+     "y": 246,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "12",
+         "id": 2
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "translate(x, y)",
+      "args": {
+       "x": 0
+      }
+     },
+     "id": "12",
+     "x": 2115,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       [],
+       [
+        {
+         "nodeId": "11",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "10",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "delay",
+     "inputs": {
+      "args": {
+       "ms": 10
+      }
+     },
+     "id": "13",
+     "x": 2577,
+     "y": 30,
+     "ports": {
+      "in": [
+       []
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "1",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    }
+   ],
+   "variables": []
+  },
+  {
+   "id": "0npfo63ncc",
+   "name": "branch",
+   "isStep": true,
+   "inputs": [
+    {
+     "id": "length",
+     "types": [
+      "number"
+     ],
+     "name": "length"
+    }
+   ],
+   "outputs": [],
+   "fluxgram": [
+    {
+     "refNode": "functionInputs",
+     "inputs": {},
+     "id": "0",
+     "x": 30,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "14",
+         "id": 0
+        },
+        {
+         "nodeId": "4",
+         "id": 0
+        },
+        {
+         "nodeId": "16",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "functionReturn",
+     "inputs": {},
+     "id": "1",
+     "x": 3191,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "contextValue",
+     "inputs": {
+      "key": "ctx",
+      "type": "dom.CanvasRenderingContext2D"
+     },
+     "id": "2",
+     "x": 708,
+     "y": 238,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        },
+        {
+         "nodeId": "7",
+         "id": 0
+        },
+        {
+         "nodeId": "9",
+         "id": 0
+        },
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "If",
+     "inputs": {},
+     "id": "3",
+     "x": 492,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "14",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "17",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "callFunction",
+     "inputs": {
+      "function": "anoxfobj00"
+     },
+     "id": "4",
+     "x": 708,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "save()"
+     },
+     "id": "5",
+     "x": 1160,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "dequt7p0bv"
+     },
+     "id": "6",
+     "x": 1160,
+     "y": 134,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "7",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "rotate(angle)"
+     },
+     "id": "7",
+     "x": 1551,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "callFunction",
+     "inputs": {
+      "function": "0npfo63ncc"
+     },
+     "id": "8",
+     "x": 1959,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "16",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "restore()"
+     },
+     "id": "9",
+     "x": 2163,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "dequt7p0bv"
+     },
+     "id": "10",
+     "x": 1959,
+     "y": 134,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "11",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {
+       "b": -1
+      }
+     },
+     "id": "11",
+     "x": 2163,
+     "y": 134,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "10",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "12",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "rotate(angle)"
+     },
+     "id": "12",
+     "x": 2579,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "11",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "callFunction",
+     "inputs": {
+      "function": "0npfo63ncc"
+     },
+     "id": "13",
+     "x": 2987,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "16",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "1",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": ">",
+      "args": {
+       "b": 8
+      }
+     },
+     "id": "14",
+     "x": 214,
+     "y": 94,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "zinhruex69"
+     },
+     "id": "15",
+     "x": 1160,
+     "y": 198,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "16",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {}
+     },
+     "id": "16",
+     "x": 1551,
+     "y": 162,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "15",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        },
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "functionReturn",
+     "inputs": {},
+     "id": "17",
+     "x": 708,
+     "y": 134,
+     "ports": {
+      "in": [],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "3",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_out": []
+     }
+    }
+   ],
+   "variables": []
+  }
+ ]
+}

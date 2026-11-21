@@ -16,6 +16,9 @@ Build the flow to `alert()` a message
 
 [See live](http://ja0n.github.io/wirer/?path=/story/examples--alert)
 
+### Fractal tree
+A function that calls itself draws a tree on a canvas. It is in `stories/demos.stories.tsx`, run `npm run storybook` to try it
+
 ### Dumb Box
 Build the flow to guide a box to the target in a minigame
 
