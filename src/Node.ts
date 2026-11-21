@@ -149,6 +149,7 @@ export default class Node {
   error?: string;
   private steps = 0;
   private stepTimer?: ReturnType<typeof setTimeout>;
+  private ranAgain = false;
 
   constructor (custom: NodeConfig = {}) {
     const cfg = { ...defaultConfig, ...custom };
@@ -335,6 +336,8 @@ export default class Node {
   /** Forgets the previous run. */
   clearRun () {
     this.steps = 0;
+    clearTimeout(this.stepTimer);
+    this.stepTimer = undefined;
     this.showRunning(false);
     this._ports.out.forEach(port => { port.last = undefined; });
     if (this.error) this.markChanged();
@@ -342,14 +345,25 @@ export default class Node {
 
   startStep () {
     this.steps++;
-    clearTimeout(this.stepTimer);
-    this.showRunning(true);
+    this.ranAgain = true;
+    // asks the element, a function opened during a run gets new ones
+    if (this._el && !this._el.hasAttribute('data-running')) this.showRunning(true);
   }
 
   endStep () {
     this.steps--;
-    // most steps are too quick to be seen
-    if (!this.steps) this.stepTimer = setTimeout(() => this.showRunning(false), STEP_VISIBLE);
+    if (!this.steps && !this.stepTimer) this.hideRunning();
+  }
+
+  /** Later, most steps are too quick to be seen. A timer for each step would slow loops down. */
+  private hideRunning () {
+    this.ranAgain = false;
+    this.stepTimer = setTimeout(() => {
+      this.stepTimer = undefined;
+      if (this.steps) return;
+      if (this.ranAgain) this.hideRunning();
+      else this.showRunning(false);
+    }, STEP_VISIBLE);
   }
 
   // set on the element, rendering on every step would slow loops down

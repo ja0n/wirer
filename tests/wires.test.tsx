@@ -191,6 +191,21 @@ test('only the wires into a running node move', () => {
   expect(areMoving()).toEqual([false, false]);
 });
 
+test('a node that runs again and again stays marked until it stops', () => {
+  jest.useFakeTimers();
+  const node = add('Alert');
+  const isRunning = () => node._el.hasAttribute('data-running');
+  for (let pass = 0; pass < 5; pass++) {
+    node.startStep();
+    node.endStep();
+    jest.advanceTimersByTime(200);
+    expect(isRunning()).toBe(true);
+  }
+  jest.advanceTimersByTime(600);
+  expect(isRunning()).toBe(false);
+  jest.useRealTimers();
+});
+
 test('a wire drawn from an input starts at the output', () => {
   const [out, to] = [add('SourceString').getPort('out', 0), add('Alert').getPort('in', 0)];
   fire(to._el, 'mousedown');
