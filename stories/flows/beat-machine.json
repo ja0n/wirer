@@ -1,0 +1,2314 @@
+{
+ "fluxgram": [
+  {
+   "refNode": "start",
+   "inputs": {},
+   "id": "0",
+   "x": 30,
+   "y": 246,
+   "ports": {
+    "in": [],
+    "out": [],
+    "flow_in": [
+     []
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "6",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "list",
+   "inputs": {
+    "rows": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "args": {
+     "0": 1,
+     "1": 0,
+     "2": 0,
+     "3": 0.6,
+     "4": 1,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    }
+   },
+   "id": "1",
+   "x": 279,
+   "y": 350,
+   "ports": {
+    "in": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "10",
+       "id": 2
+      },
+      {
+       "nodeId": "13",
+       "id": 1
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "list",
+   "inputs": {
+    "rows": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "args": {
+     "0": 0.2,
+     "1": 0.6,
+     "2": 0.2,
+     "3": 0.6,
+     "4": 0.2,
+     "5": 0.6,
+     "6": 0.2,
+     "7": 0.9
+    }
+   },
+   "id": "2",
+   "x": 279,
+   "y": 678,
+   "ports": {
+    "in": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "10",
+       "id": 3
+      },
+      {
+       "nodeId": "13",
+       "id": 2
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "list",
+   "inputs": {
+    "rows": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "args": {
+     "0": "C4",
+     "1": "Eb4",
+     "2": "G4",
+     "3": "C5",
+     "4": "Bb4",
+     "5": "G4",
+     "6": "Eb4",
+     "7": "G4"
+    }
+   },
+   "id": "3",
+   "x": 279,
+   "y": 1006,
+   "ports": {
+    "in": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "10",
+       "id": 4
+      },
+      {
+       "nodeId": "13",
+       "id": 3
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "list",
+   "inputs": {
+    "rows": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "args": {
+     "0": 0,
+     "1": 1,
+     "2": 2,
+     "3": 3,
+     "4": 4,
+     "5": 5,
+     "6": 6,
+     "7": 7
+    }
+   },
+   "id": "4",
+   "x": 30,
+   "y": 312,
+   "ports": {
+    "in": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     [],
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "5",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "new",
+   "inputs": {
+    "member": "Tone.Sequence(callback, events, subdivision)",
+    "args": {
+     "subdivision": "8n"
+    }
+   },
+   "id": "5",
+   "x": 279,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "4",
+       "id": 0
+      }
+     ],
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "7",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "10",
+       "id": 0
+      },
+      {
+       "nodeId": "12",
+       "id": 1
+      }
+     ],
+     [
+      {
+       "nodeId": "10",
+       "id": 1
+      },
+      {
+       "nodeId": "13",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": [
+     [
+      {
+       "nodeId": "10",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "call",
+   "inputs": {
+    "type": "Tone.*",
+    "member": "start()"
+   },
+   "id": "6",
+   "x": 279,
+   "y": 246,
+   "ports": {
+    "in": [
+     []
+    ],
+    "out": [
+     []
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "0",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "7",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "call",
+   "inputs": {
+    "type": "Tone.Sequence",
+    "member": "start(time, offset)",
+    "args": {
+     "time": 0
+    }
+   },
+   "id": "7",
+   "x": 692,
+   "y": 246,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "5",
+       "id": 0
+      }
+     ],
+     [],
+     []
+    ],
+    "out": [
+     []
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "6",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "8",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "call",
+   "inputs": {
+    "type": "Tone.*",
+    "member": "getTransport()"
+   },
+   "id": "8",
+   "x": 1028,
+   "y": 246,
+   "ports": {
+    "in": [
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "9",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "7",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "9",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "call",
+   "inputs": {
+    "type": "Tone.TransportClass",
+    "member": "start(time, offset)"
+   },
+   "id": "9",
+   "x": 1318,
+   "y": 246,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "8",
+       "id": 0
+      }
+     ],
+     [],
+     []
+    ],
+    "out": [
+     []
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "8",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     []
+    ]
+   }
+  },
+  {
+   "refNode": "callFunction",
+   "inputs": {
+    "function": "nv9bhbcqbc"
+   },
+   "id": "10",
+   "x": 692,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "5",
+       "id": 1
+      }
+     ],
+     [
+      {
+       "nodeId": "5",
+       "id": 2
+      }
+     ],
+     [
+      {
+       "nodeId": "1",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "2",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "3",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [],
+    "flow_in": [
+     [
+      {
+       "nodeId": "5",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "11",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "call",
+   "inputs": {
+    "type": "Tone.*",
+    "member": "getDraw()"
+   },
+   "id": "11",
+   "x": 1028,
+   "y": 30,
+   "ports": {
+    "in": [
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "12",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "10",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "12",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "call",
+   "inputs": {
+    "type": "Tone.DrawClass",
+    "member": "schedule(callback, time)"
+   },
+   "id": "12",
+   "x": 1318,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "11",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "5",
+       "id": 1
+      }
+     ]
+    ],
+    "out": [
+     []
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "11",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [],
+     [
+      {
+       "nodeId": "13",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "callFunction",
+   "inputs": {
+    "function": "yasq2wtexc"
+   },
+   "id": "13",
+   "x": 1694,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "5",
+       "id": 2
+      }
+     ],
+     [
+      {
+       "nodeId": "1",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "2",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "3",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [],
+    "flow_in": [
+     [
+      {
+       "nodeId": "12",
+       "id": 1
+      }
+     ]
+    ],
+    "flow_out": [
+     []
+    ]
+   }
+  }
+ ],
+ "variables": [],
+ "functions": [
+  {
+   "id": "qa80xxf7n3",
+   "name": "bars",
+   "isStep": true,
+   "inputs": [
+    {
+     "id": "values",
+     "types": [
+      "list"
+     ],
+     "name": "values"
+    },
+    {
+     "id": "bottom",
+     "types": [
+      "number"
+     ],
+     "name": "bottom"
+    },
+    {
+     "id": "color",
+     "types": [
+      "text"
+     ],
+     "name": "color"
+    }
+   ],
+   "outputs": [],
+   "fluxgram": [
+    {
+     "refNode": "functionInputs",
+     "inputs": {},
+     "id": "0",
+     "x": 30,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "8",
+         "id": 2
+        }
+       ],
+       [
+        {
+         "nodeId": "3",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "functionReturn",
+     "inputs": {},
+     "id": "1",
+     "x": 1121,
+     "y": 94,
+     "ports": {
+      "in": [],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "4",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "contextValue",
+     "inputs": {
+      "key": "ctx",
+      "type": "dom.CanvasRenderingContext2D"
+     },
+     "id": "2",
+     "x": 30,
+     "y": 218,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        },
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "set",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "fillStyle"
+     },
+     "id": "3",
+     "x": 482,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "0",
+         "id": 2
+        }
+       ]
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "forEach",
+     "inputs": {},
+     "id": "4",
+     "x": 913,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "1",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {
+       "b": 55
+      }
+     },
+     "id": "5",
+     "x": 1121,
+     "y": 198,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "4",
+         "id": 1
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {
+       "b": 15
+      }
+     },
+     "id": "6",
+     "x": 1399,
+     "y": 94,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {
+       "b": -120
+      }
+     },
+     "id": "7",
+     "x": 1399,
+     "y": 226,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 4
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "fillRect(x, y, w, h)",
+      "args": {
+       "w": 45
+      }
+     },
+     "id": "8",
+     "x": 1677,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "0",
+         "id": 1
+        }
+       ],
+       [],
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       []
+      ]
+     }
+    }
+   ],
+   "variables": []
+  },
+  {
+   "id": "yasq2wtexc",
+   "name": "paint",
+   "isStep": true,
+   "inputs": [
+    {
+     "id": "step",
+     "types": [
+      "unknown"
+     ],
+     "name": "step"
+    },
+    {
+     "id": "kick",
+     "types": [
+      "list"
+     ],
+     "name": "kick"
+    },
+    {
+     "id": "hat",
+     "types": [
+      "list"
+     ],
+     "name": "hat"
+    },
+    {
+     "id": "tune",
+     "types": [
+      "list"
+     ],
+     "name": "tune"
+    }
+   ],
+   "outputs": [],
+   "fluxgram": [
+    {
+     "refNode": "functionInputs",
+     "inputs": {},
+     "id": "0",
+     "x": 30,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "functionReturn",
+     "inputs": {},
+     "id": "1",
+     "x": 3406,
+     "y": 94,
+     "ports": {
+      "in": [],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "12",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "contextValue",
+     "inputs": {
+      "key": "ctx",
+      "type": "dom.CanvasRenderingContext2D"
+     },
+     "id": "2",
+     "x": 30,
+     "y": 246,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        },
+        {
+         "nodeId": "4",
+         "id": 0
+        },
+        {
+         "nodeId": "7",
+         "id": 0
+        },
+        {
+         "nodeId": "10",
+         "id": 0
+        },
+        {
+         "nodeId": "11",
+         "id": 0
+        },
+        {
+         "nodeId": "15",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "clearRect(x, y, w, h)",
+      "args": {
+       "x": 0,
+       "y": 0,
+       "w": 460,
+       "h": 460
+      }
+     },
+     "id": "3",
+     "x": 482,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       [],
+       [],
+       [],
+       []
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "set",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "fillStyle",
+      "args": {
+       "value": "#FFC400"
+      }
+     },
+     "id": "4",
+     "x": 944,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {
+       "b": 55
+      }
+     },
+     "id": "5",
+     "x": 482,
+     "y": 246,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {
+       "b": 10
+      }
+     },
+     "id": "6",
+     "x": 944,
+     "y": 162,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "7",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "fillRect(x, y, w, h)",
+      "args": {
+       "y": 10,
+       "w": 55,
+       "h": 440
+      }
+     },
+     "id": "7",
+     "x": 1375,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ],
+       [],
+       [],
+       []
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "callFunction",
+     "inputs": {
+      "function": "qa80xxf7n3",
+      "args": {
+       "bottom": 150,
+       "color": "#2549E4"
+      }
+     },
+     "id": "8",
+     "x": 1837,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 1
+        }
+       ],
+       [],
+       []
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "callFunction",
+     "inputs": {
+      "function": "qa80xxf7n3",
+      "args": {
+       "bottom": 300,
+       "color": "#FF3B6B"
+      }
+     },
+     "id": "9",
+     "x": 2100,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 2
+        }
+       ],
+       [],
+       []
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "10",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "set",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "fillStyle",
+      "args": {
+       "value": "#000"
+      }
+     },
+     "id": "10",
+     "x": 2363,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "11",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "set",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "font",
+      "args": {
+       "value": "700 18px Recursive, sans-serif"
+      }
+     },
+     "id": "11",
+     "x": 2794,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "10",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "forEach",
+     "inputs": {},
+     "id": "12",
+     "x": 3198,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 3
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "15",
+         "id": 1
+        }
+       ],
+       [
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "11",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "15",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "1",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {
+       "b": 55
+      }
+     },
+     "id": "13",
+     "x": 3406,
+     "y": 198,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "12",
+         "id": 1
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "14",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {
+       "b": 20
+      }
+     },
+     "id": "14",
+     "x": 3684,
+     "y": 94,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "15",
+         "id": 2
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "dom.CanvasRenderingContext2D",
+      "member": "fillText(text, x, y, maxWidth)",
+      "args": {
+       "y": 400
+      }
+     },
+     "id": "15",
+     "x": 3962,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "14",
+         "id": 0
+        }
+       ],
+       [],
+       []
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       []
+      ]
+     }
+    }
+   ],
+   "variables": []
+  },
+  {
+   "id": "nv9bhbcqbc",
+   "name": "play",
+   "isStep": true,
+   "inputs": [
+    {
+     "id": "time",
+     "types": [
+      "number"
+     ],
+     "name": "time"
+    },
+    {
+     "id": "step",
+     "types": [
+      "unknown"
+     ],
+     "name": "step"
+    },
+    {
+     "id": "kick",
+     "types": [
+      "list"
+     ],
+     "name": "kick"
+    },
+    {
+     "id": "hat",
+     "types": [
+      "list"
+     ],
+     "name": "hat"
+    },
+    {
+     "id": "tune",
+     "types": [
+      "list"
+     ],
+     "name": "tune"
+    }
+   ],
+   "outputs": [],
+   "fluxgram": [
+    {
+     "refNode": "functionInputs",
+     "inputs": {},
+     "id": "0",
+     "x": 30,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 3
+        },
+        {
+         "nodeId": "9",
+         "id": 2
+        },
+        {
+         "nodeId": "13",
+         "id": 3
+        }
+       ],
+       [
+        {
+         "nodeId": "4",
+         "id": 1
+        },
+        {
+         "nodeId": "8",
+         "id": 1
+        },
+        {
+         "nodeId": "12",
+         "id": 1
+        }
+       ],
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "functionReturn",
+     "inputs": {},
+     "id": "1",
+     "x": 2568,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "new",
+     "inputs": {
+      "member": "Tone.MembraneSynth(options)"
+     },
+     "id": "2",
+     "x": 30,
+     "y": 274,
+     "ports": {
+      "in": [
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "Tone.MembraneSynth",
+      "member": "toDestination()"
+     },
+     "id": "3",
+     "x": 331,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "getItem",
+     "inputs": {},
+     "id": "4",
+     "x": 331,
+     "y": 134,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 2
+        }
+       ],
+       [
+        {
+         "nodeId": "0",
+         "id": 1
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 4
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "Tone.MembraneSynth",
+      "member": "triggerAttackRelease(note, duration, time, velocity)",
+      "args": {
+       "note": "C1",
+       "duration": "8n"
+      }
+     },
+     "id": "5",
+     "x": 705,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ],
+       [],
+       [],
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "new",
+     "inputs": {
+      "member": "Tone.NoiseSynth(options)"
+     },
+     "id": "6",
+     "x": 705,
+     "y": 246,
+     "ports": {
+      "in": [
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "Tone.NoiseSynth",
+      "member": "toDestination()"
+     },
+     "id": "7",
+     "x": 1138,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "getItem",
+     "inputs": {},
+     "id": "8",
+     "x": 1138,
+     "y": 134,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 3
+        }
+       ],
+       [
+        {
+         "nodeId": "0",
+         "id": 1
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "9",
+         "id": 3
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "Tone.NoiseSynth",
+      "member": "triggerAttackRelease(duration, time, velocity)",
+      "args": {
+       "duration": "16n"
+      }
+     },
+     "id": "9",
+     "x": 1487,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ],
+       [],
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "11",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "new",
+     "inputs": {
+      "member": "Tone.Synth(options)"
+     },
+     "id": "10",
+     "x": 1487,
+     "y": 218,
+     "ports": {
+      "in": [
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "11",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "Tone.Synth",
+      "member": "toDestination()"
+     },
+     "id": "11",
+     "x": 1895,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "10",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "getItem",
+     "inputs": {},
+     "id": "12",
+     "x": 1895,
+     "y": 134,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 4
+        }
+       ],
+       [
+        {
+         "nodeId": "0",
+         "id": 1
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "13",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "call",
+     "inputs": {
+      "type": "Tone.Synth",
+      "member": "triggerAttackRelease(note, duration, time, velocity)",
+      "args": {
+       "duration": "16n",
+       "velocity": 0.3
+      }
+     },
+     "id": "13",
+     "x": 2202,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "11",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ],
+       [],
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "11",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "1",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    }
+   ],
+   "variables": []
+  }
+ ]
+}

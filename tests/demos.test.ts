@@ -1,4 +1,6 @@
 import Wirer from '../src/Wirer';
+import toneCatalog from '../stories/catalogs/tone.json';
+import beatMachine from '../stories/flows/beat-machine.json';
 import fractalTree from '../stories/flows/fractal-tree.json';
 
 test('the fractal tree draws every branch and puts the canvas back', async () => {
@@ -21,5 +23,44 @@ test('the fractal tree draws every branch and puts the canvas back', async () =>
   // lengths 100, 50, 25 and 12.5
   expect(ctx.fillRect).toHaveBeenCalledTimes(1 + 2 + 4 + 8);
   expect(ctx.restore).toHaveBeenCalledTimes(ctx.save.mock.calls.length);
+  expect(canvas.listProblems()).toEqual([]);
+});
+
+test('the beat machine plays and draws one step of each list, and edits count while it plays', async () => {
+  const played = [];
+  let onStep: (time: number, step: number) => void;
+  let onDraw: () => void;
+  const instrument = (name: string) => class {
+    toDestination () { return this; }
+    triggerAttackRelease (...args: any[]) { played.push([name, ...args]); }
+  };
+  const canvas = new Wirer();
+  canvas.registerLibrary('Tone', toneCatalog, {
+    start: jest.fn(),
+    getTransport: () => ({ start: jest.fn() }),
+    getDraw: () => ({ schedule: callback => { onDraw = callback; } }),
+    MembraneSynth: instrument('kick'),
+    NoiseSynth: instrument('hat'),
+    Synth: instrument('tune'),
+    Sequence: class {
+      constructor (callback) { onStep = callback; }
+      start () { return this; }
+    },
+  });
+  canvas.loadJSON(beatMachine);
+  const ctx = { clearRect: jest.fn(), fillRect: jest.fn(), fillText: jest.fn() };
+  await canvas.run({ ctx });
+
+  onStep(0.5, 3);
+  expect(played).toEqual([['kick', 'C1', '8n', 0.5, 0.6], ['hat', '16n', 0.5, 0.6], ['tune', 'C5', '16n', 0.5, 0.3]]);
+  onDraw();
+  // the mark behind the step, and a bar for each beat of both drums
+  expect(ctx.fillRect).toHaveBeenCalledTimes(1 + 8 + 8);
+  expect(ctx.fillText).toHaveBeenCalledTimes(8);
+
+  const kick = canvas.nodes.find(({ _refNode, inputs }) => _refNode === 'list' && inputs.args[3] === 0.6);
+  kick.setArg('3', 0);
+  onStep(1, 3);
+  expect(played[3]).toEqual(['kick', 'C1', '8n', 1, 0]);
   expect(canvas.listProblems()).toEqual([]);
 });
