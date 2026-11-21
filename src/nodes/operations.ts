@@ -3,7 +3,7 @@ import { resumable } from '../resumable';
 
 type Operation = {
   title: 'compare' | 'math' | 'logic';
-  apply: (a: any, b?: any) => any;
+  apply: (a?: any, b?: any) => any;
   types: string[];
   /** What each input accepts, anything by default. */
   accepts?: string[];
@@ -13,7 +13,7 @@ type Operation = {
 };
 
 const compare = (apply: Operation['apply'], hidden = false): Operation => ({ title: 'compare', apply, types: ['boolean'], hidden });
-const math = (apply: Operation['apply']): Operation => ({ title: 'math', apply, types: ['number'], accepts: ['number'] });
+const math = (apply: Operation['apply'], label?: string): Operation => ({ title: 'math', apply, types: ['number'], accepts: ['number'], label });
 
 const operations: Record<string, Operation> = {
   '==': compare((a, b) => a == b),
@@ -31,6 +31,16 @@ const operations: Record<string, Operation> = {
   '/': math((a, b) => a / b),
   '%': math((a, b) => a % b),
   '**': math((a, b) => a ** b),
+  'min': math((a, b) => Math.min(a, b), 'smallest of a, b'),
+  'max': math((a, b) => Math.max(a, b), 'largest of a, b'),
+  'round': math(a => Math.round(a), 'round a'),
+  'floor': math(a => Math.floor(a), 'floor a'),
+  'abs': math(a => Math.abs(a), 'abs a'),
+  'sqrt': math(a => Math.sqrt(a), 'sqrt a'),
+  'sin': math(a => Math.sin(a), 'sin a'),
+  'cos': math(a => Math.cos(a), 'cos a'),
+  'pi': math(() => Math.PI, 'pi'),
+  'random': math(() => Math.random(), 'random 0 to 1'),
   'and': { title: 'logic', apply: (a, b) => !!(a && b), types: ['boolean'] },
   'or': { title: 'logic', apply: (a, b) => !!(a || b), types: ['boolean'] },
   'not': { title: 'logic', apply: a => !a, types: ['boolean'], label: 'not a' },
@@ -40,7 +50,7 @@ const getLabel = (op: string) => operations[op]?.label ?? `a ${op} b`;
 
 const getPorts = (op: string) => {
   const { accepts = ['unknown'], types = ['unknown'], apply = null } = operations[op] ?? {};
-  const names = apply?.length === 1 ? ['a'] : ['a', 'b'];
+  const names = ['a', 'b'].slice(0, apply?.length);
   return {
     in: names.map(name => ({ label: name, name, types: accepts })),
     out: [{ label: 'result', types }],
@@ -73,7 +83,7 @@ const nodeMap: Record<string, NodeConfig> = {
       const operation = operations[op];
       if (!operation) throw new Error(`There is no operation "${op}".`);
 
-      const a = yield this.getInput(0, context);
+      const a = operation.apply.length > 0 ? yield this.getInput(0, context) : undefined;
       // the second input may only be readable when the first one allows it
       if (op === 'and' && !a) return [false];
       if (op === 'or' && a) return [true];

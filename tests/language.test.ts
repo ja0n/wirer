@@ -44,6 +44,16 @@ describe('language nodes', () => {
     expect(result).toEqual(eval(`${JSON.stringify(a)} ${op} ${JSON.stringify(b)}`));
   });
 
+  test.each([
+    ['min', 3, 2, 2], ['max', 3, 2, 3], ['round', 2.5, null, 3], ['floor', 2.9, null, 2], ['abs', -2, null, 2],
+    ['sqrt', 9, null, 3], ['sin', 0, null, 0], ['cos', 0, null, 1], ['pi', null, null, Math.PI],
+  ])('operation %s', async (op, a, b, expected) => {
+    const { add } = setup();
+    const node = add('Operation', { op, args: { a, b } });
+    expect(node.getPorts('in')).toHaveLength([a, b].filter(value => value !== null).length);
+    expect(await node.getValue(null, {})).toEqual([expected]);
+  });
+
   test('and, or and not give booleans, and only read what they need', async () => {
     const { canvas, add, wire } = setup();
     const run = async (op, a, b?) => (await add('Operation', { op, args: { a, b } }).getValue(null, {}))[0];
