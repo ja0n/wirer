@@ -85,6 +85,10 @@ From code, use `canvas.makeFunction(nodes)`, `canvas.addFunction({ name, inputs,
 
 An `Object` node suggests the fields of the parameter it is connected to. Indexes start at 0, on lists and in loops. Loops run what is connected to `each time` for every pass and wait for it to finish, then continue on `done`. A pass ends where its flow ends, so to skip the rest of one, leave a branch of an `If` unconnected. `break loop` leaves the loop and continues on `done`.
 
+### Naming nodes
+
+Double-click the title of a node to name it, and leave the name empty to get the title back. The name is saved and copied with the node. From code, it is the input `nodeName`.
+
 ### Selecting and copying
 
 Shift+click adds a node to the selection or takes it out, and Shift+drag on the canvas selects an area. Ctrl+A selects everything. Dragging and Delete act on all selected nodes. Ctrl+C, Ctrl+X, Ctrl+V and Ctrl+D copy, cut, paste and duplicate them with the wires between them, also from one canvas to another. From code, use `canvas.render.select(nodes)`, `canvas.copyNodes()` and `canvas.pasteNodes(flow)`.

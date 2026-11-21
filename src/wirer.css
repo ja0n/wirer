@@ -468,6 +468,13 @@
     font-size: 12px;
   }
 
+  .wirer-node-name {
+    margin-left: -8px;
+    color: var(--wirer-ink);
+    font-size: inherit;
+    font-weight: 800;
+  }
+
   .wirer-input::placeholder {
     color: var(--wirer-muted);
     opacity: 1;

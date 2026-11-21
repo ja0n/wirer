@@ -42,7 +42,7 @@ const deriveProps = (node: NodeModel) => ({
   inputs: node.inputs,
   // values: node.values,
   onChange: (...args) => node.onChange.call(node, ...args),
-  title: node.cfg.title,
+  title: node.title,
   width: node.cfg.width,
   bgColor: node.cfg.fill,
 });

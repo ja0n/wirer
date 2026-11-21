@@ -1,5 +1,6 @@
 import React from 'react';
 import { mount } from 'enzyme';
+import { act } from 'react-dom/test-utils';
 import type Wirer from '../src/Wirer';
 import { Editor } from '../src/react/components';
 
@@ -71,5 +72,35 @@ describe('the name of an operation', () => {
     press();
     options().first().simulate('click');
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('naming a node', () => {
+  const getTitle = node => node._el.querySelector('.wirer-node-title');
+  const startNaming = node => act(() => { getTitle(node).dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); });
+  const finish = (node, name: string, key: string) => act(() => {
+    const field = node._el.querySelector('.wirer-node-name');
+    field.value = name;
+    field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  });
+
+  test('shows the name, saves it, and an empty one brings the title back', () => {
+    const { node } = add('list');
+    startNaming(node);
+    finish(node, ' kick ', 'Enter');
+    expect(getTitle(node).textContent).toBe('kick');
+    expect(canvas.toJSON().fluxgram.find(({ id }) => id === node._id).inputs.nodeName).toBe('kick');
+
+    startNaming(node);
+    finish(node, '', 'Enter');
+    expect(getTitle(node).textContent).toBe('List');
+  });
+
+  test('Escape keeps the old name', () => {
+    const { node } = add('list');
+    startNaming(node);
+    finish(node, 'kick', 'Escape');
+    expect(getTitle(node).textContent).toBe('List');
+    expect(node.inputs.nodeName).toBeUndefined();
   });
 });

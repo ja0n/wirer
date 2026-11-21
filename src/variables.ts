@@ -16,7 +16,7 @@ export type Variable = {
 };
 
 export const fullName = (node: Node) =>
-  [node.cfg.title, ...Object.values(node.gui).map(({ header }) => header)].filter(Boolean).join(' ');
+  [node.title, ...Object.values(node.gui).map(({ header }) => header)].filter(Boolean).join(' ');
 
 /** What a port that reads the variable carries, and why it cannot be read. */
 export function describeVariable (wirer: Wirer, variable?: Variable) {

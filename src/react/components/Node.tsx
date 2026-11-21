@@ -20,6 +20,41 @@ type Props = {
   onChange: Function;
 }
 
+// these show the name of their function
+const NAMED_BY_FUNCTION = [CALL, ENTRY, RETURN];
+
+const Title = ({ node, style }: { node: NodeModel, style?: React.CSSProperties }) => {
+  const [isNaming, setNaming] = React.useState(false);
+  if (NAMED_BY_FUNCTION.includes(node._refNode)) return <span className="wirer-node-title" style={style}>{node.title}</span>;
+  if (!isNaming) {
+    return (
+      <span className="wirer-node-title" style={style} title={`${node.cfg.title}\nDouble-click to name it`} onDoubleClick={() => setNaming(true)}>
+        {node.title}
+      </span>
+    );
+  }
+
+  const rename = (event: React.FocusEvent<HTMLInputElement>) => {
+    const name = event.target.value.trim();
+    setNaming(false);
+    if (name !== node.title) node.onChange({ id: 'nodeName', value: name || undefined });
+  };
+  return (
+    <input
+      className="wirer-input wirer-node-name"
+      aria-label={`Name of ${node.title}`}
+      defaultValue={node.title}
+      autoFocus
+      onFocus={event => event.target.select()}
+      onBlur={rename}
+      onKeyDown={event => {
+        if (event.key === 'Escape') event.currentTarget.value = node.title;
+        if (['Enter', 'Escape'].includes(event.key)) event.currentTarget.blur();
+      }}
+    />
+  );
+};
+
 const MemberSelect = ({ id, config, value, onChange }) => {
   const { render } = React.useContext(WirerContext);
   const [isOpen, setOpen] = React.useState(false);
@@ -163,7 +198,7 @@ const Node = (props: Props) => {
       wrapper._refNode === ENTRY && 'is-entry', wrapper._refNode === RETURN && 'is-return', className)}>
       <header style={headerStyle} className="wirer-node-header">
         {headerIn && <Port port={headerIn} />}
-        <span className="wirer-node-title" style={themeStyles.nodeHeaderName}>{title}</span>
+        <Title node={wrapper} style={themeStyles.nodeHeaderName} />
         {headerFields.map(([id, config]) => (
           <MemberSelect key={id} id={id} config={config} value={inputs[id]} onChange={onChange} />
         ))}

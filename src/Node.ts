@@ -193,6 +193,8 @@ export default class Node {
     return this;
   }
 
+  /** The name a person gave it, or what kind of node it is. */
+  get title (): string { return this.inputs.nodeName || this.cfg.title; }
   get data () { return this.behavior(); }
   get main () { return this._el.querySelector('#main'); }
   get _svg () { return getParentSvg(this._el); }
