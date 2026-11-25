@@ -5,6 +5,7 @@ import { Editor } from '../src/react/components';
 import toneCatalog from './catalogs/tone.json';
 import beatMachine from './flows/beat-machine.json';
 import fractalTree from './flows/fractal-tree.json';
+import mandelbrot from './flows/mandelbrot.json';
 
 /** The editor next to what its flow draws, which it reaches as the context value `ctx`. */
 const Demo = ({ flow, hint }: { flow: any, hint: string }) => {
@@ -54,5 +55,11 @@ storiesOf('Demos', module)
     <Demo
       flow={beatMachine}
       hint="Press Run, then zoom in on the lists and change them while it plays: how loud the kick and the hi-hat are on each beat, and the notes of the tune."
+    />
+  ))
+  .add('Mandelbrot', () => (
+    <Demo
+      flow={mandelbrot}
+      hint="Press Run and watch it fill in, every pixel goes through the flow. A smaller size under Variables gives a sharper picture, but half the size takes four times as long."
     />
   ));

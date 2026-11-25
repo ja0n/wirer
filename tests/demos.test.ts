@@ -2,6 +2,7 @@ import Wirer from '../src/Wirer';
 import toneCatalog from '../stories/catalogs/tone.json';
 import beatMachine from '../stories/flows/beat-machine.json';
 import fractalTree from '../stories/flows/fractal-tree.json';
+import mandelbrot from '../stories/flows/mandelbrot.json';
 
 test('the fractal tree draws every branch and puts the canvas back', async () => {
   jest.useFakeTimers();
@@ -62,5 +63,24 @@ test('the beat machine plays and draws one step of each list, and edits count wh
   kick.setArg('3', 0);
   onStep(1, 3);
   expect(played[3]).toEqual(['kick', 'C1', '8n', 1, 0]);
+  expect(canvas.listProblems()).toEqual([]);
+});
+
+test('the Mandelbrot set is black where the numbers stay small', async () => {
+  const canvas = new Wirer();
+  canvas.loadJSON(mandelbrot);
+  const { id } = canvas.variables.find(({ name }) => name === 'size');
+  canvas.updateVariable(id, { value: 46 });
+  const colors = new Map<string, string>();
+  const ctx = {
+    fillStyle: '',
+    fillRect (x: number, y: number) { colors.set(`${x} ${y}`, this.fillStyle); },
+  };
+  await canvas.run({ ctx });
+
+  expect(colors.size).toBe(10 * 7);
+  // -0.2 - 0.1i is inside, and -2 - i leaves after one step
+  expect(colors.get('276 138')).toBe('hsl(225 80% 0%)');
+  expect(colors.get('0 0')).toBe(`hsl(225 80% ${100 - Math.sqrt(1 / 40) * 100}%)`);
   expect(canvas.listProblems()).toEqual([]);
 });

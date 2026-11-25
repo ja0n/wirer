@@ -1,0 +1,2019 @@
+{
+ "fluxgram": [
+  {
+   "refNode": "start",
+   "inputs": {},
+   "id": "0",
+   "x": 30,
+   "y": 30,
+   "ports": {
+    "in": [],
+    "out": [],
+    "flow_in": [
+     []
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "2",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "contextValue",
+   "inputs": {
+    "key": "ctx",
+    "type": "dom.CanvasRenderingContext2D"
+   },
+   "id": "1",
+   "x": 1967,
+   "y": 94,
+   "ports": {
+    "in": [],
+    "out": [
+     [
+      {
+       "nodeId": "18",
+       "id": 0
+      },
+      {
+       "nodeId": "21",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "repeat",
+   "inputs": {
+    "nodeName": "rows"
+   },
+   "id": "2",
+   "x": 492,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "5",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "11",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "0",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "3",
+       "id": 0
+      }
+     ],
+     []
+    ]
+   }
+  },
+  {
+   "refNode": "repeat",
+   "inputs": {
+    "nodeName": "columns"
+   },
+   "id": "3",
+   "x": 770,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "7",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "9",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "2",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "12",
+       "id": 0
+      }
+     ],
+     []
+    ]
+   }
+  },
+  {
+   "refNode": "getVariable",
+   "inputs": {
+    "variable": "4cx758cb50"
+   },
+   "id": "4",
+   "x": 30,
+   "y": 96,
+   "ports": {
+    "in": [],
+    "out": [
+     [
+      {
+       "nodeId": "5",
+       "id": 1
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "Operation",
+   "inputs": {
+    "op": "/",
+    "args": {
+     "a": 307
+    }
+   },
+   "id": "5",
+   "x": 214,
+   "y": 94,
+   "ports": {
+    "in": [
+     [],
+     [
+      {
+       "nodeId": "4",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "2",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "getVariable",
+   "inputs": {
+    "variable": "4cx758cb50"
+   },
+   "id": "6",
+   "x": 214,
+   "y": 226,
+   "ports": {
+    "in": [],
+    "out": [
+     [
+      {
+       "nodeId": "7",
+       "id": 1
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "Operation",
+   "inputs": {
+    "op": "/",
+    "args": {
+     "a": 460
+    }
+   },
+   "id": "7",
+   "x": 492,
+   "y": 190,
+   "ports": {
+    "in": [
+     [],
+     [
+      {
+       "nodeId": "6",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "3",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "getVariable",
+   "inputs": {
+    "variable": "4cx758cb50"
+   },
+   "id": "8",
+   "x": 770,
+   "y": 190,
+   "ports": {
+    "in": [],
+    "out": [
+     [
+      {
+       "nodeId": "9",
+       "id": 1
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "Operation",
+   "inputs": {
+    "op": "*",
+    "args": {},
+    "nodeName": "pixel x"
+   },
+   "id": "9",
+   "x": 994,
+   "y": 94,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "3",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "8",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "13",
+       "id": 0
+      },
+      {
+       "nodeId": "21",
+       "id": 1
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "getVariable",
+   "inputs": {
+    "variable": "4cx758cb50"
+   },
+   "id": "10",
+   "x": 770,
+   "y": 254,
+   "ports": {
+    "in": [],
+    "out": [
+     [
+      {
+       "nodeId": "11",
+       "id": 1
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "Operation",
+   "inputs": {
+    "op": "*",
+    "args": {},
+    "nodeName": "pixel y"
+   },
+   "id": "11",
+   "x": 994,
+   "y": 226,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "2",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "10",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "15",
+       "id": 0
+      },
+      {
+       "nodeId": "21",
+       "id": 2
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "callFunction",
+   "inputs": {
+    "function": "ooer4xfg6t"
+   },
+   "id": "12",
+   "x": 1761,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "14",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "16",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "17",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "3",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "18",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "Operation",
+   "inputs": {
+    "op": "/",
+    "args": {
+     "b": 153.3
+    }
+   },
+   "id": "13",
+   "x": 1205,
+   "y": 94,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "9",
+       "id": 0
+      }
+     ],
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "14",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "Operation",
+   "inputs": {
+    "op": "-",
+    "args": {
+     "b": 2
+    },
+    "nodeName": "re"
+   },
+   "id": "14",
+   "x": 1483,
+   "y": 94,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "13",
+       "id": 0
+      }
+     ],
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "12",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "Operation",
+   "inputs": {
+    "op": "/",
+    "args": {
+     "b": 153.3
+    }
+   },
+   "id": "15",
+   "x": 1205,
+   "y": 226,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "11",
+       "id": 0
+      }
+     ],
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "16",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "Operation",
+   "inputs": {
+    "op": "-",
+    "args": {
+     "b": 1
+    },
+    "nodeName": "im"
+   },
+   "id": "16",
+   "x": 1483,
+   "y": 226,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "15",
+       "id": 0
+      }
+     ],
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "12",
+       "id": 1
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "callFunction",
+   "inputs": {
+    "function": "cx6xn7721n"
+   },
+   "id": "17",
+   "x": 1967,
+   "y": 226,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "12",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "18",
+       "id": 1
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "set",
+   "inputs": {
+    "type": "dom.CanvasRenderingContext2D",
+    "member": "fillStyle"
+   },
+   "id": "18",
+   "x": 2419,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "1",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "17",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [],
+    "flow_in": [
+     [
+      {
+       "nodeId": "12",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "21",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "getVariable",
+   "inputs": {
+    "variable": "4cx758cb50"
+   },
+   "id": "19",
+   "x": 2419,
+   "y": 162,
+   "ports": {
+    "in": [],
+    "out": [
+     [
+      {
+       "nodeId": "21",
+       "id": 3
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "getVariable",
+   "inputs": {
+    "variable": "4cx758cb50"
+   },
+   "id": "20",
+   "x": 2419,
+   "y": 226,
+   "ports": {
+    "in": [],
+    "out": [
+     [
+      {
+       "nodeId": "21",
+       "id": 4
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "call",
+   "inputs": {
+    "type": "dom.CanvasRenderingContext2D",
+    "member": "fillRect(x, y, w, h)"
+   },
+   "id": "21",
+   "x": 2850,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "1",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "9",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "11",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "19",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "20",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [
+     []
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "18",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     []
+    ]
+   }
+  }
+ ],
+ "variables": [
+  {
+   "type": "number",
+   "value": 5,
+   "id": "4cx758cb50",
+   "name": "size"
+  },
+  {
+   "type": "number",
+   "value": 40,
+   "id": "6bordbgvlo",
+   "name": "limit"
+  }
+ ],
+ "functions": [
+  {
+   "id": "ooer4xfg6t",
+   "name": "escape",
+   "isStep": true,
+   "inputs": [
+    {
+     "id": "re",
+     "types": [
+      "number"
+     ],
+     "name": "re"
+    },
+    {
+     "id": "im",
+     "types": [
+      "number"
+     ],
+     "name": "im"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "steps",
+     "types": [
+      "number"
+     ],
+     "name": "steps"
+    }
+   ],
+   "fluxgram": [
+    {
+     "refNode": "functionInputs",
+     "inputs": {},
+     "id": "0",
+     "x": 30,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "15",
+         "id": 1
+        }
+       ],
+       [
+        {
+         "nodeId": "17",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "functionReturn",
+     "inputs": {},
+     "id": "1",
+     "x": 1415,
+     "y": 134,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "29",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "while",
+     "inputs": {},
+     "id": "2",
+     "x": 1137,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "14",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "22",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "1",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "cl0exvyh2o"
+     },
+     "id": "3",
+     "x": 30,
+     "y": 190,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "cl0exvyh2o"
+     },
+     "id": "4",
+     "x": 30,
+     "y": 254,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {},
+      "nodeName": "x squared"
+     },
+     "id": "5",
+     "x": 214,
+     "y": 94,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        },
+        {
+         "nodeId": "16",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "4ntnbqfflk"
+     },
+     "id": "6",
+     "x": 30,
+     "y": 318,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "4ntnbqfflk"
+     },
+     "id": "7",
+     "x": 30,
+     "y": 382,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {},
+      "nodeName": "y squared"
+     },
+     "id": "8",
+     "x": 214,
+     "y": 226,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "9",
+         "id": 1
+        },
+        {
+         "nodeId": "16",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {}
+     },
+     "id": "9",
+     "x": 446,
+     "y": 94,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "10",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "<=",
+      "args": {
+       "b": 4
+      }
+     },
+     "id": "10",
+     "x": 645,
+     "y": 94,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "14",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "sj8oabti06"
+     },
+     "id": "11",
+     "x": 446,
+     "y": 226,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "6bordbgvlo"
+     },
+     "id": "12",
+     "x": 446,
+     "y": 290,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "13",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "<",
+      "args": {}
+     },
+     "id": "13",
+     "x": 645,
+     "y": 226,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "11",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "12",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "14",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "and",
+      "args": {}
+     },
+     "id": "14",
+     "x": 923,
+     "y": 94,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "10",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "13",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {}
+     },
+     "id": "15",
+     "x": 1137,
+     "y": 190,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "16",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "22",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "-",
+      "args": {}
+     },
+     "id": "16",
+     "x": 923,
+     "y": 226,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "15",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {}
+     },
+     "id": "17",
+     "x": 1415,
+     "y": 266,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "21",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "0",
+         "id": 1
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "23",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "cl0exvyh2o"
+     },
+     "id": "18",
+     "x": 645,
+     "y": 358,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "20",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "4ntnbqfflk"
+     },
+     "id": "19",
+     "x": 645,
+     "y": 422,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "20",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {}
+     },
+     "id": "20",
+     "x": 923,
+     "y": 358,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "18",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "19",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "21",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {
+       "b": 2
+      }
+     },
+     "id": "21",
+     "x": 1137,
+     "y": 322,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "20",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "17",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "setVariable",
+     "inputs": {
+      "variable": "7uofyzj1qk"
+     },
+     "id": "22",
+     "x": 1415,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "15",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "23",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "setVariable",
+     "inputs": {
+      "variable": "4ntnbqfflk"
+     },
+     "id": "23",
+     "x": 1614,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "17",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "22",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "25",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "7uofyzj1qk"
+     },
+     "id": "24",
+     "x": 1614,
+     "y": 134,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "25",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "setVariable",
+     "inputs": {
+      "variable": "cl0exvyh2o"
+     },
+     "id": "25",
+     "x": 1810,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "24",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "23",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "28",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "sj8oabti06"
+     },
+     "id": "26",
+     "x": 1614,
+     "y": 198,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "27",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {
+       "b": 1
+      }
+     },
+     "id": "27",
+     "x": 1810,
+     "y": 134,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "26",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "28",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "setVariable",
+     "inputs": {
+      "variable": "sj8oabti06"
+     },
+     "id": "28",
+     "x": 2088,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "27",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       []
+      ],
+      "flow_in": [
+       [
+        {
+         "nodeId": "25",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       []
+      ]
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "sj8oabti06"
+     },
+     "id": "29",
+     "x": 1137,
+     "y": 454,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "1",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    }
+   ],
+   "variables": [
+    {
+     "type": "number",
+     "value": 0,
+     "id": "cl0exvyh2o",
+     "name": "x"
+    },
+    {
+     "type": "number",
+     "value": 0,
+     "id": "4ntnbqfflk",
+     "name": "y"
+    },
+    {
+     "type": "number",
+     "value": 0,
+     "id": "sj8oabti06",
+     "name": "n"
+    },
+    {
+     "type": "number",
+     "value": 0,
+     "id": "7uofyzj1qk",
+     "name": "next x"
+    }
+   ]
+  },
+  {
+   "id": "cx6xn7721n",
+   "name": "shade",
+   "isStep": false,
+   "inputs": [
+    {
+     "id": "steps",
+     "types": [
+      "number"
+     ],
+     "name": "steps"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "color",
+     "types": [
+      "text"
+     ],
+     "name": "color"
+    }
+   ],
+   "fluxgram": [
+    {
+     "refNode": "functionInputs",
+     "inputs": {},
+     "id": "0",
+     "x": 30,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "functionReturn",
+     "inputs": {},
+     "id": "1",
+     "x": 1733,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "6bordbgvlo"
+     },
+     "id": "2",
+     "x": 30,
+     "y": 162,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "3",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "/",
+      "args": {}
+     },
+     "id": "3",
+     "x": 214,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "sqrt",
+      "args": {}
+     },
+     "id": "4",
+     "x": 413,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "*",
+      "args": {
+       "b": 100
+      }
+     },
+     "id": "5",
+     "x": 621,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "6",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "-",
+      "args": {
+       "a": 100
+      },
+      "nodeName": "lightness"
+     },
+     "id": "6",
+     "x": 899,
+     "y": 30,
+     "ports": {
+      "in": [
+       [],
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "7",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {
+       "a": "hsl(225 80% "
+      }
+     },
+     "id": "7",
+     "x": 1177,
+     "y": 30,
+     "ports": {
+      "in": [
+       [],
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {
+       "b": "%)"
+      }
+     },
+     "id": "8",
+     "x": 1455,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "1",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    }
+   ],
+   "variables": []
+  }
+ ]
+}

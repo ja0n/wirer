@@ -22,6 +22,9 @@ A function that calls itself draws a tree on a canvas. Run `npm run storybook` t
 ### Beat machine
 Lists of beats and notes that play with Tone.js, drawn in time with the music. Change them while it plays. Also under Demos
 
+### Mandelbrot
+The set drawn pixel by pixel, with the algorithm itself made of nodes. Also under Demos
+
 ### Dumb Box
 Build the flow to guide a box to the target in a minigame
 
