@@ -2,7 +2,7 @@
  * Turns TypeScript declarations into a catalog the library nodes can read.
  *
  *   node scripts/dtsCatalog.js <name> <entry.d.ts>          exports of a module
- *   node scripts/dtsCatalog.js <name> --global <A,B,...>    globals from lib.dom
+ *   node scripts/dtsCatalog.js <name> --global <A,B,...>    globals of the language and the browser
  */
 const ts = require('typescript');
 const fs = require('fs');
@@ -28,7 +28,9 @@ function createCatalog (name, { entry, globals = [] }) {
     moduleResolution: ts.ModuleResolutionKind.NodeJs,
     types: [],
   };
-  const program = ts.createProgram([entry || path.join(path.dirname(require.resolve('typescript')), 'lib.dom.d.ts')], options);
+  // a lib file as the only root would be read without the others
+  const libs = options.lib.map(file => path.join(path.dirname(require.resolve('typescript')), file));
+  const program = ts.createProgram(entry ? [entry] : libs, options);
   const checker = program.getTypeChecker();
   const classes = {};
   const queue = [];

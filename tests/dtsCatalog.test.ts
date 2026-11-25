@@ -82,3 +82,9 @@ describe('dtsCatalog', () => {
       .toEqual([['type', ['sine', 'pulse']], ['phase', undefined], ['width', undefined]]);
   });
 });
+
+test('reads globals of the language and the browser together', () => {
+  const { classes } = createCatalog('page', { globals: ['Math', 'CanvasPathDrawingStyles'] });
+  expect(classes.Math.members.max.signatures[0].returnTypes).toEqual(['number']);
+  expect(classes.CanvasPathDrawingStyles.members.getLineDash.signatures[0].returnTypes).toEqual(['list']);
+});
