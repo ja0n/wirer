@@ -2,7 +2,7 @@
 
 > a flow/node based UI framework for React and JavaScript
 
-![preview_alert](preview/alert.png)
+![A function made of nodes draws a tree, with the running nodes outlined](preview/fractal-tree.gif)
 
 ## Introduction
 **Wirer** is a generalist approach for building user interfaces around the idea of connectable nodes. **Wirer** allows you to customize the UI to better fit your needs via **React** components. You can also create and register your own nodes to achieve the goals of your application and let your users play with it.
