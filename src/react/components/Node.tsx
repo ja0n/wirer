@@ -25,10 +25,28 @@ const NAMED_BY_FUNCTION = [CALL, ENTRY, RETURN];
 
 const Title = ({ node, style }: { node: NodeModel, style?: React.CSSProperties }) => {
   const [isNaming, setNaming] = React.useState(false);
+  const isLeftByKey = React.useRef(false);
   if (NAMED_BY_FUNCTION.includes(node._refNode)) return <span className="wirer-node-title" style={style}>{node.title}</span>;
   if (!isNaming) {
     return (
-      <span className="wirer-node-title" style={style} title={`${node.cfg.title}\nDouble-click to name it`} onDoubleClick={() => setNaming(true)}>
+      <span
+        className="wirer-node-title"
+        style={style}
+        title={`${node.cfg.title}\nDouble-click to name it, or press Enter`}
+        role="button"
+        tabIndex={0}
+        ref={ref => {
+          if (!ref || !isLeftByKey.current) return;
+          isLeftByKey.current = false;
+          ref.focus();
+        }}
+        onDoubleClick={() => setNaming(true)}
+        onKeyDown={event => {
+          if (!['Enter', ' '].includes(event.key)) return;
+          event.preventDefault();
+          setNaming(true);
+        }}
+      >
         {node.title}
       </span>
     );
@@ -49,7 +67,9 @@ const Title = ({ node, style }: { node: NodeModel, style?: React.CSSProperties }
       onBlur={rename}
       onKeyDown={event => {
         if (event.key === 'Escape') event.currentTarget.value = node.title;
-        if (['Enter', 'Escape'].includes(event.key)) event.currentTarget.blur();
+        if (!['Enter', 'Escape'].includes(event.key)) return;
+        isLeftByKey.current = true;
+        event.currentTarget.blur();
       }}
     />
   );

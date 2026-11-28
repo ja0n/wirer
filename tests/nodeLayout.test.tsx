@@ -103,4 +103,14 @@ describe('naming a node', () => {
     expect(getTitle(node).textContent).toBe('List');
     expect(node.inputs.nodeName).toBeUndefined();
   });
+
+  test('works with only the keyboard, and goes back to the title', () => {
+    const { node } = add('list');
+    getTitle(node).focus();
+    act(() => { getTitle(node).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+    expect(document.activeElement).toBe(node._el.querySelector('.wirer-node-name'));
+    finish(node, 'kick', 'Enter');
+    expect(getTitle(node).textContent).toBe('kick');
+    expect(document.activeElement).toBe(getTitle(node));
+  });
 });

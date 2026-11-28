@@ -93,7 +93,7 @@ An `Object` node suggests the fields of the parameter it is connected to. Indexe
 
 ### Naming nodes
 
-Double-click the title of a node to name it, and leave the name empty to get the title back. The name is saved and copied with the node. From code, it is the input `nodeName`.
+Double-click the title of a node to name it, or reach it with Tab and press Enter, and leave the name empty to get the title back. The name is saved and copied with the node. From code, it is the input `nodeName`.
 
 ### Selecting and copying
 

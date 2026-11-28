@@ -505,6 +505,7 @@
   }
 
   .wirer-input:focus-visible,
+  .wirer-node-title:focus-visible,
   .wirer-row-add:focus-visible,
   .wirer-row-remove:focus-visible,
   .wirer-node-delete:focus-visible,
