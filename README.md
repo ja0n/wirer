@@ -131,6 +131,11 @@ What's your name? Ana
 Hello, Ana
 ```
 
+Flows that draw work too, as long as they only use `fillRect` and `fillStyle`. This saves the Mandelbrot demo as a picture:
+```
+> node scripts/run-flow.js ./stories/flows/mandelbrot.json mandelbrot.svg
+```
+
 ## Features
 Apart from handling all node dragging interactions, **Wirer** offers the following features:
 - [Zoom In and Out](http://ja0n.github.io/wirer/?path=/story/features--zoom)

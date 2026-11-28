@@ -1,6 +1,10 @@
 /** @jest-environment node */
 import { execFileSync } from 'child_process';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import Wirer from '../src/Wirer';
+import mandelbrot from '../stories/flows/mandelbrot.json';
 
 describe('console and questions', () => {
   beforeAll(() => { jest.spyOn(console, 'debug').mockImplementation(() => {}); });
@@ -32,4 +36,18 @@ describe('console and questions', () => {
     expect(ask).toHaveBeenCalledWith('Name?');
     delete (global as any).prompt;
   });
+});
+
+test('a drawing made without a browser is saved as SVG', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'wirer-'));
+  const [flow, drawing] = ['flow.json', 'drawing.svg'].map(name => path.join(directory, name));
+  const variables = mandelbrot.variables.map(variable => variable.name === 'size' ? { ...variable, value: 46 } : variable);
+  fs.writeFileSync(flow, JSON.stringify({ ...mandelbrot, variables }));
+  execFileSync('node', ['scripts/run-flow.js', flow, drawing]);
+  const svg = fs.readFileSync(drawing, 'utf8');
+  [flow, drawing].forEach(file => fs.unlinkSync(file));
+  fs.rmdirSync(directory);
+
+  expect(svg.match(/<rect /g)).toHaveLength(10 * 7);
+  expect(svg).toContain('<rect x="276" y="138" width="46" height="46" fill="hsl(225 80% 0%)"/>');
 });
