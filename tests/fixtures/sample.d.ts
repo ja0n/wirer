@@ -34,9 +34,12 @@ export declare class Loop extends Base {
   set interval(value: Time);
 }
 
+interface Events { start: number; stop: string }
+
 export { Base };
 export declare function load(url: string): Promise<Synth>;
 export declare const shared: Synth;
 export declare function shape(wave: 'sine' | 'square', at: Time | Synth, loop: boolean, notes: string[], other: any): void;
 export declare function wave(options: { type: 'sine', phase: number } | { type: 'pulse', width: number, onstop: Partial<() => void> }): void;
 export declare function render(draw: () => void | Promise<void>, map: (value: number) => number, done: () => void): void;
+export declare function on<K extends keyof Events, T>(event: K, value: T): void;

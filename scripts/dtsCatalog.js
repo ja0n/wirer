@@ -126,7 +126,10 @@ function createCatalog (name, { entry, globals = [] }) {
 
   // the kinds of value an editor has to offer, e.g. ['text', 'number'] for `string | number`
   function valueTypes (type, location) {
-    const parts = [...new Set([].concat(type).flatMap(part => part.isUnion() ? part.types : [part]))];
+    // `K extends keyof Events` accepts the names of the events
+    const limited = [].concat(type).map(part =>
+      part.flags & TypeFlags.TypeParameter && checker.getBaseConstraintOfType(part) || part);
+    const parts = [...new Set(limited.flatMap(part => part.isUnion() ? part.types : [part]))];
     const types = parts.map(part => {
       if (part.flags & TypeFlags.StringLike) return 'text';
       if (part.flags & TypeFlags.NumberLike) return 'number';

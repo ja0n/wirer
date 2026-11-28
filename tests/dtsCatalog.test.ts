@@ -54,6 +54,12 @@ describe('dtsCatalog', () => {
     expect(returnTypes).toEqual([]);
   });
 
+  test('lists the names a generic parameter is limited to', () => {
+    const { params: [event, value] } = classes['*'].members.on.signatures[0];
+    expect(event).toMatchObject({ types: ['text'], options: ['start', 'stop'] });
+    expect(value).toEqual({ name: 'value', type: 'T', types: ['unknown'] });
+  });
+
   test('static members go to the "*" class after the module\'s own', () => {
     const names = Object.keys(classes['*'].members);
     expect(names[names.length - 1]).toBe('Synth.getDefaults');
