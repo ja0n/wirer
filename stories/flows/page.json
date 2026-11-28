@@ -1,0 +1,620 @@
+{
+ "fluxgram": [
+  {
+   "refNode": "start",
+   "inputs": {},
+   "id": "0",
+   "x": 30,
+   "y": 30,
+   "ports": {
+    "in": [],
+    "out": [],
+    "flow_in": [
+     []
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "1",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "call",
+   "inputs": {
+    "type": "page.HTMLButtonElement",
+    "member": "addEventListener(type, listener, options)",
+    "args": {
+     "type": "click"
+    },
+    "nodeName": "when clicked"
+   },
+   "id": "1",
+   "x": 430,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "2",
+       "id": 0
+      }
+     ],
+     [],
+     []
+    ],
+    "out": [
+     [],
+     []
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "0",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "3",
+       "id": 0
+      }
+     ],
+     [
+      {
+       "nodeId": "5",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "contextValue",
+   "inputs": {
+    "key": "button",
+    "type": "page.HTMLButtonElement",
+    "nodeName": "button"
+   },
+   "id": "2",
+   "x": 30,
+   "y": 96,
+   "ports": {
+    "in": [],
+    "out": [
+     [
+      {
+       "nodeId": "1",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "call",
+   "inputs": {
+    "type": "page.HTMLInputElement",
+    "member": "addEventListener(type, listener, options)",
+    "args": {
+     "type": "input"
+    },
+    "nodeName": "when typing"
+   },
+   "id": "3",
+   "x": 982,
+   "y": 30,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "4",
+       "id": 0
+      }
+     ],
+     [],
+     []
+    ],
+    "out": [
+     [],
+     []
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "1",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     [],
+     [
+      {
+       "nodeId": "9",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "contextValue",
+   "inputs": {
+    "key": "field",
+    "type": "page.HTMLInputElement",
+    "nodeName": "field"
+   },
+   "id": "4",
+   "x": 430,
+   "y": 190,
+   "ports": {
+    "in": [],
+    "out": [
+     [
+      {
+       "nodeId": "3",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "setVariable",
+   "inputs": {
+    "variable": "o1ddbmaok5"
+   },
+   "id": "5",
+   "x": 982,
+   "y": 190,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "7",
+       "id": 0
+      }
+     ]
+    ],
+    "out": [
+     []
+    ],
+    "flow_in": [
+     [
+      {
+       "nodeId": "1",
+       "id": 1
+      }
+     ]
+    ],
+    "flow_out": [
+     [
+      {
+       "nodeId": "8",
+       "id": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "refNode": "getVariable",
+   "inputs": {
+    "variable": "o1ddbmaok5"
+   },
+   "id": "6",
+   "x": 30,
+   "y": 322,
+   "ports": {
+    "in": [],
+    "out": [
+     [
+      {
+       "nodeId": "7",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "Operation",
+   "inputs": {
+    "op": "+",
+    "args": {
+     "b": 1
+    }
+   },
+   "id": "7",
+   "x": 430,
+   "y": 322,
+   "ports": {
+    "in": [
+     [
+      {
+       "nodeId": "6",
+       "id": 0
+      }
+     ],
+     []
+    ],
+    "out": [
+     [
+      {
+       "nodeId": "5",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_in": [],
+    "flow_out": []
+   }
+  },
+  {
+   "refNode": "callFunction",
+   "inputs": {
+    "function": "ixkukdka6w"
+   },
+   "id": "8",
+   "x": 1527,
+   "y": 190,
+   "ports": {
+    "in": [],
+    "out": [],
+    "flow_in": [
+     [
+      {
+       "nodeId": "5",
+       "id": 0
+      }
+     ]
+    ],
+    "flow_out": [
+     []
+    ]
+   }
+  },
+  {
+   "refNode": "callFunction",
+   "inputs": {
+    "function": "ixkukdka6w"
+   },
+   "id": "9",
+   "x": 1527,
+   "y": 30,
+   "ports": {
+    "in": [],
+    "out": [],
+    "flow_in": [
+     [
+      {
+       "nodeId": "3",
+       "id": 1
+      }
+     ]
+    ],
+    "flow_out": [
+     []
+    ]
+   }
+  }
+ ],
+ "variables": [
+  {
+   "type": "number",
+   "value": 0,
+   "id": "o1ddbmaok5",
+   "name": "clicks"
+  }
+ ],
+ "functions": [
+  {
+   "id": "ixkukdka6w",
+   "name": "greet",
+   "isStep": true,
+   "inputs": [],
+   "outputs": [],
+   "fluxgram": [
+    {
+     "refNode": "functionInputs",
+     "inputs": {},
+     "id": "0",
+     "x": 30,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [],
+      "flow_in": [],
+      "flow_out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "functionReturn",
+     "inputs": {},
+     "id": "1",
+     "x": 1999,
+     "y": 30,
+     "ports": {
+      "in": [],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "get",
+     "inputs": {
+      "type": "page.HTMLInputElement",
+      "member": "value"
+     },
+     "id": "2",
+     "x": 422,
+     "y": 226,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "3",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "5",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "contextValue",
+     "inputs": {
+      "key": "field",
+      "type": "page.HTMLInputElement",
+      "nodeName": "field"
+     },
+     "id": "3",
+     "x": 30,
+     "y": 226,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "getVariable",
+     "inputs": {
+      "variable": "o1ddbmaok5"
+     },
+     "id": "4",
+     "x": 1030,
+     "y": 358,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "7",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {
+       "a": "Hello, "
+      }
+     },
+     "id": "5",
+     "x": 752,
+     "y": 226,
+     "ports": {
+      "in": [
+       [],
+       [
+        {
+         "nodeId": "2",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {
+       "b": "! Clicks: "
+      }
+     },
+     "id": "6",
+     "x": 1030,
+     "y": 226,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "5",
+         "id": 0
+        }
+       ],
+       []
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "Operation",
+     "inputs": {
+      "op": "+",
+      "args": {},
+      "nodeName": "greeting"
+     },
+     "id": "7",
+     "x": 1308,
+     "y": 226,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "6",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "4",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 1
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    },
+    {
+     "refNode": "set",
+     "inputs": {
+      "type": "page.HTMLElement",
+      "member": "textContent"
+     },
+     "id": "8",
+     "x": 1661,
+     "y": 30,
+     "ports": {
+      "in": [
+       [
+        {
+         "nodeId": "9",
+         "id": 0
+        }
+       ],
+       [
+        {
+         "nodeId": "7",
+         "id": 0
+        }
+       ]
+      ],
+      "out": [],
+      "flow_in": [
+       [
+        {
+         "nodeId": "0",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_out": [
+       [
+        {
+         "nodeId": "1",
+         "id": 0
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "refNode": "contextValue",
+     "inputs": {
+      "key": "message",
+      "type": "page.HTMLElement",
+      "nodeName": "message"
+     },
+     "id": "9",
+     "x": 1308,
+     "y": 94,
+     "ports": {
+      "in": [],
+      "out": [
+       [
+        {
+         "nodeId": "8",
+         "id": 0
+        }
+       ]
+      ],
+      "flow_in": [],
+      "flow_out": []
+     }
+    }
+   ],
+   "variables": []
+  }
+ ]
+}

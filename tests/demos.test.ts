@@ -1,8 +1,10 @@
 import Wirer from '../src/Wirer';
+import pageCatalog from '../stories/catalogs/page.json';
 import toneCatalog from '../stories/catalogs/tone.json';
 import beatMachine from '../stories/flows/beat-machine.json';
 import fractalTree from '../stories/flows/fractal-tree.json';
 import mandelbrot from '../stories/flows/mandelbrot.json';
+import page from '../stories/flows/page.json';
 
 test('the fractal tree draws every branch and puts the canvas back', async () => {
   jest.useFakeTimers();
@@ -82,5 +84,26 @@ test('the Mandelbrot set is black where the numbers stay small', async () => {
   // -0.2 - 0.1i is inside, and -2 - i leaves after one step
   expect(colors.get('276 138')).toBe('hsl(225 80% 0%)');
   expect(colors.get('0 0')).toBe(`hsl(225 80% ${100 - Math.sqrt(1 / 40) * 100}%)`);
+  expect(canvas.listProblems()).toEqual([]);
+});
+
+test('the page greets on a click and on typing, until the run is stopped', async () => {
+  const canvas = new Wirer();
+  canvas.registerLibrary('page', pageCatalog);
+  canvas.loadJSON(page);
+  const [button, field, message] = ['button', 'input', 'p'].map(name => document.createElement(name)) as [HTMLElement, HTMLInputElement, HTMLElement];
+  field.value = 'Ada';
+  await canvas.run({ button, field, message });
+
+  button.click();
+  button.click();
+  expect(message.textContent).toBe('Hello, Ada! Clicks: 2');
+  field.value = 'Grace';
+  field.dispatchEvent(new Event('input'));
+  expect(message.textContent).toBe('Hello, Grace! Clicks: 2');
+
+  canvas.reset();
+  button.click();
+  expect(message.textContent).toBe('Hello, Grace! Clicks: 2');
   expect(canvas.listProblems()).toEqual([]);
 });

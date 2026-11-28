@@ -25,6 +25,9 @@ Lists of beats and notes that play with Tone.js, drawn in time with the music. C
 ### Mandelbrot
 The set drawn pixel by pixel, with the algorithm itself made of nodes. Also under Demos
 
+### Wire up a page
+A button, a text field and a counter that work through the flow, with nothing but the browser's own events. Also under Demos
+
 ### Dumb Box
 Build the flow to guide a box to the target in a minigame
 
