@@ -52,6 +52,8 @@ test('the beat machine plays and draws one step of each list, and edits count wh
   });
   canvas.loadJSON(beatMachine);
   const ctx = { clearRect: jest.fn(), fillRect: jest.fn(), fillText: jest.fn() };
+  // loops pause when they take long, which a busy computer does in the middle of a drawing
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(0);
   await canvas.run({ ctx });
 
   onStep(0.5, 3);
@@ -65,6 +67,7 @@ test('the beat machine plays and draws one step of each list, and edits count wh
   kick.setArg('3', 0);
   onStep(1, 3);
   expect(played[3]).toEqual(['kick', 'C1', '8n', 1, 0]);
+  clock.mockRestore();
   expect(canvas.listProblems()).toEqual([]);
 });
 
