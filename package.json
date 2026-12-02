@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "description": "wirable logic bricks",
   "main": "dist/index.js",
-  "types": "dist/types.d.ts",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "scripts/dtsCatalog.js"
+  ],
   "scripts": {
     "test": "jest --watchAll --config ./jest.config.js",
     "start": "webpack --config webpack.config.js",
@@ -14,7 +18,8 @@
     "build-storybook": "NODE_OPTIONS=--openssl-legacy-provider build-storybook -s examples",
     "deploy-storybook": "storybook-to-ghpages",
     "tailwind": "tailwindcss -i stories/tailwind.css -o examples/themes/tailwind.css",
-    "prepublish": "tsc && cp src/wirer.css dist/"
+    "build": "rm -rf dist && tsc --module commonjs --sourceMap false && cp src/wirer.css dist/",
+    "prepack": "npm run build"
   },
   "repository": {
     "type": "git",
@@ -35,15 +40,13 @@
   },
   "homepage": "https://github.com/ja0n/wirer#readme",
   "dependencies": {
-    "@storybook/core": "^6.3.2",
-    "firmata-io": "^2.3.0",
-    "istanbul-lib-report": "^3.0.0",
     "leader-line": "ja0n/leader-line",
     "lodash": "^4.17.21",
-    "node-fetch": "^3.2.3",
-    "react": "^17.0.2",
-    "react-dom": "^17.0.2",
     "react-uid": "^2.3.1"
+  },
+  "peerDependencies": {
+    "react": "^17.0.2 || ^18.0.0",
+    "react-dom": "^17.0.2 || ^18.0.0"
   },
   "devDependencies": {
     "@babel/core": "^7.14.6",
@@ -52,6 +55,7 @@
     "@babel/preset-react": "^7.14.5",
     "@storybook/addon-essentials": "^6.3.2",
     "@storybook/builder-webpack5": "^6.3.2",
+    "@storybook/core": "^6.3.2",
     "@storybook/manager-webpack5": "^6.3.2",
     "@storybook/react": "^6.3.2",
     "@storybook/storybook-deployer": "^2.8.10",
@@ -63,10 +67,15 @@
     "babel-plugin-add-module-exports": "^1.0.4",
     "css-loader": "^6.11.0",
     "enzyme": "^3.11.0",
+    "firmata-io": "^2.3.0",
     "html-webpack-plugin": "^5.3.2",
     "identity-obj-proxy": "^3.0.0",
+    "istanbul-lib-report": "^3.0.0",
     "jest": "^27.5.1",
     "jest-css-modules": "^2.1.0",
+    "node-fetch": "^3.2.3",
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
     "skeleton-loader": "^2.0.0",
     "source-map-loader": "^3.0.0",
     "style-loader": "^3.3.4",

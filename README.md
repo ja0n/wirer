@@ -9,6 +9,17 @@
 
 The **Runner** works both on browser and on Node.js.
 
+## Installing
+```
+> npm install wirer react@18 react-dom@18
+```
+React 17 works too. The runner also works without a page: `const { default: Wirer } = require('wirer')`.
+
+To use a library in your flows, turn its type definitions into a catalog for `registerLibrary`. This needs `typescript`:
+```
+> node node_modules/wirer/scripts/dtsCatalog.js Tone node_modules/tone/build/esm/index.d.ts > tone.json
+```
+
 ## Examples
 Some examples using **Wirer**:
 ### Alert
