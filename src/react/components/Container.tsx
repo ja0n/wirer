@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import Wirer from '../../Wirer';
 import { NodeList, Connections } from './index'
 import { classNames } from '../../utils/dom';
+import type { WirePath } from '../../wirePath';
 
 export const WirerContext = React.createContext<Wirer>(null);
 /** Whether there is an editor around the canvas, which can open functions. */
@@ -17,6 +18,8 @@ interface Props {
   gridColor?: string;
   backgroundColor?: string;
   className?: string;
+  /** The shape of the wires, `curve` by default. */
+  wirePath?: WirePath;
   onLoad?: (canvas?: Wirer) => void;
   renderNode?: () => JSX.Element;
 }
@@ -56,7 +59,7 @@ export default class Container extends React.Component<Props> {
   renderWires () {
     const { render } = this.canvas;
     const { looseWire } = render;
-    const props = { canvas: this.canvas, offset: render.offset, zoom: render.zoom };
+    const props = { canvas: this.canvas, path: this.props.wirePath, offset: render.offset, zoom: render.zoom };
     const connections = render.getConnections().filter(wire => wire !== looseWire);
     return (
       <>

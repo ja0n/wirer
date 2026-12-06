@@ -107,3 +107,23 @@ storiesOf('Custom Lines', module)
       }}
     />
   ))
+
+import pageCatalog from './catalogs/page.json';
+import pageFlow from './flows/page.json';
+
+storiesOf('Wires', module)
+  .add('Paths', () => ['curve', 'straight', 'grid'].map(path => (
+    <React.Fragment key={path}>
+      <h2 style={{ font: '700 16px Recursive, sans-serif' }}>{path}</h2>
+      <Container
+        width={1100}
+        height={330}
+        wirePath={path}
+        onLoad={canvas => {
+          canvas.registerLibrary('page', pageCatalog);
+          canvas.loadJSON(pageFlow);
+          setTimeout(() => canvas.render.fit());
+        }}
+      />
+    </React.Fragment>
+  )))

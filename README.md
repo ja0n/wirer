@@ -132,6 +132,8 @@ While a flow runs, its current node is outlined and the wires into it move. An e
 
 A port with a white hole is free, a solid one has a wire. Drag from a port that has no room left to move that end of its wire: drop it on another port, or on empty space to remove it. Escape puts it back. Hover a port to see where its wires go.
 
+`wirePath` sets the shape of the wires: `<Editor wirePath="grid" />`. `curve` is the default, `straight` goes directly, and `grid` uses right angles, which suits a flow lined up with `Tidy up`.
+
 While a wire is drawn, ports it cannot go to are faded and refuse it. Only types that clearly do not match are refused. Saved flows and wires made from code are not checked.
 
 ## Node Runner

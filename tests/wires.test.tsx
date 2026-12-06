@@ -2,7 +2,7 @@ import React from 'react';
 import { mount } from 'enzyme';
 import type Wirer from '../src/Wirer';
 import { Container } from '../src/react/components';
-import { describeCurve, getMiddle } from '../src/react/components/Wire';
+import { describeCurve, describeWire, getMiddle } from '../src/wirePath';
 
 let canvas: Wirer;
 let wrapper;
@@ -67,6 +67,38 @@ describe('the curve of a wire', () => {
   test('is short between ports that are close', () => expect(getReach(10, 0)).toBe(5));
   test('turns around when drawn from an input', () => expect(getReach(-400, 0, -1)).toBe(-200));
   test('grows with the zoom', () => expect(getReach(0, 900, 1, 2)).toBe(80));
+});
+
+describe('a wire of right angles', () => {
+  const grid = (x: number, y: number, options = {}) => describeWire('grid', { x: 0, y: 0 }, { x, y }, options);
+  const turns = (x: number, y: number, options = {}) => [...grid(x, y, options).d.matchAll(/Q (\S+) (\S+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+
+  test('turns just before the node it goes to', () => expect(turns(400, 100)).toEqual([[382, 0], [382, 100]]));
+  test('keeps to its own lane', () => expect(turns(400, 100, { lane: 2 })).toEqual([[366, 0], [366, 100]]));
+  test('leaves the port before it turns', () => expect(turns(20, 100, { lane: 5 })).toEqual([[10, 0], [10, 100]]));
+  test('goes back between the nodes', () => expect(turns(-400, 200)).toEqual([[18, 0], [18, 100], [-418, 100], [-418, 200]]));
+  test('goes back above nodes side by side', () => expect(turns(-400, 0)).toEqual([[18, 0], [18, -48], [-418, -48], [-418, 0]]));
+  test('is the same when drawn from the input', () => {
+    expect(describeWire('grid', { x: 400, y: 100 }, { x: 0, y: 0 }, { direction: -1 })).toEqual(grid(400, 100));
+  });
+  test('has its arrow on the longest part', () => {
+    expect(grid(400, 100).middle).toEqual({ x: 191, y: 0, angle: 0 });
+    expect(grid(400, 0).middle).toEqual({ x: 200, y: 0, angle: 0 });
+    expect(Math.abs(grid(-400, 200).middle.angle)).toBe(180);
+    expect(grid(60, 40).middle).toBeUndefined();
+  });
+});
+
+test('a straight wire goes directly, with its arrow along it', () => {
+  expect(describeWire('straight', { x: 0, y: 0 }, { x: 200, y: 200 })).toEqual({ d: 'M 0 0 L 200 200', middle: { x: 100, y: 100, angle: 45 } });
+});
+
+test('the canvas sets the path of its wires', () => {
+  canvas.render.sealOrDiscard(add('SourceString').getPort('out', 0), add('Alert').getPort('in', 0));
+  const getPath = () => wrapper.update().find('.wirer-wire-core').prop('d');
+  expect(getPath()).toContain('C');
+  wrapper.setProps({ wirePath: 'straight' });
+  expect(getPath()).toMatch(/^M \S+ \S+ L \S+ \S+$/);
 });
 
 test('a flow port is a socket until it is connected', () => {

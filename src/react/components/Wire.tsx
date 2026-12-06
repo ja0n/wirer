@@ -4,49 +4,32 @@ import { Offset, Position, Zoom } from '../../types';
 import Port from '../../Port';
 import { classNames } from '../../utils/dom';
 import { getShownType } from '../../values';
+import { describeWire, WirePath } from '../../wirePath';
 
 type Props = {
   wrapper: BaseWire;
   zoom: Zoom;
   offset: Offset;
+  path?: WirePath;
   isSelected?: boolean;
   /** Still being drawn by the mouse. */
   isLoose?: boolean;
-}
-
-const MIN_REACH = 40;
-const MAX_REACH = 160;
-const MIN_ARROW_LENGTH = 120;
-
-/** How far the curve goes sideways at both ends. The direction is -1 when it is drawn from an input. */
-function getReach (from: Position, to: Position, direction: number, zoom: number) {
-  const forward = (to.x - from.x) * direction;
-  const limit = forward < 0 ? MAX_REACH * zoom : Infinity;
-  return Math.min(
-    Math.max(MIN_REACH * zoom, Math.abs(forward) / 2),
-    limit,
-    Math.hypot(to.x - from.x, to.y - from.y) / 2,
-  ) * direction;
-}
-
-export function describeCurve (from: Position, to: Position, direction = 1, zoom = 1) {
-  const reach = getReach(from, to, direction, zoom);
-  return ['M', from.x, from.y, 'C', from.x + reach, from.y, to.x - reach, to.y, to.x, to.y].join(' ');
-}
-
-/** The middle of the curve, and where it goes there, in degrees. Nothing when the wire is short. */
-export function getMiddle (from: Position, to: Position, direction = 1, zoom = 1) {
-  const [x, y] = [to.x - from.x, to.y - from.y];
-  if (Math.hypot(x, y) < MIN_ARROW_LENGTH * zoom) return undefined;
-  const reach = getReach(from, to, direction, zoom);
-  const angle = Math.atan2(y * direction, (x - reach) * direction) * 180 / Math.PI;
-  return { x: from.x + x / 2, y: from.y + y / 2, angle };
 }
 
 const getWireType = (points: (Port | Position)[]) => {
   const types = points.filter((point): point is Port => point instanceof Port).map(getShownType);
   return types.find(type => type !== 'unknown') ?? 'unknown';
 };
+
+/** The first input is the closest to the node for a wire from above, the last one for a wire from below, so they do not cross. */
+function getLane (points: (Port | Position)[], from: Position, to: Position) {
+  const input = points.find((point): point is Port => point instanceof Port && point.direction === 'in');
+  if (!input) return 0;
+  const { flow_in, in: data } = input.node._ports;
+  const inputs = [...flow_in, ...data];
+  const isFromAbove = (input === points[1] ? to.y - from.y : from.y - to.y) > 0;
+  return Math.max(isFromAbove ? inputs.indexOf(input) : inputs.length - 1 - inputs.indexOf(input), 0);
+}
 
 export default class Wire extends React.Component<Props> {
   setupInstance (ref: SVGElement) {
@@ -57,13 +40,12 @@ export default class Wire extends React.Component<Props> {
   }
 
   render() {
-    const { wrapper, offset, zoom, isSelected, isLoose } = this.props;
+    const { wrapper, offset, zoom, path, isSelected, isLoose } = this.props;
     const points = wrapper.getControlPoints();
     const [from, to] = points.map(point => point instanceof Port ? point.getPoint(offset, zoom) : point);
     const type = getWireType(points);
     const direction = wrapper._inverted ? -1 : 1;
-    const d = describeCurve(from, to, direction, zoom);
-    const middle = type === 'flow' && getMiddle(from, to, direction, zoom);
+    const { d, middle } = describeWire(path, from, to, { direction, zoom, lane: getLane(points, from, to) });
     const setupRef = (ref) => {
       if (ref) {
         ref.wrapper = wrapper;
@@ -80,7 +62,7 @@ export default class Wire extends React.Component<Props> {
         {['wirer-wire-ring', 'wirer-wire-cable', 'wirer-wire-core'].map(name => (
           <path key={name} className={name} d={d} type="wire" ref={setupRef} />
         ))}
-        {middle && (
+        {type === 'flow' && middle && (
           <path
             className="wirer-wire-arrow"
             d="M-5 -7 L7 0 L-5 7 Z"

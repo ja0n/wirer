@@ -16,6 +16,7 @@ const Connections = ({ connections, canvas, ...props }) => {
           wrapper={wire}
           zoom={canvas.render.zoom}
           offset={canvas.render.offset}
+          path={props.path}
           isSelected={wire === canvas.render.selectedWire}
           isLoose={wire === canvas.render.looseWire}
         />
