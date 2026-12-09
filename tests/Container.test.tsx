@@ -89,3 +89,24 @@ describe('Container Component', () => {
     wrapper.unmount()
 	});
 });
+
+test('a canvas still works after React takes it down and brings it back, as StrictMode does', () => {
+  let canvas: Wirer;
+  const wrapper = mount(<Container onLoad={loaded => { canvas = loaded; }} />);
+  const container = wrapper.instance() as Container;
+  container.componentWillUnmount();
+  container.componentDidMount();
+
+  canvas.addNode(canvas.createNode('Alert'));
+  wrapper.update();
+  expect(wrapper.find(NodeContainer)).toHaveLength(canvas.nodes.length);
+
+  const pan = canvas.render.offset.x;
+  const svg = wrapper.find('svg.wirer-canvas').getDOMNode();
+  const fire = (type: string, clientX: number) => svg.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX, clientY: 500 }));
+  fire('mousedown', 500);
+  fire('mousemove', 540);
+  fire('mouseup', 540);
+  expect(canvas.render.offset.x - pan).toBe(40);
+  wrapper.unmount();
+});

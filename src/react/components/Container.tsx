@@ -36,10 +36,13 @@ export default class Container extends React.Component<Props> {
   }
 
   componentDidMount () {
+    // StrictMode takes a new component down and brings it back, with the same svg
+    const { render } = this.canvas;
+    if (!render.react) this.connect(render._svg);
+
     // the first render had no svg to draw on, and the wires need the nodes of the second one
     if (!this.props.canvas) return;
     this.forceUpdate(() => {
-      const { render } = this.canvas;
       if (render.shouldFit) render.fit();
       render.shouldFit = false;
       this.forceUpdate();
@@ -82,6 +85,12 @@ export default class Container extends React.Component<Props> {
     );
   }
 
+  connect (svg) {
+    const { render } = this.canvas;
+    render.loadContainer(svg);
+    render.react = this;
+  }
+
   buildUp (ref) {
     if (!ref)
       return null;
@@ -92,13 +101,12 @@ export default class Container extends React.Component<Props> {
     const { width, height, gridSize, gridColor, backgroundColor } = this.props;
     const canvas = this.props.canvas ?? new Wirer({ width, height });
     Object.assign(canvas.render.config, { width, height });
-    canvas.render.loadContainer(ref);
-    canvas.render.react = this;
+    this.canvas = canvas;
+    this.connect(ref);
     canvas.render.gridColor = gridColor;
     canvas.render.backgroundColor = backgroundColor;
     canvas.render.gridSize = gridSize;
     ref.wrapper = canvas;
-    this.canvas = canvas;
 
     if (typeof(this.props.onLoad) == 'function')
       this.props.onLoad(canvas);
