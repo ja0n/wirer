@@ -1,12 +1,13 @@
 {
   "name": "wirer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "wirable logic bricks",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
     "dist",
-    "scripts/dtsCatalog.js"
+    "scripts/dtsCatalog.js",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "jest --watchAll --config ./jest.config.js",
