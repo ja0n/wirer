@@ -40,7 +40,6 @@
   },
   "homepage": "https://github.com/ja0n/wirer#readme",
   "dependencies": {
-    "leader-line": "ja0n/leader-line",
     "lodash": "^4.17.21",
     "react-uid": "^2.3.1"
   },
@@ -76,7 +75,6 @@
     "node-fetch": "^3.2.3",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
-    "skeleton-loader": "^2.0.0",
     "source-map-loader": "^3.0.0",
     "style-loader": "^3.3.4",
     "tailwindcss": "^4.3.5",

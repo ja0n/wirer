@@ -8,7 +8,6 @@ type ControlPoint = Port|Position
 export default class BaseWire {
   controlPoints: ControlPoint[];
   _inverted: Boolean = false;
-  custom: Boolean = false;
   _el: SVGElement;
 
   constructor ( config ) {
@@ -16,7 +15,6 @@ export default class BaseWire {
     this.controlPoints = controlPoints || [];
     this._inverted = false;
     // this.renderInstance = render;
-    this.custom = false;
 
     return this;
   }

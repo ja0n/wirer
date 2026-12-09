@@ -6,8 +6,7 @@ module.exports = {
     "html"
   ],
   moduleNameMapper: {
-    "\\.(css|scss)$": "jest-css-modules",
-    "^leader-line$": "<rootDir>/tests/leaderLineMock.js"
+    "\\.(css|scss)$": "jest-css-modules"
   },
   transform: {
     '^.+\\.(ts|tsx)?$': 'ts-jest',

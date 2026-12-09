@@ -72,8 +72,6 @@ describe('NodeContainer Component', () => {
 
     // const sealed = canvas.render.sealOrDiscard(source._ports.out[0], alert._ports.in[0]);
     // expect(sealed).toBeTruthy();
-    // const connections = wrapper.find('.leader-line');
-
     // const connections = wrapper.find('.wirer-node-html');
     // expect(svgContainers).toHaveLength(4);
   });

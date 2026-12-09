@@ -130,8 +130,8 @@ export default class Wirer {
     const next = this.getFunction(id)?.canvas ?? this;
     const { shown } = this;
     if (next === shown) return;
-    const { themeStyles, internalRender } = this.render;
-    Object.assign(next.render, { themeStyles, internalRender, isActive: shown.render.isActive });
+    const { themeStyles } = this.render;
+    Object.assign(next.render, { themeStyles, isActive: shown.render.isActive });
     if (next !== this) this.openedBy = node;
     this.shown = next;
     // nodes have no size before they are on the page

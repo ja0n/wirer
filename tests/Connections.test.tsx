@@ -1,7 +1,7 @@
 import React from 'react';
 import { mount } from 'enzyme';
 import Wirer from '../src/Wirer';
-import { Container, Connections, Wire, Line } from '../src/react/components';
+import { Container, Connections, Wire } from '../src/react/components';
 
 describe('Connections Component', () => {
   test('last line selected behavior', () => {

@@ -1,5 +1,3 @@
-const custom = require('../webpack.config.js');
-
 module.exports = {
   addons: ['@storybook/addon-essentials'],
   stories: ['../stories/*.stories.@(js|tsx|mdx)', '../src/**/*.stories.@(js|tsx|mdx)'],
@@ -7,7 +5,6 @@ module.exports = {
     builder: "webpack5",
   },
   webpackFinal: (config) => {
-    config.module.rules.push(custom.module.rules[0]);
     config.resolve.fallback = {
       "fs": false,
       "tls": false,

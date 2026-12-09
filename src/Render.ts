@@ -50,7 +50,6 @@ export default class Render {
   offset: Offset = { x: 0, y: 0 };
   disableZoom = false;
   disableDragging = false;
-  internalRender = true;
   gridSize = 20;
   gridColor?: string;
   backgroundColor?: string;
@@ -228,10 +227,6 @@ export default class Render {
     this.setState('attaching');
     this.blockPorts(from);
     this._aux['wire'] = wire;
-
-    if (this.internalRender) {
-      // this.addElement(wire._el);
-    }
   }
 
   endAttach (port) {
@@ -249,10 +244,6 @@ export default class Render {
       const success = canAttach
         && this.sealOrDiscard(wrapper.resolvePort(from, port.wrapper), wrapper.resolvePort(port.wrapper, from));
       console.debug('Adding Wire - success', success, wire);
-
-      if (!success && this.internalRender) {
-        // this.removeElement(wire._el);
-      }
     }
   }
 

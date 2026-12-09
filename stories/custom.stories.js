@@ -94,20 +94,6 @@ storiesOf('Custom Node', module)
     );
   })
 
-import alertFlows from './flows/alert-flows.json';
-
-storiesOf('Custom Lines', module)
-  .add('leader-line', () => (
-    <Container
-      onLoad={canvas => {
-        canvas.render.internalRender = false;
-        window.setTimeout(function () {
-          canvas.loadJSON(alertFlows[0])
-        }, 0);
-      }}
-    />
-  ))
-
 import pageCatalog from './catalogs/page.json';
 import pageFlow from './flows/page.json';
 

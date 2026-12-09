@@ -65,7 +65,7 @@ function onMouseDown (this: Render, event: MouseEvent) {
   const { selection } = this;
   this.lastSelected = null;
 
-  let target = event.target as TargetElement;
+  const target = event.target as TargetElement;
   const mouse = event;
   const isAdding = event.shiftKey || event.ctrlKey || event.metaKey;
 
@@ -82,10 +82,6 @@ function onMouseDown (this: Render, event: MouseEvent) {
     this.lastSelected = null;
     this.throttleUpdate();
     return null;
-  }
-
-  if (target.classList.value.includes('leader-line')) {
-    target = getParentSvg(target);
   }
 
   if (target.type === 'wire') {
@@ -159,7 +155,7 @@ function startMarquee (this: Render, event: MouseEvent, selection: Node[]) {
 }
 
 function onMouseUp (this: Render, event: MouseEvent) {
-  let target = event.target as TargetElement;
+  const target = event.target as TargetElement;
 
   if (this.dragging?.type === 'node') {
     const node = this.dragging.wrapper as Node;
@@ -226,21 +222,11 @@ function onMouseMove (this: Render, event: MouseEvent) {
     const { wire } = this._aux;
     const SVGbox = this._svg.getBoundingClientRect();
 
-    if (this.internalRender) {
-      const [from] = wire.getControlPoints() as Port[];
-      const { type, wrapper: port } = event.target as any;
-      const isFitting = type === 'port' && canWire(this.config.wrapper, from, port, this._aux.moved);
-      wire.setTarget(isFitting ? port : _p.subtract(mouse, [SVGbox.left, SVGbox.top]));
-      this.throttleUpdate();
-    } else {
-      const vMouse =_p.subtract(mouse, [SVGbox.left, SVGbox.top]);
-
-      if (wire._el && wire._el['leaderLine']) {
-        wire.setTarget(vMouse);
-      }
-
-      this.throttleUpdate();
-    }
+    const [from] = wire.getControlPoints() as Port[];
+    const { type, wrapper: port } = event.target as any;
+    const isFitting = type === 'port' && canWire(this.config.wrapper, from, port, this._aux.moved);
+    wire.setTarget(isFitting ? port : _p.subtract(mouse, [SVGbox.left, SVGbox.top]));
+    this.throttleUpdate();
 
     return true;
   }
