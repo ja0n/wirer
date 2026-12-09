@@ -7,13 +7,12 @@ import type { Zoom, Offset } from '../../types';
 
 type Props = {
   nodes: NodeModel[];
-  offset: Offset;
-  zoom: Zoom;
-  renderNode: () => JSX.Element;
+  offset?: Offset;
+  zoom?: Zoom;
+  renderNode?: () => JSX.Element;
 }
 
-export const NodeList = ({ renderNode, ...props }: Props) => {
-  const { nodes, offset, zoom } = props;
+export const NodeList = ({ renderNode, nodes, offset = { x: 0, y: 0 }, zoom = 1 }: Props) => {
   console.debug(`NodeList - customNode: ${renderNode != null}`)
   const getComponent = (node: NodeModel) => renderNode || (node.cfg.pill ? Pill : Node);
 
@@ -30,11 +29,6 @@ export const NodeList = ({ renderNode, ...props }: Props) => {
     </React.Fragment>
   );
 };
-
-NodeList.defaultProps = {
-  zoom: 1,
-  offset: { x: 0, y: 0 },
-}
 
 const deriveProps = (node: NodeModel) => ({
   wrapper: node,

@@ -11,9 +11,9 @@ The **Runner** works both on browser and on Node.js.
 
 ## Installing
 ```
-> npm install wirer react@18 react-dom@18
+> npm install wirer react react-dom
 ```
-React 17 works too. The runner also works without a page: `const { default: Wirer } = require('wirer')`.
+It works with React 17, 18 and 19. The runner also works without a page: `const { default: Wirer } = require('wirer')`.
 
 To use a library in your flows, turn its type definitions into a catalog for `registerLibrary`. This needs `typescript`:
 ```

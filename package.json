@@ -19,7 +19,8 @@
     "build-storybook": "NODE_OPTIONS=--openssl-legacy-provider build-storybook -s examples",
     "deploy-storybook": "storybook-to-ghpages",
     "tailwind": "tailwindcss -i stories/tailwind.css -o examples/themes/tailwind.css",
-    "build": "rm -rf dist && tsc --module commonjs --sourceMap false && cp src/wirer.css dist/",
+    "build": "rm -rf dist && tsc --module commonjs --sourceMap false && npm run fix-types && cp src/wirer.css dist/",
+    "fix-types": "find dist -name '*.d.ts' -exec perl -pi -e 's/\\bJSX\\.Element\\b/import(\"react\").ReactElement/g' {} +",
     "prepack": "npm run build"
   },
   "repository": {
@@ -45,8 +46,8 @@
     "react-uid": "^2.3.1"
   },
   "peerDependencies": {
-    "react": "^17.0.2 || ^18.0.0",
-    "react-dom": "^17.0.2 || ^18.0.0"
+    "react": "^17.0.2 || ^18.0.0 || ^19.0.0",
+    "react-dom": "^17.0.2 || ^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
     "@babel/core": "^7.14.6",

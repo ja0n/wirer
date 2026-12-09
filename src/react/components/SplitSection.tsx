@@ -3,7 +3,7 @@ import { NodeModel, Zoom } from '../../types';
 import { WirerContext } from './Container';
 import splitPorts from './splitPorts';
 
-const SplitSection = ({ children, node }: { children: React.ReactChild; node: NodeModel }) => {
+const SplitSection = ({ children, node }: { children: React.ReactNode; node: NodeModel }) => {
   const [inputPorts, outputPorts] = splitPorts({ node });
   const wirer = React.useContext(WirerContext);
   const themeStyles = wirer.render.themeStyles;

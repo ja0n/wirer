@@ -7,7 +7,7 @@ Flows saved with 0.1.0 still load, and nodes you registered yourself keep workin
 ### What you need to change
 
 - **Import the stylesheet:** `import 'wirer/dist/wirer.css'`. The styles are no longer in the JavaScript.
-- **Use React 17 or 18.** Wirer now uses the React of your app instead of installing its own.
+- **Use React 17, 18 or 19.** Wirer now uses the React of your app instead of installing its own.
 - **Update your theme.** Nodes, ports and wires look different and have new class names, such as `wirer-node-header` instead of `node__header`. Colours and fonts are CSS variables, see "Styling" in the README. `canvas.render.themeStyles` starts empty and only holds what you override.
 - **`leader-line` is gone,** and with it `canvas.render.internalRender` and the `Line` component. `wirePath` sets the shape of the wires: `curve`, `straight` or `grid`.
 - **`toJSON()` no longer includes `refNode`,** the code of the nodes. It returns `fluxgram`, `variables` and `functions`. Pass all of it to `loadJSON`, `fluxgram` alone leaves out the variables and functions.
