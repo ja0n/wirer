@@ -1,11 +1,11 @@
 import React from 'react';
-import { mount } from 'enzyme';
 import Wirer from '../src/Wirer';
-import { Container, NodeContainer } from '../src/react/components';
+import { Container } from '../src/react/components';
+import { act, mount } from './mount';
 
 describe('Container Component', () => {
   test('it is respecting node managing', () => {
-    let wrapper, container;
+    let wrapper;
     let canvas: Wirer;
 
     // no offset and no zoom
@@ -17,25 +17,21 @@ describe('Container Component', () => {
       />
     );
 
-    expect(wrapper.find(NodeContainer)).toHaveLength(0);
+    expect(wrapper.find('.wirer-node-html')).toHaveLength(0);
 
-		canvas.clearCanvas(); // clear and add default node
-		wrapper.update();
-    expect(wrapper.find(NodeContainer)).toHaveLength(1); // initial start node
+		act(() => canvas.clearCanvas()); // clear and add default node
+    expect(wrapper.find('.wirer-node-html')).toHaveLength(1); // initial start node
 
-		canvas.clearCanvas(false); // clear all nodes
-		wrapper.update();
-    expect(wrapper.find(NodeContainer)).toHaveLength(0);
+		act(() => canvas.clearCanvas(false)); // clear all nodes
+    expect(wrapper.find('.wirer-node-html')).toHaveLength(0);
 
 		const source = canvas.createNode('SourceString', { x: 10, y: 10 });
 		const alert = canvas.createNode('Alert', { x: 100, y: 100 });
-		canvas.addNodes([source, alert]); // add two nodes
-		const sealed = canvas.render.sealOrDiscard(source._ports.out[0], alert._ports.in[0]);
-		wrapper.update();
+		act(() => canvas.addNodes([source, alert])); // add two nodes
+		const sealed = act(() => canvas.render.sealOrDiscard(source._ports.out[0], alert._ports.in[0]));
 
-    container = wrapper.find(NodeContainer);
     expect(sealed).toBeTruthy();
-    expect(container).toHaveLength(2); // two added
+    expect(wrapper.find('.wirer-node-html')).toHaveLength(2); // two added
     wrapper.unmount()
 	});
 
@@ -51,8 +47,6 @@ describe('Container Component', () => {
         }}
       />
     );
-
-    wrapper.update();
 		let style;
 
     // IMPROVE: assert against element style
@@ -69,7 +63,6 @@ describe('Container Component', () => {
 		canvas.render.backgroundColor = 'blue';
 		canvas.render.gridColor = 'green';
 		canvas.render.gridSize = 50;
-		wrapper.update();
 
 		style = canvas.render.getGridStyle();
 		expect(style).toHaveProperty('backgroundColor', 'blue')
@@ -77,8 +70,6 @@ describe('Container Component', () => {
 		expect(style).toHaveProperty('backgroundPositionY', '100px');
 		expect(style).toHaveProperty('backgroundSize', '50px 50px');
     expect(style).toHaveProperty('backgroundImage', `linear-gradient(to right, green 1px, transparent 1px), linear-gradient(to bottom, green 1px, transparent 1px)`);
-
-		wrapper.update();
 		canvas.render.zoom = 2;
 		style = canvas.render.getGridStyle();
 		expect(style).toHaveProperty('backgroundPositionX', '200px');
@@ -90,20 +81,16 @@ describe('Container Component', () => {
 	});
 });
 
-test('a canvas still works after React takes it down and brings it back, as StrictMode does', () => {
+// from React 18 on, it takes every new component down and brings it back
+test('a canvas works in StrictMode', () => {
   let canvas: Wirer;
-  const wrapper = mount(<Container onLoad={loaded => { canvas = loaded; }} />);
-  const container = wrapper.instance() as Container;
-  container.componentWillUnmount();
-  container.componentDidMount();
-
-  canvas.addNode(canvas.createNode('Alert'));
-  wrapper.update();
-  expect(wrapper.find(NodeContainer)).toHaveLength(canvas.nodes.length);
+  const wrapper = mount(<React.StrictMode><Container onLoad={loaded => { canvas = loaded; }} /></React.StrictMode>);
+  act(() => canvas.addNode(canvas.createNode('Alert')));
+  expect(wrapper.find('.wirer-node-html')).toHaveLength(canvas.nodes.length);
 
   const pan = canvas.render.offset.x;
-  const svg = wrapper.find('svg.wirer-canvas').getDOMNode();
-  const fire = (type: string, clientX: number) => svg.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX, clientY: 500 }));
+  const [svg] = wrapper.find('svg.wirer-canvas');
+  const fire = (type: string, clientX: number) => act(() => svg.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX, clientY: 500 })));
   fire('mousedown', 500);
   fire('mousemove', 540);
   fire('mouseup', 540);

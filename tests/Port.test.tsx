@@ -1,13 +1,13 @@
 import React from 'react';
-import { mount } from 'enzyme';
 import { Container } from '../src/react/components';
 import Wirer from '../src/Wirer';
+import { mount } from './mount';
 
 describe('Port Class', () => {
 
   test('attach', () => {
     let canvas: Wirer = null;
-    const wrapper = mount(
+    mount(
       <Container
         onLoad={ref => {
           canvas = ref;
@@ -54,7 +54,7 @@ describe('Port Class', () => {
 
   test('attach maxConnections', () => {
     let canvas = null;
-    const wrapper = mount(
+    mount(
       <Container
         onLoad={ref => {
           canvas = ref;
@@ -101,7 +101,7 @@ describe('Port Class', () => {
 
   test('dettach', () => {
     let canvas = null;
-    const wrapper = mount(
+    mount(
       <Container
         onLoad={ref => {
           canvas = ref;

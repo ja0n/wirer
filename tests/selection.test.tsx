@@ -1,35 +1,34 @@
 import React from 'react';
-import { mount } from 'enzyme';
 import Wirer from '../src/Wirer';
 import { Container } from '../src/react/components';
+import { act, mount } from './mount';
 
 function mountCanvas () {
   let canvas: Wirer;
-  const parent = document.body.appendChild(document.createElement('div'));
-  const wrapper = mount(<Container onLoad={ref => { canvas = ref; }} />, { attachTo: parent });
+  const wrapper = mount(<Container onLoad={ref => { canvas = ref; }} />);
   const add = (name, x, y, inputs = {}) => {
     const node = canvas.createNode(name, { x, y, inputs });
-    canvas.addNode(node);
+    act(() => canvas.addNode(node));
     return node;
   };
   const wire = (from, to, input = 0) =>
-    expect(canvas.render.sealOrDiscard(from.getPort('out', 0), to.getPort('in', input))).toBeTruthy();
+    expect(act(() => canvas.render.sealOrDiscard(from.getPort('out', 0), to.getPort('in', input)))).toBeTruthy();
   return { canvas, add, wire, wrapper, svg: canvas.render._svg };
 }
 
 const mouse = (target: EventTarget, type: string, x: number, y: number, init = {}) =>
-  target.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true, ...init }));
+  act(() => target.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true, ...init })));
 
 const getTitle = node => node._el.querySelector('.wirer-node-title');
 const getIds = nodes => nodes.map(({ _id }) => _id);
 
-const press = (key: string, init = {}) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }));
+const press = (key: string, init = {}) => act(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init })));
 
 function clipboard (type: string, data: Record<string, string>, target: Element = document.body) {
   const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
     clipboardData: { setData: (type, text) => { data[type] = text; }, getData: type => data[type] ?? '' },
   });
-  target.dispatchEvent(event);
+  act(() => target.dispatchEvent(event));
   return event.defaultPrevented;
 }
 
@@ -51,7 +50,7 @@ describe('selection', () => {
     const { canvas, add, svg } = setup;
     const [start] = canvas.nodes;
     const [first, second, third] = [add('Alert', 200, 100), add('Alert', 200, 200), add('Alert', 500, 400)];
-    canvas.render.forceUpdate();
+    act(() => canvas.render.forceUpdate());
     const { render } = canvas;
 
     mouse(getTitle(first), 'mousedown', 210, 110);
@@ -97,7 +96,7 @@ describe('selection', () => {
     mouse(svg, 'mouseup', 5, 5);
     expect(clipboard('copy', data)).toBe(false);
 
-    canvas.render.select([number, sum]);
+    act(() => canvas.render.select([number, sum]));
     expect(clipboard('copy', data)).toBe(true);
     mouse(svg, 'mousemove', 50, 500);
     clipboard('paste', data);
@@ -119,7 +118,7 @@ describe('selection', () => {
     expect(clipboard('paste', data, input)).toBe(false);
     expect(canvas.nodes).toHaveLength(count);
 
-    canvas.render.select([outside]);
+    act(() => canvas.render.select([outside]));
     clipboard('cut', data);
     expect(canvas.nodes).toHaveLength(count - 1);
   });

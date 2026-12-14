@@ -1,79 +1,22 @@
 import React from 'react';
-import { mount } from 'enzyme';
 import Wirer from '../src/Wirer';
-import { NodeContainer, SVGContainer } from '../src/react/components';
+import { NodeContainer } from '../src/react/components';
+import { mount } from './mount';
 
 // TODO: Add tests related to WirerContext
 
 describe('NodeContainer Component', () => {
-  test('position is calculated based on zoom and offset', () => {
-    let canvas = new Wirer();
-    const start = canvas.createNode('start', { x: 100, y: 100 });
-    let wrapper, container, props;
-
-    // no offset and no zoom
-    wrapper = mount(
-      <NodeContainer
-        node={start}
-        zoom={1}
-        offset={{ x: 0, y: 0 }}
-      />
-    );
-    container = wrapper.find(SVGContainer);
-    props = container.props();
-    expect(props.zoom).toBe(1)
-    expect(props.x).toBe(100)
-    expect(props.y).toBe(100)
-    expect(props.offset).toStrictEqual({ x: 0, y: 0 })
-    wrapper.unmount()
-
-    // offset with no zoom
-    wrapper = mount(
-      <NodeContainer
-        node={start}
-        zoom={1}
-        offset={{ x: 100, y: 100 }}
-      />
-    );
-    container = wrapper.find(SVGContainer);
-    props = container.props();
-    expect(props.zoom).toBe(1)
-    expect(props.x).toBe(200)
-    expect(props.y).toBe(200)
-    expect(props.offset).toStrictEqual({ x: 100, y: 100 })
-    wrapper.unmount()
-
-    // offset with zoom
-    wrapper = mount(
-      <NodeContainer
-        node={start}
-        zoom={2}
-        offset={{ x: 100, y: 100 }}
-      />
-    );
-    container = wrapper.find(SVGContainer);
-    props = container.props();
-    expect(props.zoom).toBe(2)
-    // assert position is normalized: (position + offset) * zoom
-    expect(props.x).toBe(400)
-    expect(props.y).toBe(400)
-    // offset should remain raw
-    expect(props.offset).toStrictEqual({ x: 100, y: 100 })
-    wrapper.unmount()
-
-    // wrapper = mount(
-    //     <NodeContainer
-    //       node={start}
-    //       zoom={2}
-    //       offset={{ x: 0, y: 0 }}
-    //     />
-    // );
-    // wrapper.unmount()
-
-    // const sealed = canvas.render.sealOrDiscard(source._ports.out[0], alert._ports.in[0]);
-    // expect(sealed).toBeTruthy();
-    // const connections = wrapper.find('.wirer-node-html');
-    // expect(svgContainers).toHaveLength(4);
+  test.each([
+    ['neither', 1, 0, 100],
+    ['an offset', 1, 100, 200],
+    // (position + offset) * zoom
+    ['an offset and zoom', 2, 100, 400],
+  ])('its position with %s', (name, zoom, offset, expected) => {
+    const node = new Wirer().createNode('start', { x: 100, y: 100 });
+    const wrapper = mount(<NodeContainer node={node} zoom={zoom} offset={{ x: offset, y: offset }} />);
+    const [html] = wrapper.find('.wirer-node-html');
+    expect(['x', 'y'].map(name => html.parentElement.getAttribute(name))).toEqual([`${expected}`, `${expected}`]);
+    expect(html.style.transform).toBe(`scale(${zoom})`);
+    wrapper.unmount();
   });
-
 });

@@ -1,24 +1,23 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import { act } from 'react-dom/test-utils';
 import type Wirer from '../src/Wirer';
 import { Editor } from '../src/react/components';
+import { act, click, mount, Mounted } from './mount';
 
 let canvas: Wirer;
-let wrapper;
+let wrapper: Mounted;
 
 beforeEach(() => {
   jest.spyOn(console, 'debug').mockImplementation(() => {});
-  wrapper = mount(<Editor onLoad={ref => { canvas = ref; }} />, { attachTo: document.body.appendChild(document.createElement('div')) });
-  canvas.clearCanvas(false);
+  wrapper = mount(<Editor onLoad={ref => { canvas = ref; }} />);
+  act(() => canvas.clearCanvas(false));
 });
 
 afterEach(() => wrapper.unmount());
 
 const add = (name: string, inputs = {}) => {
   const node = canvas.createNode(name, { inputs });
-  canvas.addNode(node);
-  const find = (selector: string) => wrapper.update().find('.wirer-node').last().find(selector);
+  act(() => canvas.addNode(node));
+  const find = (selector: string) => wrapper.find('.wirer-node').pop().querySelectorAll(selector);
   return { node, find };
 };
 
@@ -37,17 +36,17 @@ test('a node with nothing but its flow is a single header', () => {
 describe('the name of an operation', () => {
   const setup = () => {
     const { node, find } = add('Operation', { op: '*' });
-    const member = () => find('.wirer-member');
-    return { node, member, press: () => member().find('select').simulate('mousedown') };
+    const member = () => find('.wirer-member')[0];
+    return { node, member, press: () => act(() => member().querySelector('select').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))) };
   };
-  const options = () => wrapper.update().find('.wirer-quick-add [role="option"]');
+  const options = () => wrapper.find('.wirer-quick-add [role="option"]');
 
   test('opens a list that starts with the current choice', () => {
     const { member, press } = setup();
     press();
-    expect(options().first().text()).toBe('*current');
-    expect(options().filterWhere(option => option.text().includes('current'))).toHaveLength(1);
-    expect(member().hasClass('is-open')).toBe(true);
+    expect(options()[0].textContent).toBe('*current');
+    expect(options().filter(option => option.textContent.includes('current'))).toHaveLength(1);
+    expect(member().classList.contains('is-open')).toBe(true);
   });
 
   test('closes the list with a second click', () => {
@@ -55,22 +54,22 @@ describe('the name of an operation', () => {
     press();
     press();
     expect(options()).toHaveLength(0);
-    expect(member().hasClass('is-open')).toBe(false);
+    expect(member().classList.contains('is-open')).toBe(false);
   });
 
   test('changes with a pick', () => {
     const { node, member, press } = setup();
     press();
-    options().at(1).simulate('click');
+    click(options()[1]);
     expect(node.inputs.op).not.toBe('*');
-    expect(member().hasClass('is-open')).toBe(false);
+    expect(member().classList.contains('is-open')).toBe(false);
   });
 
   test('stays the same when the current choice is picked', () => {
     const { node, press } = setup();
     const onChange = jest.spyOn(node, 'onChange');
     press();
-    options().first().simulate('click');
+    click(options()[0]);
     expect(onChange).not.toHaveBeenCalled();
   });
 });

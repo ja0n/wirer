@@ -1,18 +1,18 @@
 import React from 'react';
-import { mount } from 'enzyme';
 import Wirer from '../src/Wirer';
-import { Container, Editor, NodeContainer } from '../src/react/components';
+import { Container, Editor } from '../src/react/components';
+import { act, mount } from './mount';
 
 const mountCanvas = (props = {}) => {
   let canvas: Wirer;
   const wrapper = mount(<Container {...props} onLoad={ref => { canvas = ref; }} />);
-  if (!('canvas' in props)) canvas.clearCanvas(false);
+  if (!('canvas' in props)) act(() => canvas.clearCanvas(false));
   return { canvas, wrapper };
 };
 
 const addNode = (canvas: Wirer, name: string, x: number, y: number) => {
   const node = canvas.createNode(name, { x, y });
-  canvas.addNodes([node]);
+  act(() => canvas.addNodes([node]));
   return node;
 };
 
@@ -37,16 +37,15 @@ test('unmounting removes every listener', () => {
 test('a canvas can be shown again with its nodes and view', () => {
   const first = mountCanvas();
   addNode(first.canvas, 'Alert', 10, 10);
-  first.canvas.render.setZoom(2);
+  act(() => first.canvas.render.setZoom(2));
   const { history } = first.canvas;
   first.wrapper.unmount();
 
   const second = mountCanvas({ canvas: first.canvas });
-  second.wrapper.update();
   expect(second.canvas).toBe(first.canvas);
   expect(second.canvas.render.zoom).toBe(2);
   expect(second.canvas.history).toBe(history);
-  expect(second.wrapper.find(NodeContainer)).toHaveLength(1);
+  expect(second.wrapper.find('.wirer-node-html')).toHaveLength(1);
   second.wrapper.unmount();
 });
 
@@ -57,7 +56,7 @@ test('the wheel keeps the point under the mouse in place', () => {
   const mouse = { x: 200, y: 120 };
   const before = render.toCanvas(mouse);
   const event = new WheelEvent('wheel', { deltaY: -1, clientX: mouse.x, clientY: mouse.y, cancelable: true });
-  render._svg.dispatchEvent(event);
+  act(() => render._svg.dispatchEvent(event));
   expect(render.zoom).toBeCloseTo(1.05);
   expect(render.toCanvas(mouse).x).toBeCloseTo(before.x);
   expect(render.toCanvas(mouse).y).toBeCloseTo(before.y);
@@ -68,7 +67,7 @@ test('the wheel keeps the point under the mouse in place', () => {
 test('fit shows every node', () => {
   const { canvas, wrapper } = mountCanvas();
   const nodes = [addNode(canvas, 'Alert', -900, -400), addNode(canvas, 'Alert', 1500, 900)];
-  canvas.render.fit();
+  act(() => canvas.render.fit());
   const { zoom, offset } = canvas.render;
   nodes.forEach(({ x, y, cfg }) => {
     expect((x + offset.x) * zoom).toBeGreaterThanOrEqual(0);
@@ -82,7 +81,7 @@ test('fit shows every node', () => {
 test('a clicked node is drawn on top without changing the saved order', () => {
   const { canvas, wrapper } = mountCanvas();
   const [first, second] = [addNode(canvas, 'Alert', 0, 0), addNode(canvas, 'Alert', 10, 10)];
-  canvas.render.bringToFront(first);
+  act(() => canvas.render.bringToFront(first));
   expect(canvas.render.getStack().map(({ _id }) => _id)).toEqual([second._id, first._id]);
   expect(canvas.nodes.map(({ _id }) => _id)).toEqual([first._id, second._id]);
   wrapper.unmount();
@@ -91,17 +90,16 @@ test('a clicked node is drawn on top without changing the saved order', () => {
 test('the editor offers stop only during a run', async () => {
   let canvas: Wirer;
   const wrapper = mount(<Editor width={800} height={600} onLoad={ref => { canvas = ref; ref.clearCanvas(); }} />);
-  wrapper.update();
-  const button = (text: string) => wrapper.update().find('button').filterWhere(item => item.text() === text);
-  expect(button('Stop').prop('disabled')).toBe(true);
+  const button = (text: string) => wrapper.find<HTMLButtonElement>('button').find(({ textContent }) => textContent === text);
+  expect(button('Stop').disabled).toBe(true);
 
   const start = canvas.nodes[0];
   const delay = addNode(canvas, 'delay', 200, 0);
-  canvas.render.sealOrDiscard(start.getPort('flow_out', 0), delay.getPort('flow_in', 0));
-  const run = canvas.run();
-  expect(button('Stop').prop('disabled')).toBe(false);
-  canvas.reset();
-  expect(button('Stop').prop('disabled')).toBe(true);
+  act(() => canvas.render.sealOrDiscard(start.getPort('flow_out', 0), delay.getPort('flow_in', 0)));
+  const run = act(() => canvas.run());
+  expect(button('Stop').disabled).toBe(false);
+  act(() => canvas.reset());
+  expect(button('Stop').disabled).toBe(true);
   await Promise.race([run, new Promise(resolve => setTimeout(resolve, 50))]);
   wrapper.unmount();
 });
@@ -109,12 +107,12 @@ test('the editor offers stop only during a run', async () => {
 test('the hint and the selection bar follow the nodes', () => {
   let canvas: Wirer;
   const wrapper = mount(<Editor width={800} height={600} onLoad={ref => { canvas = ref; ref.clearCanvas(); }} />);
-  expect(wrapper.update().find('.wirer-hint')).toHaveLength(1);
+  expect(wrapper.find('.wirer-hint')).toHaveLength(1);
   addNode(canvas, 'Alert', 0, 0);
-  canvas.notify('flow');
-  expect(wrapper.update().find('.wirer-hint')).toHaveLength(0);
+  act(() => canvas.notify('flow'));
+  expect(wrapper.find('.wirer-hint')).toHaveLength(0);
   expect(wrapper.find('.wirer-selection')).toHaveLength(0);
-  canvas.render.select([...canvas.nodes]);
-  expect(wrapper.update().find('.wirer-selection').text()).toContain('2 selected');
+  act(() => canvas.render.select([...canvas.nodes]));
+  expect(wrapper.find('.wirer-selection')[0].textContent).toContain('2 selected');
   wrapper.unmount();
 });

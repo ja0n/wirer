@@ -1,47 +1,48 @@
 import React from 'react';
-import { mount } from 'enzyme';
 import type Wirer from '../src/Wirer';
 import { Container } from '../src/react/components';
 import { describeCurve, describeWire, getMiddle } from '../src/wirePath';
+import { act, mount, Mounted } from './mount';
 
 let canvas: Wirer;
-let wrapper;
+let wrapper: Mounted;
 
 beforeEach(() => {
   jest.spyOn(console, 'debug').mockImplementation(() => {});
   wrapper = mount(<Container onLoad={ref => { canvas = ref; }} />);
-  canvas.clearCanvas(false);
+  act(() => canvas.clearCanvas(false));
 });
 
 afterEach(() => wrapper.unmount());
 
 const add = (name: string, inputs = {}) => {
   const node = canvas.createNode(name, { inputs });
-  canvas.addNode(node);
+  act(() => canvas.addNode(node));
   return node;
 };
+const connect = (...ports: Parameters<Wirer['render']['sealOrDiscard']>) => act(() => canvas.render.sealOrDiscard(...ports));
 const fire = (target: Element, type: string, options = {}) =>
-  target.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, ...options }));
+  act(() => target.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, ...options })));
 const isOpen = port => !!port._el.parentNode.querySelector('.wirer-port-hole');
 
 test('a port is a socket until something is plugged in', () => {
   const [source, alert] = [add('SourceString'), add('Alert')];
   const ports = [source.getPort('out', 0), alert.getPort('in', 0)];
   expect(ports.map(isOpen)).toEqual([true, true]);
-  const wire = canvas.render.sealOrDiscard(...ports);
+  const wire = connect(...ports);
   expect(ports.map(isOpen)).toEqual([false, false]);
-  canvas.render.removeWire(wire);
-  canvas.render.forceUpdate();
+  act(() => canvas.render.removeWire(wire));
+  act(() => canvas.render.forceUpdate());
   expect(ports.map(isOpen)).toEqual([true, true]);
 });
 
 test('a wire that is clicked shows that it is selected', () => {
-  const wire = canvas.render.sealOrDiscard(add('SourceString').getPort('out', 0), add('Alert').getPort('in', 0));
-  const group = () => wrapper.update().find('g.wirer-wire');
-  expect(group().hasClass('is-selected')).toBe(false);
+  const wire = connect(add('SourceString').getPort('out', 0), add('Alert').getPort('in', 0));
+  const group = () => wrapper.find('g.wirer-wire')[0];
+  expect(group().classList.contains('is-selected')).toBe(false);
   fire(wire._el.querySelector('.wirer-wire-ring'), 'mousedown');
-  canvas.render.forceUpdate();
-  expect(group().hasClass('is-selected')).toBe(true);
+  act(() => canvas.render.forceUpdate());
+  expect(group().classList.contains('is-selected')).toBe(true);
 });
 
 test('a wire being drawn snaps into the ports that accept it', () => {
@@ -94,10 +95,10 @@ test('a straight wire goes directly, with its arrow along it', () => {
 });
 
 test('the canvas sets the path of its wires', () => {
-  canvas.render.sealOrDiscard(add('SourceString').getPort('out', 0), add('Alert').getPort('in', 0));
-  const getPath = () => wrapper.update().find('.wirer-wire-core').prop('d');
+  connect(add('SourceString').getPort('out', 0), add('Alert').getPort('in', 0));
+  const getPath = () => wrapper.find('.wirer-wire-core')[0].getAttribute('d');
   expect(getPath()).toContain('C');
-  wrapper.setProps({ wirePath: 'straight' });
+  wrapper.render(<Container wirePath="straight" />);
   expect(getPath()).toMatch(/^M \S+ \S+ L \S+ \S+$/);
 });
 
@@ -105,7 +106,7 @@ test('a flow port is a socket until it is connected', () => {
   const [first, second] = [add('Alert'), add('Alert')];
   const ports = [first.getPort('flow_out', 0), second.getPort('flow_in', 0)];
   expect(ports.map(isOpen)).toEqual([true, true]);
-  canvas.render.sealOrDiscard(...ports);
+  connect(...ports);
   expect(ports.map(isOpen)).toEqual([false, false]);
 });
 
@@ -121,9 +122,9 @@ describe('the arrow halfway a flow wire', () => {
   test('is only on flow wires', () => {
     const [source, first, second] = [add('SourceString'), add('Alert'), add('Alert')];
     [source, first, second].forEach((node, index) => Object.assign(node, { x: index * 400 }));
-    canvas.render.sealOrDiscard(source.getPort('out', 0), first.getPort('in', 0));
-    canvas.render.sealOrDiscard(first.getPort('flow_out', 0), second.getPort('flow_in', 0));
-    expect(wrapper.update().find('.wirer-wire').map(wire => wire.find('.wirer-wire-arrow').length)).toEqual([0, 1]);
+    connect(source.getPort('out', 0), first.getPort('in', 0));
+    connect(first.getPort('flow_out', 0), second.getPort('flow_in', 0));
+    expect(wrapper.find('.wirer-wire').map(wire => wire.querySelectorAll('.wirer-wire-arrow').length)).toEqual([0, 1]);
   });
 });
 
@@ -131,7 +132,7 @@ describe('moving a wire', () => {
   const setup = () => {
     const nodes = [add('SourceString'), add('Alert'), add('Alert')];
     const [out, first, second] = [nodes[0].getPort('out', 0), nodes[1].getPort('in', 0), nodes[2].getPort('in', 0)];
-    const wire = canvas.render.sealOrDiscard(out, first);
+    const wire = connect(out, first);
     return { nodes, out, first, second, wire };
   };
   const drag = (from, to: Element) => {
@@ -157,7 +158,7 @@ describe('moving a wire', () => {
     drag(first, second._el);
     jest.runOnlyPendingTimers();
     expect(JSON.stringify(canvas.toJSON())).not.toBe(before);
-    canvas.history.undo();
+    act(() => canvas.history.undo());
     expect(JSON.stringify(canvas.toJSON())).toBe(before);
     expect(nodes).toHaveLength(3);
     jest.useRealTimers();
@@ -184,7 +185,7 @@ describe('moving a wire', () => {
     const { first, wire } = setup();
     fire(first._el, 'mousedown');
     expect(canvas.render.getConnections()).not.toContain(wire);
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
     expect(canvas.render.getConnections()).toEqual([wire]);
     fire(canvas.render._svg, 'mouseup');
     expect(canvas.render._wires).toEqual([wire]);
@@ -192,7 +193,7 @@ describe('moving a wire', () => {
 
   test('works from the output of a step too', () => {
     const steps = [add('Alert'), add('Alert'), add('Alert')];
-    canvas.render.sealOrDiscard(steps[0].getPort('flow_out', 0), steps[2].getPort('flow_in', 0));
+    connect(steps[0].getPort('flow_out', 0), steps[2].getPort('flow_in', 0));
     drag(steps[0].getPort('flow_out', 0), steps[1].getPort('flow_out', 0)._el);
     const [wire] = canvas.render._wires;
     expect(wire.getPorts()).toEqual([steps[1].getPort('flow_out', 0), steps[2].getPort('flow_in', 0)]);
@@ -202,7 +203,7 @@ describe('moving a wire', () => {
 test('hovering a port marks its wires and where they go', () => {
   const [source, first, second] = [add('SourceString'), add('Alert'), add('Alert')];
   const [out, to, other] = [source.getPort('out', 0), first.getPort('in', 0), second.getPort('in', 0)];
-  const wire = canvas.render.sealOrDiscard(out, to);
+  const wire = connect(out, to);
   const areTraced = () => [out, to, other, wire].map(({ _el }) => _el.hasAttribute('data-traced'));
   fire(out._el, 'mouseover');
   expect(areTraced()).toEqual([true, true, false, true]);
@@ -213,8 +214,8 @@ test('hovering a port marks its wires and where they go', () => {
 test('only the wires into a running node move', () => {
   const [source, first, second] = [add('SourceString'), add('Alert'), add('Alert')];
   const wires = [
-    canvas.render.sealOrDiscard(source.getPort('out', 0), first.getPort('in', 0)),
-    canvas.render.sealOrDiscard(first.getPort('flow_out', 0), second.getPort('flow_in', 0)),
+    connect(source.getPort('out', 0), first.getPort('in', 0)),
+    connect(first.getPort('flow_out', 0), second.getPort('flow_in', 0)),
   ];
   const areMoving = () => wires.map(({ _el }) => _el.hasAttribute('data-running'));
   first.startStep();

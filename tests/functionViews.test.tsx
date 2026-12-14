@@ -1,38 +1,27 @@
 import React from 'react';
-import { mount, ReactWrapper } from 'enzyme';
-import { act } from 'react-dom/test-utils';
 import Wirer from '../src/Wirer';
 import { Editor } from '../src/react/components';
 import { ENTRY, RETURN } from '../src/functions';
+import { act, change as setValue, click as press, mount, Mounted, settle } from './mount';
 
-let wrapper: ReactWrapper;
+let wrapper: Mounted;
 let canvas: Wirer;
 let onLoad: jest.Mock;
 
 beforeEach(() => {
   jest.spyOn(console, 'debug').mockImplementation(() => {});
   onLoad = jest.fn(ref => { canvas = ref; });
-  wrapper = mount(<Editor width={800} height={600} onLoad={onLoad} />, { attachTo: document.body.appendChild(document.createElement('div')) });
-  wrapper.update();
+  wrapper = mount(<Editor width={800} height={600} onLoad={onLoad} />);
 });
 afterEach(() => wrapper.unmount());
 
-const button = (name: string, within = '') => wrapper.update().find(`${within} button`.trim())
-  .filterWhere(item => item.text() === name || item.prop('aria-label') === name).first();
-const click = (name: string, within?: string) => {
-  const target = button(name, within);
-  act(() => { target.simulate('click'); });
-};
-const change = (label: string, value: string) => {
-  const field = () => wrapper.update().findWhere(item => ['input', 'select'].includes(item.type() as string) && item.prop('aria-label') === label).first();
-  const target = field();
-  act(() => { target.simulate('change', { target: { value } }); });
-  const changed = field();
-  if (changed.is('input')) act(() => { changed.simulate('blur'); });
-};
-const tab = () => wrapper.update().find('.wirer-tab');
-const titles = () => wrapper.update().find('.wirer-node-title').map(item => item.text());
-const settle = () => act(() => new Promise<void>(resolve => { setTimeout(resolve, 80); }));
+const button = (name: string, within = '') => wrapper.find(`${within} button`)
+  .find(item => item.textContent === name || item.getAttribute('aria-label') === name);
+const click = (name: string, within?: string) => press(button(name, within));
+const change = (label: string, value: string) =>
+  setValue(wrapper.find<HTMLInputElement>(`input[aria-label="${label}"], select[aria-label="${label}"]`)[0], value);
+const tab = () => wrapper.find('.wirer-tab');
+const titles = () => wrapper.find('.wirer-node-title').map(item => item.textContent);
 
 function addStrum () {
   let id: string;
@@ -47,7 +36,7 @@ test('opening a function shows its halves, and the tab leads back', () => {
   addStrum();
   expect(tab()).toHaveLength(0);
   click('Open strum', '.wirer-node');
-  expect(tab().text()).toBe('Main flowstrum');
+  expect(tab()[0].textContent).toBe('Main flowstrum');
   expect(titles()).toEqual(['strum', 'return']);
   expect(wrapper.find('.wirer-node.is-entry .wirer-node-delete')).toHaveLength(0);
   click('Main flow');
@@ -58,9 +47,9 @@ test('opening a function shows its halves, and the tab leads back', () => {
 
 test('a double click on its node opens it', () => {
   addStrum();
-  const title = wrapper.update().find('.wirer-node-title').at(1).getDOMNode();
+  const title = wrapper.find('.wirer-node-title')[1];
   act(() => { title.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); });
-  expect(tab().text()).toContain('strum');
+  expect(tab()[0].textContent).toContain('strum');
 });
 
 test('a new function opens with its name ready to type', () => {
@@ -69,7 +58,7 @@ test('a new function opens with its name ready to type', () => {
   act(() => { canvas.add(item, { x: 300, y: 50 }); });
   expect(document.activeElement.getAttribute('aria-label')).toBe('Name of the function');
   change('Name of the function', 'strum');
-  expect(tab().text()).toBe('Main flowstrum');
+  expect(tab()[0].textContent).toBe('Main flowstrum');
   click('Main flow');
   expect(titles()).toEqual(['Start', 'strum']);
 });
@@ -85,8 +74,7 @@ test('inputs, outputs and the kind are edited in the panel', () => {
   expect(canvas.nodes[1].getPorts('in').map(({ label }) => label)).toEqual(['notes', 'input']);
   expect(canvas.nodes[1].getPorts('out').map(({ label }) => label)).toEqual(['output']);
   click('Delete notes');
-  const checkbox = wrapper.update().find('input[type="checkbox"]').first();
-  act(() => { checkbox.simulate('change', { target: { checked: false } }); });
+  press(wrapper.find('input[type="checkbox"]')[0]);
   expect(canvas.nodes[1].getPorts('in').map(({ label }) => label)).toEqual(['input']);
   expect(canvas.nodes[1].getPorts('flow_in')).toHaveLength(0);
 });
@@ -95,7 +83,7 @@ test('deleting a used function asks first', () => {
   addStrum();
   const list = '.wirer-variables';
   click('Delete strum', list);
-  expect(wrapper.update().find('[role="alert"]').text()).toContain('strum is used in 1 place.');
+  expect(wrapper.find('[role="alert"]')[0].textContent).toContain('strum is used in 1 place.');
   click('Keep', list);
   expect(canvas.functions).toHaveLength(1);
   click('Delete strum', list);
@@ -108,8 +96,8 @@ test('variables are listed where they belong', () => {
   const id = addStrum();
   act(() => { canvas.addVariable({ name: 'tempo' }); canvas.open(id); });
   act(() => { canvas.getFunction(id).canvas.addVariable({ name: 'step' }); });
-  const sections = wrapper.update().find('.wirer-variables section').filterWhere(section => section.find('h3').exists())
-    .map(section => [section.find('h3').text(), section.find('.wirer-variable').map(item => item.find('input').first().prop('value'))]);
+  const sections = wrapper.find('.wirer-variables section').filter(section => section.querySelector('h3'))
+    .map(section => [section.querySelector('h3').textContent, Array.from(section.querySelectorAll('.wirer-variable'), item => item.querySelector('input').value)]);
   expect(sections).toEqual(expect.arrayContaining([['Variables in strum', ['step']], ['Shared variables', ['tempo']]]));
 });
 
@@ -121,7 +109,7 @@ test('a function offers return, and never Start', () => {
   expect(labels(inside)).not.toContain('start');
   expect(labels(canvas)).not.toContain(RETURN);
   expect([...labels(canvas), ...labels(inside)]).not.toContain(ENTRY);
-  canvas.updateFunction(id, { isStep: false });
+  act(() => canvas.updateFunction(id, { isStep: false }));
   expect(labels(inside)).not.toContain(RETURN);
 });
 
@@ -134,10 +122,10 @@ test('problems name their function and lead to it', async () => {
   });
   await settle();
   click('1 problem');
-  const entry = wrapper.update().find('.wirer-problems li button');
-  expect(entry.text()).toBe('return in strumNeeds a value for last.');
-  act(() => { entry.simulate('click'); });
-  expect(tab().text()).toContain('strum');
+  const [entry] = wrapper.find('.wirer-problems li button');
+  expect(entry.textContent).toBe('return in strumNeeds a value for last.');
+  press(entry);
+  expect(tab()[0].textContent).toContain('strum');
   expect(wrapper.find('.wirer-problems li')).toHaveLength(0);
   expect(canvas.shown.render.selection.map(({ _refNode }) => _refNode)).toEqual([RETURN]);
 });
@@ -151,7 +139,7 @@ test('undo opens the function it changed', async () => {
   await settle();
   act(() => canvas.open());
   act(() => canvas.history.undo());
-  expect(tab().text()).toContain('strum');
+  expect(tab()[0].textContent).toContain('strum');
   expect(inside.nodes).toHaveLength(2);
   act(() => canvas.history.undo());
   expect(tab()).toHaveLength(0);
@@ -171,7 +159,7 @@ test('functions of a flow loaded right away can be opened', () => {
   wrapper.unmount();
   wrapper = mount(<Editor width={800} height={600} onLoad={ref => { canvas = ref; ref.loadJSON(flow); }} />);
   click('Open strum', '.wirer-node');
-  expect(tab().text()).toContain('strum');
+  expect(tab()[0].textContent).toContain('strum');
 });
 
 test('Run gives the flow what onRun returns', async () => {
@@ -179,9 +167,8 @@ test('Run gives the flow what onRun returns', async () => {
   const ctx = {};
   const onRun = jest.fn(() => ({ ctx }));
   wrapper = mount(<Editor width={800} height={600} onLoad={onLoad} onRun={onRun} />);
-  wrapper.update();
   const run = jest.spyOn(canvas, 'run').mockResolvedValue({ context: {} });
-  wrapper.find('button.is-primary').simulate('click');
+  press(wrapper.find('button.is-primary')[0]);
   expect(onRun).toHaveBeenCalledWith(canvas);
   expect(run).toHaveBeenCalledWith({ ctx });
 });
